@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newton’s laws</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d2b27'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='48' fill='%23f0b45a'%3E∞%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/mech.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+// 5.1 Newton's laws (12A2 Mechanics EOT1 pack). New examples; every answer is computed here.
+const CHAPTER = { number: 2, title: 'Newton’s laws', minutes: 6, language: 'en', next: '../ch03/' };
+const RX = 1060;
+// A car (or lorry) whose bottom centre is at (0, 0) of its group: body, cab and two wheels.
+function nlCar(p, x, y, label, { w = 220, col = BLOCK } = {}) {
+  const g = G(p, { x, y });
+  mk('rect', { x: -w / 2, y: -86, width: w, height: 60, rx: 12, fill: col, stroke: COL.chalk, 'stroke-width': 3 }, g);
+  mk('rect', { x: -w / 2 + 40, y: -122, width: w * .45, height: 40, rx: 10, fill: col, stroke: COL.chalk, 'stroke-width': 3 }, g);
+  for (const wx of [-w / 2 + 44, w / 2 - 44]) { mk('circle', { cx: wx, cy: -22, r: 22, fill: '#0b1633', stroke: COL.chalk, 'stroke-width': 3 }, g); }
+  T(g, label, { y: -48, size: 26, fill: COL.chalk, anchor: 'middle', weight: 800 });
+  return g;
+}
+// A lift on its cable from a ceiling at y0; returns the lift group, centred on (x, y).
+function nlLift(p, x, y, y0, label) {
+  ipCeiling(p, x - 160, x + 160, y0, .1);
+  const cable = path(p, `M${x} ${y0}V${y - 80}`, { stroke: COL.chalk, 'stroke-width': 3 });
+  const g = ipHanger(p, x, y, { w: 170, h: 160, label });
+  return { g, cable };
+}
+const CAR = { m: 1200, D: 3000, R: 600 }; CAR.a = (CAR.D - CAR.R) / CAR.m; CAR.v = CAR.a * 5;              // 2, 10
+const Q1 = { m: 2500, D: 4000, R: 1500, u: 3, t: 8 }; Q1.a = (Q1.D - Q1.R) / Q1.m; Q1.v = Q1.u + Q1.a * Q1.t;   // 1, 11
+const LIFT = { m: 800, a: .5 }; LIFT.Tup = LIFT.m * g10 + LIFT.m * LIFT.a; LIFT.Tslow = LIFT.m * g10 - LIFT.m * LIFT.a;   // 8400, 7600
+const Q2 = { m: 500, dec: 2 }; Q2.T = Q2.m * g10 + Q2.m * Q2.dec;                                                 // 6000
+const BR = { m: 1000, u: 25, s: 50 }; BR.a = BR.u ** 2 / (2 * BR.s); BR.F = BR.m * BR.a;                           // 6.25, 6250
+const PR1 = { m: .5, R: 1 }; PR1.a = (PR1.m * g10 - PR1.R) / PR1.m;                                              // 8
+const PR2 = { m: 80, u: 15, s: 30 }; PR2.a = PR2.u ** 2 / (2 * PR2.s); PR2.F = PR2.m * PR2.a;                       // 3.75, 300
+const PR3 = { m: 400, a: 1.5 }; PR3.T = PR3.m * g10 - PR3.m * PR3.a;                                              // 3400
+const n = x => x.toLocaleString('en-GB').replace(/,/g, ' ');   // 8 400 (a space groups thousands)
+
+mechClean(CAR, Q1, LIFT, Q2, BR, PR1, PR2, PR3);
+
+const BEATS = [
+  ['intro', 'Newton’s laws', (m, D) => mechIntro('5.1 Newton’s laws', 'Newton’s laws of motion', 'Resultant force = mass × acceleration', m, D)],
+
+  ['first', 'First and second laws', (m, D) => {
+    const p = panel(0); ipFloor(p, { x0: 60, x1: 1000, y: 560 });
+    const car = nlCar(p, 300, 560, `${CAR.m} kg`), dA = ipArrow(p, PCOL), rA = ipArrow(p, FCOL), nA = ipArrow(p, COL.chalk, { w: 9 });
+    const x0 = 300, t0 = m('second', 1);
+    const xAt = t => x0 + (t > t0 ? 3 * (t - t0) ** 2 : 0);   // speeds up once there is a resultant force
+    clockRun(t => {
+      const x = Math.min(xAt(t), 560); put(car, { x });
+      dA.set(x + 110, 500, t > m('drive') ? 180 : 0, 0, `${n(CAR.D)} N`);
+      rA.set(x - 110, 500, t > m('res') ? 36 : 0, 180, `${CAR.R} N`, -30, 0);
+      nA.set(x - 40, 360, t > m('net') ? 144 : 0, 0, `resultant ${n(CAR.D - CAR.R)} N`, 0, -40);
+    }, D);
+    ipTxt(p, '1st law: no resultant force →', RX - 60, 170, m('first'), { size: 28, fill: COL.dim });
+    ipTxt(p, 'constant velocity (or at rest)', RX - 60, 210, m('first', .3), { size: 28, fill: COL.dim });
+    ipTxt(p, '2nd law:', RX - 60, 290, m('second'), { size: 30, fill: GOLD });
+    ipEq(p, ['F = ma'], RX + 70, 292, m('second'), { size: 46, fill: GOLD });
+    ipEqU(p, [`${n(CAR.D)} − ${CAR.R} = ${n(CAR.D - CAR.R)}`], 'N', RX - 60, 380, m('net', .4), { size: 38 });
+    ipEq(p, [`${n(CAR.D - CAR.R)} = ${n(CAR.m)}a`], RX - 60, 450, m('fma'), { size: 38 });
+    ipEqU(p, [`a = ${CAR.a}`], 'm s⁻²', RX - 60, 530, m('fma', 1.6), { size: 46, fill: GOLD });
+    ipEqU(p, [`v = u + a​t = 0 + ${CAR.a} × 5 = ${CAR.v}`], 'm s⁻¹', RX - 60, 640, m('speed'), { size: 36, fill: VCOL });
+  }],
+
+  ['q1', 'Quick check', () => {
+    const p = panel(0); ipFloor(p, { x0: 60, x1: 900, y: 560, t0: .1 });
+    nlCar(p, 420, 560, `${Q1.m} kg`, { w: 260 });
+    const d = ipArrow(p, PCOL), r = ipArrow(p, FCOL);
+    d.set(550, 500, 160, 0, `${n(Q1.D)} N`); r.set(290, 500, 90, 180, `${n(Q1.R)} N`, -30, 0);
+  }, { ask: done => quiz(CARD, [{
+    id: 'c-lorry', prompt: [`A lorry of mass ${n(Q1.m)} kg has driving force ${n(Q1.D)} N and resistance ${n(Q1.R)} N. Find its acceleration, and its speed 8 s after passing a point at 3 m s⁻¹.`],
+    build: blanks([
+      { parts: ['a = ', { box: String(Q1.a) }, ' metres per second squared'], why: mechNote(`a = ${n(Q1.D - Q1.R)} ÷ ${n(Q1.m)} = ${Q1.a}`), hint: 'Resultant force = driving force − resistance. Then F = ma.' },
+      { parts: ['v = ', { box: String(Q1.v) }, ' metres per second'], why: mechNote(`v = 3 + 1 × 8 = ${Q1.v}`), hint: 'Use v = u + a​t with u = 3 and t = 8.' },
+    ]),
+  }], done) }],
+
+  ['sol-q1', 'Worked solution', mechSol('Quick check 1', `A lorry of mass ${n(Q1.m)} kg has driving force ${n(Q1.D)} N and resistance ${n(Q1.R)} N. Find a, and its speed 8 s after passing a point at 3 m s⁻¹.`, [
+    { m: `resultant = ${n(Q1.D)} − ${n(Q1.R)} = ${n(Q1.D - Q1.R)}`, u: 'N', why: 'The driving force acts forwards and the resistance backwards, so subtract.' },
+    { m: `${n(Q1.D - Q1.R)} = ${n(Q1.m)}a`, why: 'Newton’s 2nd law: resultant force = mass × acceleration.' },
+    { m: `a = ${Q1.a}`, u: 'm s⁻²', why: 'Divide by the mass.', ans: true },
+    { m: 'u = 3, a = 1, t = 8', why: 'List what you know: the acceleration stays constant, so suvat works.' },
+    { m: `v = u + a​t = 3 + 1 × 8 = ${Q1.v}`, u: 'm s⁻¹', why: 'Choose the suvat formula with v, u, a and t.', ans: true },
+  ])],
+
+  ['lift', 'Vertical motion: a lift', (m) => {
+    const p = panel(0), x = 380, y = 470, { g } = nlLift(p, x, y, 130, `${LIFT.m} kg`);
+    put(g, { o: 0 }); show(g, .3);
+    ipForce(p, TCOL, x, y - 80, LIFT.Tup * .024, -90, 'T', m('t'), { dx: 30 });
+    ipForce(p, WCOL, x, y + 80, LIFT.m * g10 * .024, 90, `${n(LIFT.m * g10)} N`, m('w'));
+    ipForce(p, VCOL, x + 150, y + 40, 90, -90, 'a = 0.5', m('acc'), { w: 5, dx: 50 });
+    ipTxt(p, 'Take the direction of a as positive.', RX - 80, 180, m('pos'), { size: 28, fill: SKY });
+    ipTxt(p, 'Moving up, speeding up:', RX - 80, 260, m('up'), { size: 28, fill: COL.dim });
+    ipEq(p, [`T − ${n(LIFT.m * g10)} = ${LIFT.m} × 0.5`], RX - 80, 320, m('up', .5), { size: 40 });
+    ipEqU(p, [`T = ${n(LIFT.Tup)}`], 'N', RX - 80, 395, m('up', 2.5), { size: 44, fill: GOLD });
+    ipTxt(p, 'Moving up, slowing down: a = −0.5', RX - 80, 490, m('slow'), { size: 28, fill: COL.dim });
+    ipEq(p, [`T − ${n(LIFT.m * g10)} = ${LIFT.m} × (−0.5)`], RX - 80, 550, m('slow', .5), { size: 40 });
+    ipEqU(p, [`T = ${n(LIFT.Tslow)}`], 'N', RX - 80, 625, m('slow', 2.5), { size: 44, fill: GOLD });
+    ipTxt(p, 'Slowing down: the tension is LESS than the weight.', RX - 80, 710, m('less'), { size: 26, fill: SKY });
+  }],
+
+  ['q2', 'Quick check', () => {
+    const p = panel(0), x = 380, y = 470, { g } = nlLift(p, x, y, 130, `${Q2.m} kg`);
+    put(g, { o: 1 });
+    ipForce(p, VCOL, x + 150, y - 40, 90, 90, 'moving down', .3, { w: 5, dx: 70 });
+  }, { ask: done => quiz(CARD, [{
+    id: 'c-lift', prompt: [`A lift of mass ${Q2.m} kg is moving DOWNWARDS and slowing down at 2 m s⁻². Find the tension in its cable.`],
+    build: blanks([{ parts: ['T = ', { box: String(Q2.T) }, ' newtons'], why: mechNote(`T = ${n(Q2.T)} N: more than the weight, because it is slowing a downward motion.`), hint: 'Slowing down while moving down means the acceleration points UP. Take up as positive: T − 5000 = 500 × 2.' }]),
+  }], done) }],
+
+  ['sol-q2', 'Worked solution', mechSol('Quick check 2', `A lift of mass ${Q2.m} kg is moving downwards and slowing down at 2 m s⁻². Find the tension in its cable.`, [
+    { m: 'moving DOWN, slowing  →  a acts UP', txt: true, why: 'Slowing down means the acceleration is opposite to the motion.' },
+    { m: 'W = 500 × 10 = 5000', u: 'N', why: 'Weight = mg, acting down.' },
+    { m: 'T − 5000 = 500 × 2', why: 'Take UP as positive (the direction of a). Resultant upward force = ma.' },
+    { m: `T = ${n(Q2.T)}`, u: 'N', why: 'More than the weight: the cable must pull harder to slow the lift.', ans: true },
+  ])],
+
+  ['brake', 'Braking: suvat, then F = ma', (m, D) => {
+    const p = panel(0); ipFloor(p, { x0: 40, x1: 1000, y: 560 });
+    const car = nlCar(p, 160, 560, `${n(BR.m)} kg`), bA = ipArrow(p, FCOL), vA = ipArrow(p, VCOL, { w: 5 });
+    const t0 = m('stop'), k = 2.2, tS = BR.u / BR.a;   // 50 m drawn as 640 px, slowed 2.2×
+    const sAt = t => { const r = Math.min(Math.max(0, (t - t0) / k), tS); return BR.u * r - BR.a * r * r / 2; };
+    clockRun(t => {
+      const s = sAt(t), x = 160 + s * 12.8, r = (t - t0) / k, moving = r < tS;
+      put(car, { x });
+      vA.set(x - 30, 400, moving ? (BR.u - BR.a * Math.max(0, r)) * 6 : 0, 0, 'v');
+      bA.set(x - 110, 500, t > m('force') && moving && r > 0 ? 120 : 0, 180, 'braking force', -60, 0);
+    }, D);
+    ipEqU(p, ['u = 25, v = 0, s = 50'], '', RX - 60, 180, m('know'), { size: 38 });
+    ipEq(p, ['v² = u² + 2as'], RX - 60, 260, m('know', 1.5), { size: 38, fill: VCOL });
+    ipEq(p, ['0 = 625 + 100a'], RX - 60, 330, m('acc'), { size: 38 });
+    ipEqU(p, [`a = −${BR.a}`], 'm s⁻²', RX - 60, 400, m('acc', 1.5), { size: 40, fill: VCOL });
+    ipEq(p, [`F = ma = ${n(BR.m)} × ${BR.a}`], RX - 60, 500, m('force'), { size: 38 });
+    ipEqU(p, [`braking force = ${n(BR.F)}`], 'N', RX - 60, 580, m('force', 1.8), { size: 42, fill: GOLD });
+    ipTxt(p, 'The minus sign says: it acts backwards.', RX - 60, 660, m('sign'), { size: 26, fill: SKY });
+  }],
+
+  ['wrap', 'Summary', mechWrap(['Resultant force = sum of forces along the motion.',
+    'F = ma: resultant force = mass × acceleration.',
+    'Take the direction of a as positive.',
+    'Need a? Use suvat; then F = ma (or the reverse).'])],
+
+  ['final1', 'Chapter practice', () => { panel(0); }, { ask: done => quiz(SCREEN, [
+    { id: 'p-stone', prompt: ['A stone of mass 0.5 kg falls vertically. The air resistance is 1 N. Find its acceleration.'],
+      build: blanks([{ parts: ['a = ', { box: String(PR1.a) }, ' metres per second squared'], why: mechNote(`a = (5 − 1) ÷ 0.5 = ${PR1.a}`), hint: 'Weight 5 N down, resistance 1 N up. Resultant ÷ mass.' }]) },
+    { id: 'p-cyclist', prompt: ['A cyclist and bicycle of total mass 80 kg are travelling at 15 m s⁻¹. The brakes stop them in 30 m. Find the braking force, assumed constant.'],
+      build: blanks([{ parts: ['F = ', { box: String(PR2.F) }, ' newtons'], why: mechNote(`a = 225 ÷ 60 = ${PR2.a}, F = 80 × ${PR2.a} = ${PR2.F} N`), hint: 'First v² = u² + 2as with v = 0 to find a, then F = ma.' }]) },
+    { id: 'p-down', prompt: ['A lift of mass 400 kg accelerates DOWNWARDS at 1.5 m s⁻². Find the tension in the cable.'],
+      build: blanks([{ parts: ['T = ', { box: String(PR3.T) }, ' newtons'], why: mechNote(`T = 4000 − 600 = ${n(PR3.T)} N`), hint: 'Take down as positive: 4000 − T = 400 × 1.5.' }]) },
+  ], done, 'Chapter practice') }],
+
+  ['sol-p1', 'Worked solution', mechSol('Practice 1', 'A stone of mass 0.5 kg falls vertically. The air resistance is 1 N. Find its acceleration.', [
+    { m: 'W = 0.5 × 10 = 5', u: 'N', why: 'The weight acts down.' },
+    { m: 'resistance 1 N acts UP', txt: true, why: 'Air resistance always opposes the motion.' },
+    { m: '5 − 1 = 0.5a', why: 'Take DOWN as positive (the direction of motion). Resultant = ma.' },
+    { m: `a = ${PR1.a}`, u: 'm s⁻²', why: 'Less than g = 10, because resistance slows the gain in speed.', ans: true },
+  ])],
+
+  ['sol-p2', 'Worked solution', mechSol('Practice 2', 'A cyclist and bicycle (80 kg) travelling at 15 m s⁻¹ stop in 30 m. Find the braking force.', [
+    { m: 'u = 15, v = 0, s = 30', why: 'We know three suvat quantities, so first find a.' },
+    { m: '0 = 15² + 2a × 30', why: 'Use v² = u² + 2as (no time is given or needed).' },
+    { m: `a = −225 ÷ 60 = −${PR2.a}`, u: 'm s⁻²', why: 'Negative: it is a deceleration.' },
+    { m: `F = 80 × ${PR2.a} = ${PR2.F}`, u: 'N', why: 'Newton’s 2nd law with the size of the deceleration: the braking force acts backwards.', ans: true },
+  ])],
+
+  ['sol-p3', 'Worked solution', mechSol('Practice 3', 'A lift of mass 400 kg accelerates downwards at 1.5 m s⁻². Find the tension in the cable.', [
+    { m: 'W = 400 × 10 = 4000', u: 'N', why: 'The weight acts down; the tension T acts up.' },
+    { m: '4000 − T = 400 × 1.5', why: 'Take DOWN as positive, the direction of a. Resultant downward force = ma.' },
+    { m: `T = 4000 − 600 = ${n(PR3.T)}`, u: 'N', why: 'Less than the weight, because the lift is speeding up downwards.', ans: true },
+  ])],
+
+  ['finish', 'Finished', () => { panel(0); }, { ask: finishCard }],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>

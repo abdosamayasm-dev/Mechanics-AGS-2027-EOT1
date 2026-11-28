@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12A2 Mechanics</title>
+<meta name="description" content="Narrated, animated revision lessons for Cambridge AS Mechanics (9709), Grade 12A2.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d2b27'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='48' fill='%23f0b45a'%3E∞%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="lib/units.css">
+<link rel="stylesheet" href="lib/contents.css">
+<script src="lib/units.js"></script>
+<script src="lib/contents.js"></script>
+<script src="unit-art.js"></script>
+<!-- <script src="refs.js"></script>  a book that cites works: its reference list, built by the skill's scripts/refs.py -->
+<link rel="expect" href="#ch01" blocking="render">
+<style>
+:root { --page: #081233; --board: #0f1d48; --panel: #16285e; --edge: #2b4588;
+  --chalk: #ffffff; --dim: #bccbf0; --faint: #6f84c2; --task: #ffc23d; --quiz: #4cc9ff; --good: #3ee089; --bad: #ff5d6c;
+  --top-bg: rgba(11, 22, 58, .92); --top-line: #2b4588; }
+.ags-logos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 22px; margin: 0 auto 18px;
+  padding: 12px 22px; background: #fff; border-radius: 16px; width: fit-content; max-width: 92vw; box-shadow: 0 8px 30px rgba(0,0,0,.35); }
+.ags-logos img { height: 58px; width: auto; display: block; }
+.ags-logos img.crest { height: 92px; }
+.ags-name { margin: 6px 0 4px; font-weight: 800; letter-spacing: .08em; color: var(--task); text-align: center; font-size: clamp(14px, 2.2vw, 20px); }
+.ags-foot { margin-top: 10px; font-size: 14px; color: var(--faint); text-align: center; }
+#cover h1 { color: #fff; }
+#cover .kicker { color: var(--quiz); }
+</style>
+</head>
+<body>
+<section id="cover">
+  <div class="chalk" aria-hidden="true"><!-- a few faint formulas or phrases from the book, drawn in chalk -->
+    <span style="left:7%;top:13%;--d:1.6">F ≤ μR</span>
+    <span style="right:8%;top:17%;--d:1.9">R = mg cos θ</span>
+    <span style="left:5%;bottom:20%;--d:2.2">μ = tan θ</span>
+    <span style="right:6%;bottom:15%;--d:2.5">F = ma</span>
+  </div>
+  <div class="ags-logos" aria-label="Cambridge, Cognia, AGS, AIAA and Ministry of Education">
+    <img src="img/logo-cambridge-assessment.png" alt="Cambridge Assessment International Education">
+    <img src="img/logo-cognia.png" alt="Cognia accredited">
+    <img class="crest" src="img/logo-ags.jpg" alt="AGS: Advanced Generations International Schools">
+    <img src="img/logo-aiaa.png" alt="AIAA accredited">
+    <img src="img/logo-ministry-of-education.png" alt="Ministry of Education">
+  </div>
+  <p class="ags-name">ADVANCED GENERATIONS INTERNATIONAL SCHOOLS</p>
+  <h1>12A2 Mechanics</h1>
+  <p class="kicker">Mechanics (9709) · End-of-Term-One revision</p>
+  <p class="lede">Seven narrated, animated lessons that follow your revision pack. Watch the forces move as each idea is explained, try the quick checks, then watch the full worked solution to every question. Use g = 10 m s⁻².</p>
+  <div class="acts">
+    <a class="btn go" href="#contents" data-t="open">Open the book<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5 11.5 8 6 13.5 4.6 12.1 8.7 8 4.6 3.9z"/></svg></a>
+    <a class="btn quiet" id="resume" hidden></a>
+  </div>
+  <p class="meta" id="meta"></p>
+  <p class="ags-foot">AGS High School Math Dept. · Grade 12A2 · Term 1, 2026–27</p>
+  <p class="ags-foot"><a href="12A2-Mechanics-offline.zip" download style="color:var(--quiz)">⬇ Download for offline use (zip)</a></p>
+</section>
+
+<main id="contents">
+  <header class="top">
+    <a class="home" href="#book" aria-label="Back to the cover" data-t-label="toCover"><svg class="mascot" id="guideSmall" width="52" height="36" aria-hidden="true"></svg><strong>12A2 Mechanics</strong></a>
+    <span class="prog" id="prog"></span>
+  </header>
+  <div id="units"></div>
+  <p class="refs-more" id="refsMore" hidden><a href="#references"><b data-t="references">References</b><span id="refsCount"></span><i data-t="viewAll">View all →</i></a></p>
+</main>
+
+<main id="refpage" aria-labelledby="refsTitle">
+  <header class="top">
+    <a class="back" href="#contents" data-t="backToContents">← Contents</a>
+    <span class="rp-book" id="rpBook"></span>
+  </header>
+  <section class="refs" id="references">
+    <h1 id="refsTitle" tabindex="-1" data-t="references">References</h1>
+    <p class="lead" data-t="refsLead">Every work cited in the lessons.</p>
+    <ol id="refList"></ol>
+  </section>
+</main>
+
+<script>
+// Units and chapters are numbered in order from start (a book whose scope starts mid-way, e.g. at unit 3, chapter 9,
+// keeps the original numbers). Add a chapter here when its lesson is ready.
+Contents.book({
+  start: { unit: 4, chapter: 1 },
+  units: [   // [unit title, [[chapter title, minutes], ...]]: the pack's chapters 4–6
+    ['Forces and resultants', [['4.3 Forces in equilibrium', 7]]],
+    ['Newton’s laws', [['5.1 Newton’s laws', 6], ['5.2 Weight on a slope', 7], ['5.3 Multiple forces', 6], ['5.4 Connected particles', 7]]],
+    ['Friction', [['6.1 Rough horizontal surfaces', 7], ['6.2 Rough inclined plane', 10]]],
+  ],
+  hues: ['#46c2ff', '#ffc23d', '#ff8c42'],   // one colour per unit, cycling
+});
+</script>
+</body>
+</html>

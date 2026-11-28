@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weight on a slope</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d2b27'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='48' fill='%23f0b45a'%3E∞%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/mech.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+// 5.2 Resolving components of the weight on a slope (smooth planes). New examples; every answer is computed here.
+const CHAPTER = { number: 3, title: 'Weight on a slope', minutes: 7, language: 'en', next: '../ch04/' };
+const RX = 1060;
+const REL = { th: 25 }; REL.a = g10 * sinD(REL.th); REL.s = REL.a * 4 / 2;                         // 4.23, 8.45
+const Q1 = { th: 35 }; Q1.a = g10 * sinD(Q1.th); Q1.v = Q1.a * 3;                                 // 5.74, 17.2
+const UPP = { th: 20, u: 10 }; UPP.dec = g10 * sinD(UPP.th); UPP.s = UPP.u ** 2 / (2 * UPP.dec); UPP.t = UPP.u / UPP.dec;   // 3.42, 14.6, 2.92
+const PULL = { m: 4, P: 35, th: 30 }; PULL.a = (PULL.P - PULL.m * g10 * sinD(PULL.th)) / PULL.m;   // 3.75
+const Q2 = { m: 6, P: 40, th: 25 }; Q2.Wc = Q2.m * g10 * sinD(Q2.th); Q2.a = (Q2.P - Q2.Wc) / Q2.m;   // 25.4, 2.44
+const PR1 = { th: 15, u: 6 }; PR1.dec = g10 * sinD(PR1.th); PR1.s = PR1.u ** 2 / (2 * PR1.dec);   // 2.59, 6.95
+const PR2 = { m: 2, th: 40 }; PR2.R = PR2.m * g10 * cosD(PR2.th);                                 // 15.3
+
+mechClean(REL, Q1, UPP, PULL, Q2, PR1, PR2);
+
+const BEATS = [
+  ['intro', 'Weight on a slope', (m, D) => mechIntro('5.2 Newton’s laws', 'Weight on a slope', 'Split the weight along and into the plane', m, D)],
+
+  ['resolve', 'Resolving the weight', (m) => {
+    const p = panel(0), S = ipSlope(p, { th: 25, angle: 'θ', rough: false, note: 'smooth' }), d = 430, W = 210;
+    const b = ipBlock(p, S, d, { o: 0, label: 'm' }), [cx, cy] = b.ctr(d); show(b, .6);
+    const w = ipForce(p, WCOL, cx, cy, W, 90, 'mg', m('w'));
+    tw(w, { o: .35 }, m('along'), .5);
+    ipForce(p, WCOL, cx, cy, W * S.s, S.down, 'mg sin θ', m('along'), { dash: true, dx: -40, dy: -40 });
+    ipForce(p, WCOL, cx, cy, W * S.c, S.into, 'mg cos θ', m('into'), { dash: true, dx: 70 });
+    ipForce(p, RCOL, cx, cy, W * S.c, S.out, 'R', m('r'));
+    ipEq(p, ['along:  mg sin θ'], RX, 200, m('along', .3), { fill: WCOL, size: 42 });
+    ipEq(p, ['into:  mg cos θ'], RX, 270, m('into', .3), { fill: WCOL, size: 42 });
+    ipEq(p, ['R = mg cos θ'], RX, 350, m('r', .5), { fill: RCOL, size: 42 });
+    ipTxt(p, 'Smooth: no friction. So along the plane', RX, 450, m('fma'), { size: 27, fill: COL.dim });
+    ipEq(p, ['mg sin θ = ma'], RX, 520, m('fma', .5), { size: 44 });
+    ipEq(p, ['a = g sin θ'], RX + 20, 620, m('cancel'), { size: 52, fill: GOLD });
+    ipBox(p, RX, 570, 330, 76, m('cancel', .8));
+    ipTxt(p, 'm cancels: every mass slides alike.', RX, 700, m('cancel', 1.5), { size: 26, fill: SKY });
+  }],
+
+  ['release', 'Released from rest', (m, D) => {
+    const p = panel(0), S = ipSlope(p, { th: REL.th, rough: false, note: 'smooth' }), d0 = 700, k = 50 / 1.5 ** 2;   // 50 px a metre, slowed 1.5×
+    const b = ipBlock(p, S, d0, { o: 0 }); show(b, .4);
+    const t0 = m('go'), v = ipArrow(p, VCOL, { w: 5 });
+    clockRun(t => {
+      const r = Math.max(0, t - t0), dd = Math.max(140, d0 - REL.a * k * r * r / 2); b.place(dd);
+      const [cx, cy] = b.ctr(dd); v.set(cx, cy - 72, r > 0 && dd > 140 ? 20 + REL.a * r * 8 : 0, S.down, 'v');
+    }, D);
+    ipEqU(p, [`a = 10 sin 25° = ${f3(REL.a)}`], 'm s⁻²', RX, 220, m('a'), { size: 40, fill: GOLD });
+    ipEq(p, ['u = 0,  t = 2'], RX, 320, m('dist'), { size: 40 });
+    ipEq(p, ['s = u​t + ½a​t²'], RX, 390, m('dist', 1), { size: 40, fill: VCOL });
+    ipEqU(p, [`s = ½ × ${f3(REL.a)} × 2² = ${f3(REL.s)}`], 'm', RX, 470, m('ans'), { size: 40, fill: GOLD });
+  }],
+
+  ['q1', 'Quick check', () => {
+    const p = panel(0), S = ipSlope(p, { th: Q1.th, L: 720, rough: false, note: 'smooth', t0: .1 });
+    const b = ipBlock(p, S, 430, { o: 0 }); show(b, .3);
+  }, { ask: done => quiz(CARD, [{
+    id: 'c-release', prompt: ['A particle is released from rest on a smooth plane inclined at 35°. Find its acceleration, and its speed after 3 seconds (3 s.f.).'],
+    build: blanks([
+      { parts: ['a = ', sfBox(Q1.a), ' metres per second squared'], test: sf3(Q1.a), why: mechNote(`a = 10 sin 35° = ${f3(Q1.a)}`), hint: 'Smooth slope: a = g sin θ.' },
+      { parts: ['v = ', sfBox(Q1.v), ' metres per second'], test: sf3(Q1.v), why: mechNote(`v = 0 + ${f3(Q1.a)} × 3 = ${f3(Q1.v)}`), hint: 'From rest: v = u + a​t with u = 0.' },
+    ]),
+  }], done) }],
+
+  ['sol-q1', 'Worked solution', mechSol('Quick check 1', 'A particle is released from rest on a smooth plane at 35°. Find its acceleration, and its speed after 3 seconds.', [
+    { m: 'mg sin 35° = ma', why: 'Smooth means no friction, so the only force along the plane is the weight component.' },
+    { m: `a = 10 sin 35° = ${f3(Q1.a)}`, u: 'm s⁻²', why: 'Divide by m: the mass cancels, so a = g sin θ.', ans: true },
+    { m: 'u = 0, t = 3', why: '"Released from rest" tells you u = 0.' },
+    { m: `v = u + a​t = 0 + ${Q1.a.toFixed(3)} × 3 = ${f3(Q1.v)}`, u: 'm s⁻¹', why: 'Use the unrounded a in the next step, then round at the end.', ans: true },
+  ])],
+
+  ['projup', 'Sent up the slope', (m, D) => {
+    const p = panel(0), S = ipSlope(p, { th: UPP.th, L: 880, y0: 650, rough: false, note: 'smooth' }), d0 = 110, k = 46, slow = 1.8;
+    const b = ipBlock(p, S, d0, { o: 0 }); show(b, .4);
+    const t0 = m('go'), v = ipArrow(p, VCOL, { w: 5 }), wc = ipArrow(p, WCOL, { dash: true, w: 5 });
+    clockRun(t => {
+      const r = Math.min(Math.max(0, (t - t0) / slow), UPP.t), dd = d0 + k * (UPP.u * r - UPP.dec * r * r / 2); b.place(dd);
+      const [cx, cy] = b.ctr(dd), moving = r < UPP.t;
+      v.set(cx, cy - 64, moving ? (UPP.u - UPP.dec * r) * 12 : 0, S.up, 'v');
+      wc.set(cx, cy, t > m('slows') ? 3.42 * 30 : 0, S.down, 'mg sin 20°', -40, -40);
+    }, D);
+    ipTxt(p, 'Moving up: the weight component slows it.', RX - 40, 200, m('slows'), { size: 27, fill: SKY });
+    ipEqU(p, [`deceleration = 10 sin 20° = ${f3(UPP.dec)}`], 'm s⁻²', RX - 40, 270, m('slows', 1), { size: 36 });
+    ipEq(p, ['0 = 10² − 2 × 3.42 × s'], RX - 40, 370, m('far'), { size: 38 });
+    ipEqU(p, [`s = ${f3(UPP.s)}`], 'm', RX - 40, 440, m('far', 1.5), { size: 44, fill: GOLD });
+    ipEq(p, ['0 = 10 − 3.42t'], RX - 40, 540, m('time'), { size: 38 });
+    ipEqU(p, [`t = ${f3(UPP.t)}`], 's', RX - 40, 610, m('time', 1.2), { size: 44, fill: GOLD });
+  }],
+
+  ['pulled', 'Pulled up the slope', (m, D) => {
+    const p = panel(0), S = ipSlope(p, { th: PULL.th, rough: false, note: 'smooth' }), d0 = 220, k = 30;
+    const b = ipBlock(p, S, d0, { o: 0, label: `${PULL.m} kg` }); show(b, .4);
+    const pa = ipArrow(p, PCOL), wc = ipArrow(p, WCOL, { dash: true, w: 5 }), t0 = m('moves');
+    clockRun(t => {
+      const r = Math.max(0, t - t0), dd = Math.min(560, d0 + k * PULL.a * r * r / 2); b.place(dd);
+      const [cx, cy] = b.ctr(dd);
+      pa.set(cx, cy, t > m('p') ? PULL.P * 5 : 0, S.up, '35 N', 0, -10);
+      wc.set(cx, cy, t > m('wc') ? 20 * 5 : 0, S.down, '40 sin 30° = 20 N', -60, -40);
+    }, D);
+    ipTxt(p, 'Resultant up the plane:', RX, 210, m('res'), { size: 28, fill: COL.dim });
+    ipEq(p, ['35 − 20 = 4a'], RX, 280, m('res', .6), { size: 44 });
+    ipEqU(p, [`a = ${f3(PULL.a)}`], 'm s⁻²', RX, 370, m('res', 2.4), { size: 48, fill: GOLD });
+  }],
+
+  ['q2', 'Quick check', () => {
+    const p = panel(0), S = ipSlope(p, { th: Q2.th, L: 760, rough: false, note: 'smooth', t0: .1 }), d = 380;
+    const b = ipBlock(p, S, d, { o: 0, label: `${Q2.m} kg` }), [cx, cy] = b.ctr(d); show(b, .3);
+    const a = ipArrow(p, PCOL); a.set(cx, cy, 150, S.up, '40 N');
+  }, { ask: done => quiz(CARD, [{
+    id: 'c-pull', prompt: [`A particle of mass ${Q2.m} kg is pulled up a smooth plane inclined at 25° by a force of 40 N parallel to the plane. Find its acceleration (3 s.f.).`],
+    build: blanks([{ parts: ['a = ', sfBox(Q2.a), ' metres per second squared'], test: sf3(Q2.a), why: mechNote(`a = (40 − 60 sin 25°) ÷ 6 = ${f3(Q2.a)}`), hint: 'Resultant up the plane = 40 − mg sin 25°. Then divide by the mass.' }]),
+  }], done) }],
+
+  ['sol-q2', 'Worked solution', mechSol('Quick check 2', `A ${Q2.m} kg particle is pulled up a smooth plane at 25° by a force of 40 N parallel to the plane. Find its acceleration.`, [
+    { m: 'W = 6 × 10 = 60', u: 'N', why: 'Start with the weight.' },
+    { m: `60 sin 25° = ${Q2.Wc.toFixed(2)}`, u: 'N', why: 'Its component DOWN the plane works against the 40 N pull.' },
+    { m: `40 − ${Q2.Wc.toFixed(2)} = 6a`, why: 'Newton’s 2nd law along the plane: resultant force (up) = ma. R is perpendicular, so it plays no part.' },
+    { m: `a = ${f3(Q2.a)}`, u: 'm s⁻²', why: `${(40 - Q2.Wc).toFixed(2)} ÷ 6, then round to 3 s.f.`, ans: true },
+  ])],
+
+  ['wrap', 'Summary', mechWrap(['Along the plane: mg sin θ. Into the plane: mg cos θ.',
+    'Smooth plane: R = mg cos θ and no friction.',
+    'Sliding freely: a = g sin θ, whatever the mass.',
+    'Constant a: use suvat along the line of the slope.'])],
+
+  ['final1', 'Chapter practice', () => { panel(0); }, { ask: done => quiz(SCREEN, [
+    { id: 'p-up', prompt: ['A particle is projected with speed 6 m s⁻¹ up a line of greatest slope of a smooth plane inclined at 15°. Find how far it travels before coming to rest.'],
+      build: blanks([{ parts: ['s = ', sfBox(PR1.s), ' metres'], test: sf3(PR1.s), why: mechNote(`s = 36 ÷ (2 × 10 sin 15°) = ${f3(PR1.s)}`), hint: 'Deceleration = g sin 15°. Then v² = u² + 2as with v = 0.' }]) },
+    { id: 'p-r', prompt: ['A particle of mass 2 kg slides down a smooth plane inclined at 40°. Find the normal reaction.'],
+      build: blanks([{ parts: ['R = ', sfBox(PR2.R), ' newtons'], test: sf3(PR2.R), why: mechNote(`R = 20 cos 40° = ${f3(PR2.R)}`), hint: 'Into the plane nothing moves: R = mg cos θ.' }]) },
+    { id: 'p-mass', prompt: ['A 1 kg block and a 5 kg block are released together on the same smooth slope. Which statement is true?'],
+      build: choice([['They have the same acceleration, g sin θ.'], ['The 5 kg block accelerates faster.'], ['The 1 kg block accelerates faster.']], 0,
+        mechNote('mg sin θ = ma, so m cancels.'), [null, 'It has more weight, but also more mass to move: m cancels.', 'Less mass, but also less weight pulling it: m cancels.']) },
+  ], done, 'Chapter practice') }],
+
+  ['sol-p1', 'Worked solution', mechSol('Practice 1', 'A particle is projected at 6 m s⁻¹ up a smooth plane inclined at 15°. Find how far it travels before coming to rest.', [
+    { m: 'moving up: mg sin 15° acts DOWN the plane', txt: true, why: 'The only force along a smooth plane is the weight component, and it slows the particle.' },
+    { m: `deceleration = 10 sin 15° = ${PR1.dec.toFixed(3)}`, u: 'm s⁻²', why: 'Divide mg sin 15° by m.' },
+    { m: `0 = 6² − 2 × ${PR1.dec.toFixed(3)} × s`, why: 'v² = u² + 2as with v = 0 at the highest point and a negative.' },
+    { m: `s = 36 ÷ ${(2 * PR1.dec).toFixed(3)} = ${f3(PR1.s)}`, u: 'm', why: 'Rearrange for s; round at the end.', ans: true },
+  ])],
+
+  ['sol-p2', 'Worked solution', mechSol('Practice 2', 'A particle of mass 2 kg slides down a smooth plane inclined at 40°. Find the normal reaction.', [
+    { m: 'W = 2 × 10 = 20', u: 'N', why: 'The weight.' },
+    { m: 'into the plane: no motion', txt: true, why: 'It slides ALONG the plane, never into it, so the forces into the plane balance.' },
+    { m: `R = 20 cos 40° = ${f3(PR2.R)}`, u: 'N', why: 'R balances the component of the weight into the plane.', ans: true },
+  ])],
+
+  ['sol-p3', 'Worked solution', mechSol('Practice 3', 'A 1 kg block and a 5 kg block are released together on the same smooth slope. Which statement is true?', [
+    { m: 'mg sin θ = ma', why: 'Newton’s 2nd law along the plane for ANY mass m.' },
+    { m: 'a = g sin θ', why: 'Divide by m: m is on both sides, so it cancels.' },
+    { m: 'Same acceleration for both blocks.', txt: true, why: 'More mass means more weight, but also more to move. The two effects cancel.', ans: true },
+  ])],
+
+  ['finish', 'Finished', () => { panel(0); }, { ask: finishCard }],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>
