@@ -16,7 +16,7 @@ step-by-step **worked solution** (with the reason for every step) after every qu
 | 7 | 6.2 Rough inclined plane | 10 |
 
 ## For students
-- **Online:** https://abdosamayasm-dev.github.io/mechanics-ags-2027-eot1/  (served by GitHub Pages from the `gh-pages` branch)
+- **Online:** https://abdosamayasm-dev.github.io/Mechanics-AGS-2027-EOT1/  (served by GitHub Pages from the `gh-pages` branch)
 - **Offline:** download `docs/12A2-Mechanics-offline.zip` (or the link on the cover), unzip it, double-click `index.html`. No internet needed.
 
 ## For the teacher
