@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connected particles</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d2b27'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='48' fill='%23f0b45a'%3E∞%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/mech.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+// 5.4 Connected particles (12A2 Mechanics EOT1 pack). New examples; every answer is computed here.
+const CHAPTER = { number: 5, title: 'Connected particles', minutes: 7, language: 'en', next: '../ch06/' };
+const RX = 1060;
+const HANG = { A: 6, B: 4 }; HANG.a = (HANG.A - HANG.B) * g10 / (HANG.A + HANG.B); HANG.T = HANG.B * g10 + HANG.B * HANG.a;   // 2, 48
+const Q1 = { A: 7, B: 3 }; Q1.a = (Q1.A - Q1.B) * g10 / (Q1.A + Q1.B); Q1.T = Q1.B * g10 + Q1.B * Q1.a;                      // 4, 42
+const TAB = { A: 3, B: 2 }; TAB.a = TAB.B * g10 / (TAB.A + TAB.B); TAB.T = TAB.A * TAB.a;                                    // 4, 12
+const TOW = { car: 1200, tr: 400, D: 2500, rc: 300, rt: 200 }; TOW.a = (TOW.D - TOW.rc - TOW.rt) / (TOW.car + TOW.tr); TOW.T = TOW.rt + TOW.tr * TOW.a;   // 1.25, 700
+const Q2 = { car: 1000, tr: 600, D: 2000, rc: 250, rt: 150 }; Q2.a = (Q2.D - Q2.rc - Q2.rt) / (Q2.car + Q2.tr); Q2.T = Q2.rt + Q2.tr * Q2.a;   // 1, 750
+const PR1 = { A: 5, B: 3 }; PR1.a = PR1.B * g10 / (PR1.A + PR1.B); PR1.T = PR1.A * PR1.a;                                    // 3.75, 18.75
+const PR2 = { h: .9 }; PR2.v = Math.sqrt(2 * PR1.a * PR2.h);                                                                // 2.60
+const PR3 = { A: 4, B: 4, th: 30 }; PR3.a = (PR3.B * g10 - PR3.A * g10 * sinD(PR3.th)) / (PR3.A + PR3.B); PR3.T = PR3.B * g10 - PR3.B * PR3.a;   // 2.5, 30
+const n = x => x.toLocaleString('en-GB').replace(/,/g, ' ');
+
+// Two particles hanging over a fixed pulley at (px, py); s(t) is how far A has gone down (px).
+function cpHang(p, px, py, A, B, D, sAt, { k = 4, labels = true } = {}) {
+  const r = 34; ipPulley(p, px, py, { r });
+  const sl = path(p, '', { stroke: COL.chalk, 'stroke-width': 3, fill: 'none' }), sr = path(p, '', { stroke: COL.chalk, 'stroke-width': 3, fill: 'none' });
+  const a = ipHanger(p, px - r, 0, { w: 110, h: 90, label: `A ${A} kg` }), b = ipHanger(p, px + r, 0, { w: 110, h: 90, label: `B ${B} kg` });
+  const tA = ipArrow(p, TCOL), tB = ipArrow(p, TCOL), wA = ipArrow(p, WCOL), wB = ipArrow(p, WCOL);
+  clockRun(t => {
+    const s = sAt(t), ya = py + 300 + s, yb = py + 300 - s;
+    put(a, { y: ya }); put(b, { y: yb });
+    sl.setAttribute('d', `M${px - r} ${py}V${ya - 45}`); sr.setAttribute('d', `M${px + r} ${py}V${yb - 45}`);
+    if (labels) {
+      tA.set(px - r - 20, ya - 45, 70, -90, 'T', -16, 30); tB.set(px + r + 20, yb - 45, 70, -90, 'T', 16, 30);
+      wA.set(px - r, ya + 45, A * k * 2, 90, `${A * g10} N`); wB.set(px + r, yb + 45, B * k * 2, 90, `${B * g10} N`);
+    }
+  }, D);
+}
+// A table top with a pulley at its right edge; A on the table, B hanging. s(t) is how far they have moved (px).
+function cpTable(p, A, B, D, sAt, { rough = false } = {}) {
+  const y = 430, px = 760, py = 400, r = 30;
+  mk('rect', { x: 80, y, width: 650, height: 26, fill: '#7a4b2a', stroke: COL.chalk, 'stroke-width': 3 }, p);
+  path(p, `M120 ${y + 26}V700M690 ${y + 26}V700`, { stroke: COL.dim, 'stroke-width': 6 });
+  if (rough) { let d = ''; for (let x = 96; x < 730; x += 22) d += `M${x} ${y}l-8 12`; path(p, d, { stroke: COL.dim, 'stroke-width': 2 }); }
+  path(p, `M${px} ${py}L730 ${y}`, { stroke: COL.dim, 'stroke-width': 4 });
+  mk('circle', { cx: px, cy: py, r, fill: SURF, stroke: COL.chalk, 'stroke-width': 4 }, p);
+  const str = path(p, '', { stroke: COL.chalk, 'stroke-width': 3, fill: 'none' });
+  const a = G(p); mk('rect', { x: -60, y: -80, width: 120, height: 80, rx: 8, fill: BLOCK, stroke: COL.chalk, 'stroke-width': 3 }, a); T(a, `A ${A} kg`, { y: -30, size: 26, anchor: 'middle', weight: 800 });
+  const b = ipHanger(p, px + r, 0, { w: 100, h: 84, label: `B ${B} kg` });
+  const tA = ipArrow(p, TCOL), tB = ipArrow(p, TCOL);
+  clockRun(t => {
+    const s = sAt(t), xa = 330 + s, yb = 540 + s;
+    put(a, { x: xa, y }); put(b, { y: yb });
+    str.setAttribute('d', `M${xa + 60} ${py - r}H${px}A${r} ${r} 0 0 1 ${px + r} ${py}V${yb - 42}`);
+    tA.set(xa + 60, py - r, 80, 0, 'T', 0, -6); tB.set(px + r + 16, yb - 42, 70, -90, 'T', 18, 30);
+  }, D);
+}
+// A car towing a trailer by a rigid bar; forces drawn when shown.
+function cpTow(p, x, y, car, tr, D, rc, rt, t0s) {
+  ipFloor(p, { x0: 40, x1: 1000, y, t0: .1 });
+  const box = (x, w, label) => { const g = G(p); mk('rect', { x: x - w / 2, y: y - 90, width: w, height: 64, rx: 10, fill: BLOCK, stroke: COL.chalk, 'stroke-width': 3 }, g);
+    for (const wx of [x - w / 2 + 34, x + w / 2 - 34]) mk('circle', { cx: wx, cy: y - 20, r: 20, fill: '#0b1633', stroke: COL.chalk, 'stroke-width': 3 }, g);
+    T(g, label, { x, y: y - 50, size: 24, anchor: 'middle', weight: 800 }); return g; };
+  box(x - 230, 170, `trailer ${n(tr)} kg`); box(x + 60, 240, `car ${n(car)} kg`);
+  path(p, `M${x - 145} ${y - 58}H${x - 60}`, { stroke: COL.chalk, 'stroke-width': 6 });
+  ipForce(p, PCOL, x + 180, y - 60, 150, 0, `${n(D)} N`, t0s[0]);
+  ipForce(p, FCOL, x - 60, y - 120, 70, 180, `${rc} N`, t0s[1], { dy: -6 });
+  ipForce(p, FCOL, x - 315, y - 60, 60, 180, `${rt} N`, t0s[1], { dx: 40, dy: -40 });
+  return box;
+}
+
+mechClean(HANG, Q1, TAB, TOW, Q2, PR1, PR2, PR3);
+
+const BEATS = [
+  ['intro', 'Connected particles', (m, D) => mechIntro('5.4 Newton’s laws', 'Connected particles', 'One string, one tension, one acceleration', m, D)],
+
+  ['pulley', 'Over a pulley', (m, D) => {
+    const p = panel(0), t0 = m('go'), A = HANG.a * 45 / 1.5 ** 2;
+    cpHang(p, 420, 170, HANG.A, HANG.B, D, t => Math.min(100, t > t0 ? A * (t - t0) ** 2 / 2 : 0));
+    ipTxt(p, 'Same string: same T, same a for both.', RX - 100, 180, m('same'), { size: 28, fill: SKY });
+    ipEq(p, ['A (down):  60 − T = 6a'], RX - 100, 270, m('a'), { size: 40 });
+    ipEq(p, ['B (up):  T − 40 = 4a'], RX - 100, 350, m('b'), { size: 40 });
+    ipEq(p, ['add:  20 = 10a'], RX - 100, 450, m('add'), { size: 40, fill: VCOL });
+    ipEqU(p, [`a = ${HANG.a}`], 'm s⁻²', RX - 100, 530, m('add', 1.5), { size: 44, fill: GOLD });
+    ipEqU(p, [`T = 40 + 4 × 2 = ${HANG.T}`], 'N', RX - 100, 620, m('tens'), { size: 44, fill: GOLD });
+    ipTxt(p, 'Adding the equations makes T cancel.', RX - 100, 700, m('add', .8), { size: 26, fill: COL.dim });
+  }],
+
+  ['q1', 'Quick check', (m, D) => {
+    const p = panel(0); cpHang(p, 400, 170, Q1.A, Q1.B, D, () => 0, { labels: false });
+  }, { ask: done => quiz(CARD, [{
+    id: 'c-pulley', prompt: [`Particles A (${Q1.A} kg) and B (${Q1.B} kg) hang from a light string over a fixed smooth pulley and are released from rest. Find the acceleration and the tension.`],
+    build: blanks([
+      { parts: ['a = ', { box: String(Q1.a) }, ' metres per second squared'], why: mechNote(`(70 − 30) ÷ 10 = ${Q1.a}`), hint: 'A: 70 − T = 7a. B: T − 30 = 3a. Add them.' },
+      { parts: ['T = ', { box: String(Q1.T) }, ' newtons'], why: mechNote(`T = 30 + 3 × 4 = ${Q1.T}`), hint: 'Put a into B’s equation: T − 30 = 3a.' },
+    ]),
+  }], done) }],
+
+  ['sol-q1', 'Worked solution', mechSol('Quick check 1', `A (${Q1.A} kg) and B (${Q1.B} kg) hang over a fixed smooth pulley and are released from rest. Find a and T.`, [
+    { m: 'A goes DOWN, B goes UP', txt: true, why: 'The heavier particle falls. Take each one’s direction of motion as positive.' },
+    { m: 'A:  70 − T = 7a', why: 'Newton’s 2nd law for A alone: its weight 70 N down, the tension T up.' },
+    { m: 'B:  T − 30 = 3a', why: 'For B alone: T up, its weight 30 N down. Same string, so same T and same a.' },
+    { m: `add:  40 = 10a  →  a = ${Q1.a}`, u: 'm s⁻²', why: 'Adding the two equations cancels T.', ans: true },
+    { m: `T = 30 + 3 × ${Q1.a} = ${Q1.T}`, u: 'N', why: 'Substitute a back into either equation (B’s is simpler).', ans: true },
+  ])],
+
+  ['table', 'On a table', (m, D) => {
+    const p = panel(0), t0 = m('go'), A = TAB.a * 40 / 1.6 ** 2;
+    cpTable(p, TAB.A, TAB.B, D, t => Math.min(210, t > t0 ? A * (t - t0) ** 2 / 2 : 0));
+    ipTxt(p, 'Smooth table: only T pulls A.', RX - 60, 180, m('a'), { size: 28, fill: SKY });
+    ipEq(p, ['A:  T = 3a'], RX - 60, 260, m('a', .6), { size: 40 });
+    ipEq(p, ['B:  20 − T = 2a'], RX - 60, 340, m('b'), { size: 40 });
+    ipEq(p, ['add:  20 = 5a'], RX - 60, 440, m('add'), { size: 40, fill: VCOL });
+    ipEqU(p, [`a = ${TAB.a},  T = ${TAB.T}`], '', RX - 60, 520, m('add', 1.5), { size: 44, fill: GOLD });
+  }],
+
+  ['tow', 'Towing', (m) => {
+    const p = panel(0);
+    cpTow(p, 470, 620, TOW.car, TOW.tr, TOW.D, TOW.rc, TOW.rt, [m('d'), m('r')]);
+    const tb = ipArrow(p, TCOL), tc = ipArrow(p, TCOL);
+    ipGrow(tb, 328, 528, 70, 0, 'T', m('bar'), .5, 0, -6); ipGrow(tc, 408, 596, 70, 180, 'T', m('bar', .4), .5, 0, 30);
+    ipEq(p, [`whole:  ${n(TOW.D)} − 300 − 200 = ${n(TOW.car + TOW.tr)}a`], RX - 60, 180, m('whole'), { size: 34 });
+    ipEqU(p, [`a = ${TOW.a}`], 'm s⁻²', RX - 60, 250, m('whole', 2), { size: 42, fill: GOLD });
+    ipEq(p, [`trailer:  T − 200 = 400 × ${TOW.a}`], RX - 60, 350, m('trail'), { size: 34 });
+    ipEqU(p, [`T = ${TOW.T}`], 'N', RX - 60, 420, m('trail', 2), { size: 42, fill: GOLD });
+    ipTxt(p, 'The tow-bar force is internal: it cancels', RX - 60, 510, m('whole', .6), { size: 24, fill: SKY });
+    ipTxt(p, 'when you treat the whole system.', RX - 60, 545, m('whole', .9), { size: 24, fill: SKY });
+  }],
+
+  ['q2', 'Quick check', () => {
+    const p = panel(0); cpTow(p, 470, 620, Q2.car, Q2.tr, Q2.D, Q2.rc, Q2.rt, [.2, .3]);
+  }, { ask: done => quiz(CARD, [{
+    id: 'c-tow', prompt: [`A ${n(Q2.car)} kg car tows a ${Q2.tr} kg caravan. Driving force ${n(Q2.D)} N; resistances ${Q2.rc} N (car) and ${Q2.rt} N (caravan). Find a and the tow-bar tension.`],
+    build: blanks([
+      { parts: ['a = ', { box: String(Q2.a) }, ' metres per second squared'], why: mechNote(`(2000 − 400) ÷ 1600 = ${Q2.a}`), hint: 'Whole system: driving force − both resistances = total mass × a.' },
+      { parts: ['T = ', { box: String(Q2.T) }, ' newtons'], why: mechNote(`T = 150 + 600 × 1 = ${Q2.T}`), hint: 'Caravan alone: T − 150 = 600a.' },
+    ]),
+  }], done) }],
+
+  ['sol-q2', 'Worked solution', mechSol('Quick check 2', `A ${n(Q2.car)} kg car tows a ${Q2.tr} kg caravan. Driving force ${n(Q2.D)} N; resistances ${Q2.rc} N (car) and ${Q2.rt} N (caravan). Find a and T.`, [
+    { m: 'whole system:  2000 − 250 − 150 = 1600a', why: 'Treat car + caravan as one body. The tow-bar force is internal, so it cancels out.' },
+    { m: `a = 1600 ÷ 1600 = ${Q2.a}`, u: 'm s⁻²', why: 'Total mass 1000 + 600 = 1600 kg.', ans: true },
+    { m: 'caravan alone:  T − 150 = 600a', why: 'Now look at ONE part: the tow-bar pulls the caravan forward, resistance pulls it back.' },
+    { m: `T = 150 + 600 × ${Q2.a} = ${Q2.T}`, u: 'N', why: 'Choose the caravan: it has fewer forces than the car.', ans: true },
+  ])],
+
+  ['wrap', 'Summary', mechWrap(['Same string (or bar): same tension, same acceleration.',
+    'Write F = ma for EACH particle in its own direction.',
+    'Add the equations: the tension cancels.',
+    'Or use the whole system for a, then one part for T.'])],
+
+  ['final1', 'Chapter practice', () => { panel(0); }, { ask: done => quiz(SCREEN, [
+    { id: 'p-table', prompt: [`Particle A (${PR1.A} kg) lies on a smooth horizontal table, joined by a light string over a smooth pulley at the edge to particle B (${PR1.B} kg), which hangs freely. Released from rest, find the acceleration and the tension (3 s.f.).`],
+      build: blanks([
+        { parts: ['a = ', sfBox(PR1.a), ' metres per second squared'], test: sf3(PR1.a), why: mechNote(`30 ÷ 8 = ${PR1.a}`), hint: 'A: T = 5a. B: 30 − T = 3a. Add.' },
+        { parts: ['T = ', sfBox(PR1.T), ' newtons'], test: sf3(PR1.T), why: mechNote(`T = 5 × 3.75 = ${PR1.T}`), hint: 'T = 5a.' },
+      ]) },
+    { id: 'p-floor', prompt: ['In the last question, B starts 0.9 m above the floor. Find the speed of B when it reaches the floor (3 s.f.).'],
+      build: blanks([{ parts: ['v = ', sfBox(PR2.v), ' metres per second'], test: sf3(PR2.v), why: mechNote(`v = √(2 × 3.75 × 0.9) = ${f3(PR2.v)}`), hint: 'v² = u² + 2as with u = 0, a = 3.75, s = 0.9.' }]) },
+    { id: 'p-slope', prompt: [`Particle A (${PR3.A} kg) lies on a smooth plane inclined at 30°. A string up the plane passes over a smooth pulley at the top to B (${PR3.B} kg), which hangs freely. Find the acceleration and the tension.`],
+      build: blanks([
+        { parts: ['a = ', { box: String(PR3.a) }, ' metres per second squared'], why: mechNote(`(40 − 20) ÷ 8 = ${PR3.a}`), hint: 'B: 40 − T = 4a. A (up the plane): T − 40 sin 30° = 4a.' },
+        { parts: ['T = ', { box: String(PR3.T) }, ' newtons'], why: mechNote(`T = 40 − 4 × 2.5 = ${PR3.T}`), hint: 'Put a into B’s equation.' },
+      ]) },
+  ], done, 'Chapter practice') }],
+
+  ['sol-p1', 'Worked solution', mechSol('Practice 1', `A (${PR1.A} kg) on a smooth table is joined over a pulley to B (${PR1.B} kg) hanging freely. Find a and T.`, [
+    { m: 'A:  T = 5a', why: 'Smooth table: the only horizontal force on A is the tension.' },
+    { m: 'B:  30 − T = 3a', why: 'B falls: its weight 30 N down, tension up.' },
+    { m: `add:  30 = 8a  →  a = ${PR1.a}`, u: 'm s⁻²', why: 'Adding cancels T.', ans: true },
+    { m: `T = 5 × ${PR1.a} = ${f3(PR1.T)}`, u: 'N', why: 'From A’s equation (18.75 → 3 s.f.).', ans: true },
+  ])],
+
+  ['sol-p2', 'Worked solution', mechSol('Practice 2', 'B starts 0.9 m above the floor. Find the speed of B when it reaches the floor.', [
+    { m: 'u = 0,  a = 3.75,  s = 0.9', why: 'Released from rest, and the acceleration from practice 1 stays constant until B lands.' },
+    { m: 'v² = 0 + 2 × 3.75 × 0.9 = 6.75', why: 'Use v² = u² + 2as: no time is involved.' },
+    { m: `v = √6.75 = ${f3(PR2.v)}`, u: 'm s⁻¹', why: 'Square root, 3 significant figures.', ans: true },
+  ])],
+
+  ['sol-p3', 'Worked solution', mechSol('Practice 3', `A (${PR3.A} kg) on a smooth plane at 30° is joined over a pulley at the top to B (${PR3.B} kg) hanging. Find a and T.`, [
+    { m: 'B:  40 − T = 4a', why: 'B falls: weight 40 N down, tension up.' },
+    { m: 'A:  T − 40 sin 30° = 4a', why: 'A is pulled UP the plane; the weight component 40 sin 30° = 20 N acts down it.' },
+    { m: `add:  40 − 20 = 8a  →  a = ${PR3.a}`, u: 'm s⁻²', why: 'Adding cancels T.', ans: true },
+    { m: `T = 40 − 4 × ${PR3.a} = ${PR3.T}`, u: 'N', why: 'Back into B’s equation.', ans: true },
+  ])],
+
+  ['finish', 'Finished', () => { panel(0); }, { ask: finishCard }],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>

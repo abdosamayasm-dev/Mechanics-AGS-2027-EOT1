@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rough inclined plane</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d2b27'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='48' fill='%23f0b45a'%3E∞%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render"><!-- hold the first frame until the player exists, so the page transition can run -->
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/mech.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+// Chapter 6.2 of the 12A2 Mechanics EOT1 pack: friction on a rough inclined plane. g = 10 m s⁻² throughout.
+// Every example and question here is new (not the pack's); the answers are computed below, not typed.
+const CHAPTER = { number: 7, title: 'Rough inclined plane', minutes: 11, language: 'en' };
+
+// Rebuild a still force diagram at once (the picture a beat carries over from the one before).
+function ipStill(p, { th, d = 430, label = '', W = 200, comps = true, R = true, F = 0, Fdir = 1, note = '', angle } = {}) {
+  const S = ipSlope(p, { th, quick: true, note, angle });
+  const b = ipBlock(p, S, d, { label }), [cx, cy] = b.ctr(d), [px, py] = S.at(d);
+  const res = { S, b, cx, cy, px, py };
+  if (W) { res.w = ipArrow(p, WCOL, { w: 5 }); res.w.set(cx, cy, W, 90, 'mg'); put(res.w, { o: comps ? .35 : 1 }); }
+  if (comps) {
+    res.wa = ipArrow(p, WCOL, { dash: true, w: 5 }); res.wa.set(cx, cy, W * S.s, S.down, 'mg sin θ', -30, -34);
+    res.wi = ipArrow(p, WCOL, { dash: true, w: 5 }); res.wi.set(cx, cy, W * S.c, S.into, 'mg cos θ', 70, 0);
+  }
+  if (R) { res.r = ipArrow(p, RCOL); res.r.set(cx, cy, W * S.c, S.out, 'R'); }
+  if (F) { res.f = ipArrow(p, FCOL); res.f.set(...b.edge(d, Fdir), F, Fdir > 0 ? S.up : S.down, 'F', 0, -30); }
+  return res;
+}
+
+/* ---------- worked numbers (computed, so narration, picture and answers agree) ---------- */
+const SLIP = { m: 4, th: 25 };                   SLIP.mu = tanD(SLIP.th);                      // 0.466
+const Q1 = { th: 30 };                           Q1.mu = tanD(Q1.th);                          // 0.577
+const SLIDE = { m: 5, th: 30, mu: .2 };          SLIDE.R = SLIDE.m * g10 * cosD(SLIDE.th);    // 43.3
+SLIDE.F = SLIDE.mu * SLIDE.R; SLIDE.Wc = SLIDE.m * g10 * sinD(SLIDE.th); SLIDE.a = (SLIDE.Wc - SLIDE.F) / SLIDE.m;   // 8.66, 25, 3.27
+const UP = { u: 8, th: 15, mu: .3 };             UP.gs = g10 * sinD(UP.th); UP.gf = UP.mu * g10 * cosD(UP.th);    // 2.59, 2.90
+UP.dec = UP.gs + UP.gf; UP.s = UP.u * UP.u / (2 * UP.dec);                                    // 5.49, 5.83
+const PUSH = { m: 6, th: 25, mu: .25 };          PUSH.Wc = PUSH.m * g10 * sinD(PUSH.th); PUSH.Fmax = PUSH.mu * PUSH.m * g10 * cosD(PUSH.th);   // 25.4, 13.6
+PUSH.lo = PUSH.Wc - PUSH.Fmax; PUSH.hi = PUSH.Wc + PUSH.Fmax;                                  // 11.8, 39.0
+const Q3 = { m: 4, th: 30, mu: .3 };             Q3.Wc = Q3.m * g10 * sinD(Q3.th); Q3.Fmax = Q3.mu * Q3.m * g10 * cosD(Q3.th);
+Q3.lo = Q3.Wc - Q3.Fmax; Q3.hi = Q3.Wc + Q3.Fmax;                                              // 9.61, 30.4
+const PR1 = { m: 2, th: 40, mu: .35 };           PR1.a = g10 * (sinD(PR1.th) - PR1.mu * cosD(PR1.th));   // 3.75
+const PR2 = { u: 6, th: 20, mu: .4 };            PR2.dec = g10 * (sinD(PR2.th) + PR2.mu * cosD(PR2.th)); PR2.s = PR2.u ** 2 / (2 * PR2.dec);   // 2.51
+
+const RX = 1060;   // left edge of the working column
+
+/* ---------- beats: [id, title, run(m, D), { ask }?] ---------- */
+mechClean(SLIP, Q1, SLIDE, UP, PUSH, Q3, PR1, PR2);
+
+const BEATS = [
+  ['intro', 'Rough inclined plane', (m, D) => mechIntro('6.2 Friction', 'The rough inclined plane', 'Which way does friction act, and how big can it be?', m, D)],
+
+  ['setup', 'Resolving the weight', (m) => {
+    const p = panel(0);
+    const S = ipSlope(p, { th: 25, angle: 'θ', t0: .2 });
+    const d = 430, b = ipBlock(p, S, d, { o: 0 }), [cx, cy] = b.ctr(d), W = 200;
+    pop(b, .8); put(b, { s: .6, o: 0 });
+    const w = ipArrow(p, WCOL), wa = ipArrow(p, WCOL, { dash: true, w: 5 }), wi = ipArrow(p, WCOL, { dash: true, w: 5 }), r = ipArrow(p, RCOL);
+    ipGrow(w, cx, cy, W, 90, 'mg', m('weight'));
+    wa.set(cx, cy, 0, S.down, ''); wi.set(cx, cy, 0, S.into, '');
+    prog(q => wa.set(cx, cy, W * S.s * q, S.down, 'mg sin θ', -30, -34), m('along'), .7, out);
+    prog(q => wi.set(cx, cy, W * S.c * q, S.into, 'mg cos θ', 70, 0), m('into'), .7, out);
+    tw(w, { o: .35 }, m('along'), .5);
+    ipGrow(r, cx, cy, W * S.c, S.out, 'R', m('normal'), .7);
+    // the working column
+    ipTxt(p, 'Resolve the weight', RX, 200, m('along', -.3), { size: 30, fill: COL.dim });
+    ipEq(p, ['along the plane:  mg sin θ'], RX, 290, m('along', .3), { fill: WCOL, size: 42 });
+    ipEq(p, ['into the plane:  mg cos θ'], RX, 370, m('into', .3), { fill: WCOL, size: 42 });
+    ipEq(p, ['R = mg cos θ'], RX + 40, 500, m('normal', 2.2), { fill: RCOL, size: 52 });
+    ipBox(p, RX + 10, 445, 360, 80, m('normal', 2.6), RCOL);
+  }],
+
+  ['friction', 'Which way friction acts', (m) => {
+    const p = panel(0);
+    const st = ipStill(p, { th: 25, angle: 'θ' });
+    const { S, b } = st, [px, py] = b.edge(430, 1);
+    // the motion that would happen: a ghost of the block slips down the slope, then fades
+    const ghost = ipBlock(p, S, 430, { o: 0 });
+    ghost.querySelector('rect').setAttribute('stroke-dasharray', '8 8');
+    prog(q => { ghost.place(430 - 90 * q); }, m('up', -.2), .9, io);
+    tw(ghost, { o: .6 }, m('up', -.2), .3); hide(ghost, m('up', 1), .5);
+    const f = ipArrow(p, FCOL);
+    f.set(px, py, 0, S.up, 'F');
+    prog(q => f.set(px, py, 120 * q, S.up, 'friction', 0, -30), m('up', .6), .7, out);
+    ipTxt(p, 'Friction opposes the motion,', RX, 200, m('oppose'), { size: 32 });
+    ipTxt(p, 'or the motion that would happen.', RX, 245, m('oppose', 1.2), { size: 32 });
+    ipTxt(p, 'Would slide down → friction acts up.', RX, 320, m('up', .4), { size: 30, fill: FCOL });
+    ipEq(p, ['F ≤ μR'], RX + 40, 450, m('max'), { size: 60, fill: FCOL });
+    ipEq(p, ['F = μR'], RX + 40, 580, m('limit'), { size: 60, fill: FCOL });
+    ipBox(p, RX + 20, 520, 250, 84, m('limit', 1.4), FCOL);
+    ipTxt(p, 'when about to slip, or sliding', RX + 20, 650, m('limit', .6), { size: 28, fill: COL.dim });
+  }],
+
+  ['slip', 'About to slip: μ = tan θ', (m) => {
+    const p = panel(0);
+    const S = ipSlope(p, { th: SLIP.th, t0: .2 });
+    const d = 430, b = ipBlock(p, S, d, { label: `${SLIP.m} kg`, o: 0 }), [cx, cy] = b.ctr(d), [px, py] = b.edge(d, 1), U = 5;   // 5 px a newton
+    show(b, .5);
+    const w = ipArrow(p, WCOL, { w: 5 }), f = ipArrow(p, FCOL), r = ipArrow(p, RCOL);
+    const W = SLIP.m * g10;
+    ipGrow(w, cx, cy, W * U, 90, '40 N', .9);
+    f.set(px, py, 0, S.up, ''); prog(q => f.set(px, py, W * sinD(SLIP.th) * U * q, S.up, 'F', 0, -30), m('par'), .7, out);
+    ipGrow(r, cx, cy, W * cosD(SLIP.th) * U, S.out, 'R', m('perp'), .7);
+    ipEq(p, ['F = 40 sin 25°'], RX, 210, m('par', .3), { fill: FCOL });
+    ipEq(p, ['R = 40 cos 25°'], RX, 290, m('perp', .3), { fill: RCOL });
+    ipEq(p, ['F = μR'], RX, 370, m('lim', .3), { fill: FCOL });
+    ipEq(p, ['μ = ', F('40 sin 25°', '40 cos 25°')], RX, 480, m('divide'));
+    const k1 = ipTxt(p, 'the 40 cancels', RX + 330, 470, m('divide', 1.2), { size: 26, fill: COL.dim });
+    ipEq(p, [`= tan 25° ≈ ${f3(SLIP.mu)}`], RX + 52, 570, m('divide', 2), { size: 44 });
+    ipEq(p, ['about to slip:  μ = tan θ'], RX + 20, 700, m('rule', 1.5), { size: 44, fill: COL.task });
+    ipBox(p, RX, 645, 530, 80, m('rule', 2), COL.task);
+    hide(k1, m('rule'), .4);
+  }],
+
+  ['q1', 'Quick check', (m) => {
+    const p = panel(0);
+    const S = ipSlope(p, { th: Q1.th, L: 760, t0: .1, note: 'rough' });
+    const b = ipBlock(p, S, 380, { o: 0 }); show(b, .3);
+    ipTxt(p, 'about to slip', ...S.at(380).map((v, i) => v + [-70, -130][i]), .6, { size: 28, fill: COL.dim, anchor: 'middle' });
+  }, { ask: done => quiz(CARD, [{
+    id: 'c-slip', prompt: ['A block rests on a rough plane inclined at 30°. It is about to slip down. Find the coefficient of friction, to 3 significant figures.'],
+    build: blanks([{ parts: ['μ = ', { box: f3(Q1.mu) }], test: sf3(Q1.mu),
+      why: mechNote(`About to slip on its own: μ = tan 30° = ${f3(Q1.mu)}.`),
+      hint: 'Limiting friction balances mg sin 30°, and R = mg cos 30°. Divide them.' }]),
+  }], done) }],
+
+  ['sol-q1', 'Worked solution', mechSol('Quick check 1', 'A block rests on a rough plane inclined at 30°. It is about to slip down. Find the coefficient of friction.', [
+    { m: 'F = mg sin 30°', why: 'Along the plane the block does not move, so friction (up) balances the weight component (down).' },
+    { m: 'R = mg cos 30°', why: 'Into the plane nothing moves either, so R balances the other component.' },
+    { m: 'F = μR', why: '"About to slip" means friction has reached its limit.' },
+    { m: 'μ = mg sin 30° ÷ mg cos 30° = tan 30°', why: 'Divide the two equations: mg cancels, so the mass is never needed.' },
+    { m: `μ = ${f3(Q1.mu)}`, why: 'Give the answer to 3 significant figures.', ans: true },
+  ])],
+
+  ['slide', 'Sliding down: F = μR', (m, D) => {
+    const p = panel(0);
+    const S = ipSlope(p, { th: SLIDE.th, t0: .2, note: 'μ = 0.2' });
+    const d0 = 640, dEnd = 120, U = 5, b = ipBlock(p, S, d0, { label: `${SLIDE.m} kg`, o: 0 });
+    show(b, .5);
+    const f = ipArrow(p, FCOL), r = ipArrow(p, RCOL), wa = ipArrow(p, WCOL, { dash: true, w: 5 }), v = ipArrow(p, VCOL, { w: 5 });
+    // released at "go": slides down with a = 3.27 m s⁻² (40 px a metre, slowed 1.6×), arrows riding with it
+    const t0 = m('go'), A = SLIDE.a * 40 / 1.6 ** 2, slideT = Math.sqrt(2 * (d0 - dEnd) / A);
+    const dAt = t => t < t0 ? d0 : Math.max(dEnd, d0 - A * (t - t0) ** 2 / 2);
+    const back = t0 + slideT + .9;   // then the frozen force diagram at the start position
+    clockRun(t => {
+      const dd = t < back ? dAt(t) : d0; b.place(dd);
+      const [cx, cy] = b.ctr(dd), [px, py] = b.edge(dd, 1), on = t > t0 && t < t0 + slideT;
+      v.set(cx, cy - 70, on ? 30 + 16 * A * (t - t0) / 40 : 0, S.down, 'v', 0, -10);
+      const fl = t < t0 + .2 ? 0 : t < back ? (on ? SLIDE.F * U : 0) : SLIDE.F * U;
+      f.set(px, py, fl, S.up, 'F', 0, -30);
+      r.set(cx, cy, t > m('r') ? SLIDE.R * U : 0, S.out, 'R');
+      wa.set(cx, cy, t > m('net') ? SLIDE.Wc * U : 0, S.down, '25 N', 0, 30);
+    }, D);
+    tw(b, { o: 0 }, t0 + slideT + .3, .3); tw(b, { o: 1 }, back, .3);
+    ipEqU(p, [`R = 50 cos 30° = ${f3(SLIDE.R)}`], 'N', RX, 210, m('r', .3), { fill: RCOL, size: 40 });
+    ipEqU(p, [`F = 0.2 × ${f3(SLIDE.R)} = ${f3(SLIDE.F)}`], 'N', RX, 290, m('f', .3), { fill: FCOL, size: 40 });
+    ipEq(p, [`25 − ${f3(SLIDE.F)} = 5a`], RX, 400, m('net', .5), { size: 44 });
+    ipEqU(p, [`a = ${f3(SLIDE.a)}`], 'm s⁻²', RX, 490, m('a', 2.2), { size: 52, fill: COL.task });
+  }],
+
+  ['up', 'Moving up: friction acts down', (m, D) => {
+    const p = panel(0);
+    const S = ipSlope(p, { th: UP.th, L: 900, y0: 640, t0: .2, note: 'μ = 0.3' });
+    const k = 80, slow = 2.2, d0 = 110, U = 26;   // 80 px a metre; 26 px per (N per kg)
+    const b = ipBlock(p, S, d0, { o: 0 }); show(b, .5);
+    const t0 = m('flip', -1.2), tStop = UP.u / UP.dec;   // seconds of real motion
+    const dAt = t => { const r = Math.min(Math.max(0, (t - t0) / slow), tStop); return d0 + k * (UP.u * r - UP.dec * r * r / 2); };
+    const v = ipArrow(p, VCOL, { w: 5 }), f = ipArrow(p, FCOL), wa = ipArrow(p, WCOL, { dash: true, w: 5 });
+    clockRun(t => {
+      const dd = dAt(t); b.place(dd);
+      const [cx, cy] = b.ctr(dd), [px, py] = b.edge(dd, -1), r = (t - t0) / slow, moving = r > 0 && r < tStop;
+      v.set(cx, cy - 64, r <= 0 ? 8 * 14 : moving ? (UP.u - UP.dec * r) * 14 : 0, S.up, 'v');
+      f.set(px, py, moving && t > m('flip') ? UP.gf * U : 0, S.down, 'F', 0, 30);
+      wa.set(cx, cy, t > m('flip', .8) && moving ? UP.gs * U : 0, S.down, 'mg sin 15°', -40, -40);
+    }, D);
+    ipTxt(p, `u = ${UP.u} m s⁻¹ up the plane`, RX, 200, .8, { size: 30, fill: VCOL });
+    ipTxt(p, 'moving up → friction acts down', RX, 260, m('flip', .4), { size: 30, fill: FCOL });
+    ipTxt(p, 'deceleration (per kg):', RX, 350, m('both'), { size: 28, fill: COL.dim });
+    ipEq(p, ['g sin 15° + μg cos 15°'], RX, 420, m('both', .4), { size: 42 });
+    ipEqU(p, [`= ${f3(UP.gs)} + ${f3(UP.gf)} = ${f3(UP.dec)}`], 'm s⁻²', RX, 490, m('both', 3.5), { size: 40 });
+    ipEq(p, [`0 = 8² − 2 × ${f3(UP.dec)} × s`], RX, 590, m('stop'), { size: 40 });
+    ipEqU(p, [`s = ${f3(UP.s)}`], 'm', RX, 680, m('stop', 2.4), { size: 52, fill: COL.task });
+  }],
+
+  ['back', 'Does it slide back?', (m) => {
+    const p = panel(0);
+    const S = ipSlope(p, { th: UP.th, L: 900, y0: 640, quick: true, note: 'μ = 0.3' });
+    const dTop = 110 + 80 * UP.s, b = ipBlock(p, S, dTop), [cx, cy] = b.ctr(dTop), [px, py] = b.edge(dTop, 1), U = 40;
+    const wa = ipArrow(p, WCOL, { dash: true, w: 5 }), f = ipArrow(p, FCOL, { dash: true });
+    ipGrow(wa, cx, cy, UP.gs * U, S.down, 'pulls down', m('pull'), .7);
+    f.set(px, py, 0, S.up, ''); prog(q => f.set(px, py, UP.gf * U * q, S.up, 'friction, at most', -20, -30), m('hold'), .7, out);
+    // two bars to compare, per unit mass
+    const by = 330, bx = RX + 20, k = 120;
+    ipTxt(p, 'per kilogram (× m):', RX, 230, m('pull', -.2), { size: 28, fill: COL.dim });
+    const bar = (y, val, col, label, t0) => {
+      const r = mk('rect', { x: bx, y, width: val * k, height: 46, rx: 8, fill: col }, p); put(r, { o: 0, s: 1 });
+      show(r, t0, .5); ipTxt(p, `${label}  ${f3(val)}`, bx, y - 14, t0, { size: 28, fill: col });
+    };
+    bar(by, UP.gs, WCOL, 'g sin 15°', m('pull', .3));
+    bar(by + 130, UP.gf, FCOL, 'μg cos 15°', m('hold', .3));
+    ipTxt(p, `${f3(UP.gf)} > ${f3(UP.gs)}: friction can hold it`, RX, 610, m('stays'), { size: 32, fill: COL.good });
+    ipTxt(p, `It slides back only if μ < tan 15° = ${tanD(15).toFixed(3)}`, RX, 680, m('stays', 3), { size: 28, fill: COL.dim });
+    pulse(b, m('stays', .3), 1.08);
+  }],
+
+  ['q2', 'Quick check', () => {
+    const p = panel(0);
+    const S = ipSlope(p, { th: 25, L: 640, x0: 80, y0: 620, t0: .1, angle: 'θ' });
+    const b = ipBlock(p, S, 320, { o: 0 }); show(b, .3);
+    const up = ipArrow(p, FCOL, { w: 5 }), dn = ipArrow(p, FCOL, { w: 5 });
+    up.set(...b.edge(320, 1), 100, S.up, 'up?', 0, -30); dn.set(...b.edge(320, -1), 100, S.down, 'down?', 0, -40);
+    put(up, { o: 0 }); put(dn, { o: 0 }); show(up, .5); show(dn, .5);
+  }, { ask: done => quiz({ x: 720, y: 60, w: 860, cls: 'side' }, [{
+    id: 'c-dir', prompt: ['For each block, which way does friction act?'],
+    build: grid([
+      { parts: ['Released from rest, it slides down the slope.'], ans: ['up'], why: 'It moves down, so friction acts up the plane.' },
+      { parts: ['Projected up the slope, still moving up.'], ans: ['down'], why: 'It moves up, so friction acts down the plane.' },
+      { parts: ['At rest, on the point of slipping down.'], ans: ['up'], why: 'It would slide down, so friction acts up the plane.' },
+      { parts: ['Pushed up the plane by P, about to move up.'], ans: ['down'], why: 'It would move up, so friction acts down the plane.' },
+    ], [['up', 'up the plane', FCOL, 'U'], ['down', 'down the plane', FCOL, 'D']], { multi: false, text: true }),
+  }], done) }],
+
+  ['sol-q2', 'Worked solution', mechSol('Quick check 2', 'For each block, which way does friction act?', [
+    { m: 'Rule: friction opposes the motion, or the motion that would happen.', txt: true, why: 'First ask: which way is it moving, or which way would it move with no friction?' },
+    { m: '1. Sliding down  →  friction acts UP the plane', txt: true, why: 'It moves down, so friction points the opposite way: up.' },
+    { m: '2. Moving up  →  friction acts DOWN the plane', txt: true, why: 'It moves up, so friction points down, on the same side as mg sin θ.' },
+    { m: '3. About to slip down  →  friction acts UP', txt: true, why: 'Not moving yet, but it would slide down, so friction acts up.' },
+    { m: '4. About to move up  →  friction acts DOWN', txt: true, why: 'P would push it up the plane, so friction acts down.', ans: true },
+  ])],
+
+  ['push', 'Least and greatest P', (m, D) => {
+    const p = panel(0);
+    const S = ipSlope(p, { th: PUSH.th, t0: .2, note: 'μ = 0.25' });
+    const d = 470, U = 6, b = ipBlock(p, S, d, { label: `${PUSH.m} kg`, o: 0 }), [cx, cy] = b.ctr(d);
+    show(b, .5);
+    const wa = ipArrow(p, WCOL, { dash: true, w: 5 }), pa = ipArrow(p, PCOL), f = ipArrow(p, FCOL);
+    ipGrow(wa, cx, cy, PUSH.Wc * U, S.down, `${f3(PUSH.Wc)} N`, m('nums', .2), .7);
+    // P eases between the values the narration names; friction is whatever keeps the block still, at most μR
+    const keys = [[0, 18], [m('least', .4), PUSH.lo], [m('big', .4), 32], [m('most', .4), PUSH.hi], [m('range', .8), 25]];
+    const Pat = t => {
+      let v = keys[0][1];
+      for (let i = 1; i < keys.length && t >= keys[i][0]; i++) {
+        const q = Math.min(1, (t - keys[i][0]) / 1.2);
+        v = keys[i - 1][1] + (keys[i][1] - keys[i - 1][1]) * q * q * (3 - 2 * q);
+      }
+      return v;
+    };
+    const lab = T(p, '', { x: RX, y: 210, size: 34, fill: PCOL, weight: 700 }), lab2 = T(p, '', { x: RX, y: 260, size: 30, fill: FCOL, weight: 700 });
+    put(lab, { o: 0 }); put(lab2, { o: 0 }); show(lab, m('small')); show(lab2, m('small'));
+    // the range line: 0..50 N
+    const L0 = RX, Lk = 10, Ly = 700;
+    const line = G(p, { o: 0 });
+    path(line, `M${L0} ${Ly}H${L0 + 50 * Lk}`, { stroke: COL.dim, 'stroke-width': 3 });
+    [0, 10, 20, 30, 40, 50].forEach(v => { mk('rect', { x: L0 + v * Lk - 1.5, y: Ly - 8, width: 3, height: 16, fill: COL.dim }, line); T(line, String(v), { x: L0 + v * Lk, y: Ly + 40, size: 24, fill: COL.dim, anchor: 'middle' }); });
+    T(line, 'P (N)', { x: L0 + 50 * Lk + 20, y: Ly + 8, size: 24, fill: COL.dim });
+    show(line, m('small'));
+    const band = mk('rect', { x: L0 + PUSH.lo * Lk, y: Ly - 14, width: (PUSH.hi - PUSH.lo) * Lk, height: 28, rx: 6, fill: COL.good }, p);
+    put(band, { o: 0 }); tw(band, { o: .45 }, m('range'), .6);
+    const dotP = mk('circle', { r: 11, fill: PCOL }, p);
+    put(dotP, { o: 0 }); show(dotP, m('small'));
+    clockRun(t => {
+      const P = Pat(t), Fr = Math.max(-PUSH.Fmax, Math.min(PUSH.Fmax, PUSH.Wc - P)), lim = Math.abs(Math.abs(Fr) - PUSH.Fmax) < .05;   // never more than μR
+      pa.set(cx, cy, t >= m('small') ? P * U : 0, S.up, 'P', 0, -10);
+      f.set(...b.edge(d, Fr >= 0 ? 1 : -1), t >= m('small') ? Math.abs(Fr) * U : 0, Fr >= 0 ? S.up : S.down, 'F', 0, 32);
+      const s1 = `P = ${P.toFixed(1)} N`, s2 = `F = ${Math.abs(Fr).toFixed(1)} N ${Fr >= 0 ? 'up' : 'down'} the plane${lim ? '  (limiting)' : ''}`;
+      if (lab.textContent !== s1) lab.textContent = s1;
+      if (lab2.textContent !== s2) lab2.textContent = s2;
+      put(dotP, { x: L0 + P * Lk, y: Ly });
+    }, D);
+    ipTxt(p, `max friction μR = ${f3(PUSH.Fmax)} N`, RX, 340, m('nums', 2.2), { size: 30, fill: FCOL });
+    ipEqU(p, [`least P = ${f3(PUSH.Wc)} − ${f3(PUSH.Fmax)} = ${f3(PUSH.lo)}`], 'N', RX, 440, m('least', 1.5), { size: 38, fill: PCOL });
+    ipEqU(p, [`greatest P = ${f3(PUSH.Wc)} + ${f3(PUSH.Fmax)} = ${PUSH.hi.toFixed(1)}`], 'N', RX, 520, m('most', 1.5), { size: 38, fill: PCOL });
+    ipTxt(p, 'at rest for any P in the green band', RX, 620, m('range', .6), { size: 28, fill: COL.good });
+  }],
+
+  ['q3', 'Quick check', (m) => {
+    const p = panel(0);
+    const S = ipSlope(p, { th: Q3.th, L: 760, t0: .1, note: 'μ = 0.3' });
+    const d = 380, b = ipBlock(p, S, d, { label: `${Q3.m} kg`, o: 0 }), [cx, cy] = b.ctr(d), pa = ipArrow(p, PCOL);
+    show(b, .3); pa.set(cx, cy, 130, S.up, 'P'); put(pa, { o: 0 }); show(pa, .5);
+  }, { ask: done => quiz({ x: 900, y: 60, w: 680, cls: 'side' }, [{
+    id: 'c-range', prompt: [`A ${Q3.m} kg block on a rough plane at 30°, μ = 0.3. A force P acts up the plane. Find the least and greatest P that keep it at rest (3 s.f.).`],
+    build: blanks([
+      { parts: ['least P = ', { box: f3(Q3.lo) }, ' newtons'], test: sf3(Q3.lo),
+        why: mechNote(`About to slide down, friction acts up: P = 20 − ${f3(Q3.Fmax)} = ${f3(Q3.lo)}.`),
+        hint: 'About to slide down: friction helps P, so P + μR = mg sin 30°.' },
+      { parts: ['greatest P = ', { box: f3(Q3.hi) }, ' newtons'], test: sf3(Q3.hi),
+        why: mechNote(`About to slide up, friction acts down: P = 20 + ${f3(Q3.Fmax)} = ${f3(Q3.hi)}.`),
+        hint: 'About to slide up: friction acts down the plane, so P = mg sin 30° + μR.' },
+    ]),
+  }], done) }],
+
+  ['sol-q3', 'Worked solution', mechSol('Quick check 3', `A ${Q3.m} kg block on a rough plane at 30°, μ = 0.3. A force P acts up the plane. Find the least and greatest P that keep it at rest.`, [
+    { m: `mg sin 30° = 40 × 0.5 = ${f3(Q3.Wc)}`, u: 'N', why: 'Weight = 4 × 10 = 40 N. Its component down the plane is mg sin θ.' },
+    { m: `R = 40 cos 30° = ${f3(Q3.m * g10 * cosD(30))}`, u: 'N', why: 'P is parallel to the plane, so only the weight is resolved into the plane.' },
+    { m: `μR = 0.3 × ${f3(Q3.m * g10 * cosD(30))} = ${f3(Q3.Fmax)}`, u: 'N', why: 'The largest friction possible, used when the block is about to move.' },
+    { m: `least P: P + ${f3(Q3.Fmax)} = 20  →  P = ${f3(Q3.lo)}`, u: 'N', why: 'Small P: the block is about to slide DOWN, so friction acts UP and helps P.', ans: true },
+    { m: `greatest P: P = 20 + ${f3(Q3.Fmax)} = ${f3(Q3.hi)}`, u: 'N', why: 'Large P: about to slide UP, so friction acts DOWN with the weight component.', ans: true },
+  ])],
+
+  ['wrap', 'Summary', mechWrap(['Resolve along and into the plane: mg sin θ and mg cos θ.',
+    'Friction opposes the motion, or the motion that would happen.',
+    'F ≤ μR, and F = μR when sliding or about to slip.',
+    'A block about to slip on its own: μ = tan θ.'])],
+
+  ['final1', 'Chapter practice', () => { panel(0); }, { ask: done => quiz(SCREEN, [
+    { id: 'p-accel', prompt: [`A ${PR1.m} kg block is released from rest on a rough plane inclined at 40°. The coefficient of friction is 0.35. Find the acceleration of the block down the plane.`],
+      build: blanks([{ parts: ['a = ', { box: f3(PR1.a) }, ' metres per second squared'], test: sf3(PR1.a),
+        why: mechNote(`a = ${f3(PR1.a)} m s⁻².`),
+        hint: 'Find R first, then F = μR acting up the plane, then F = ma along the plane.' }]) },
+    { id: 'p-dist', prompt: [`A particle is projected at ${PR2.u} m s⁻¹ up a line of greatest slope of a rough plane inclined at 20°. The coefficient of friction is 0.4. Find the distance it travels up the plane before it comes to rest.`],
+      build: blanks([{ parts: ['distance = ', { box: f3(PR2.s) }, ' metres'], test: sf3(PR2.s),
+        why: mechNote(`s = ${f3(PR2.s)} m.`),
+        hint: 'Friction and the weight component both act down the plane. Then use v² = u² + 2as with v = 0.' }]) },
+    { id: 'p-back', prompt: ['When the particle in the last question comes to rest, does it slide back down?'],
+      build: choice([
+        ['No: μ = 0.4 is more than tan 20° ≈ 0.364, so friction can hold it.'],
+        ['Yes: a particle always slides back once it stops.'],
+        ['Yes: mg sin 20° is bigger than the most friction can give.'],
+      ], 0, `Per kilogram, the pull down is 10 sin 20° = ${f3(10 * sinD(20))} and the most friction is 0.4 × 10 cos 20° = ${f3(4 * cosD(20))}. Friction wins.`,
+      [null, 'Compare the two forces first: it slides back only if mg sin θ is more than μ mg cos θ.',
+        `Check the numbers: 10 sin 20° = ${f3(10 * sinD(20))}, but μ g cos 20° = ${f3(4 * cosD(20))}.`]) },
+  ], done, 'Chapter practice') }],
+
+  ['sol-p1', 'Worked solution', mechSol('Practice 1', 'A 2 kg block is released from rest on a rough plane inclined at 40°. μ = 0.35. Find its acceleration down the plane.', [
+    { m: 'W = 2 × 10 = 20', u: 'N', why: 'Always start with the weight, W = mg, using g = 10.' },
+    { m: `R = 20 cos 40° = ${f3(20 * cosD(40))}`, u: 'N', why: 'Resolve into the plane: no motion that way, so R = mg cos θ.' },
+    { m: `F = 0.35 × ${f3(20 * cosD(40))} = ${f3(.35 * 20 * cosD(40))}`, u: 'N', why: 'It is sliding, so friction is limiting: F = μR. It slides down, so F acts up.' },
+    { m: `20 sin 40° − ${f3(.35 * 20 * cosD(40))} = 2a`, why: 'Newton’s 2nd law along the plane: resultant force (down) = mass × acceleration.' },
+    { m: `a = ${f3(PR1.a)}`, u: 'm s⁻²', why: `${f3(20 * sinD(40))} − ${f3(.35 * 20 * cosD(40))} = ${f3(20 * sinD(40) - .35 * 20 * cosD(40))}, then divide by 2.`, ans: true },
+  ])],
+
+  ['sol-p2', 'Worked solution', mechSol('Practice 2', 'A particle is projected at 6 m s⁻¹ up a rough plane inclined at 20°. μ = 0.4. Find the distance it travels up the plane.', [
+    { m: 'friction acts DOWN the plane', txt: true, why: 'The particle moves up, so friction opposes it by acting down.' },
+    { m: 'ma = mg sin 20° + μ mg cos 20°', why: 'Both forces act down the plane and slow it. Divide by m: the mass cancels.' },
+    { m: `deceleration = 3.42 + 3.76 = ${f3(PR2.dec)}`, u: 'm s⁻²', why: '10 sin 20° = 3.42 and 0.4 × 10 cos 20° = 3.76.' },
+    { m: `0² = 6² − 2 × ${f3(PR2.dec)} × s`, why: 'Use v² = u² + 2as with v = 0 at the top, and a negative (it slows down).' },
+    { m: `s = 36 ÷ ${(2 * PR2.dec).toFixed(2)} = ${f3(PR2.s)}`, u: 'm', why: 'Rearrange for s and give 3 significant figures.', ans: true },
+  ])],
+
+  ['sol-p3', 'Worked solution', mechSol('Practice 3', 'When the particle comes to rest, does it slide back down?', [
+    { m: `pull down the plane: mg sin 20° = ${f3(10 * sinD(20))}m`, why: 'At rest, the only force trying to move it is the weight component down the plane.' },
+    { m: `most friction: μ mg cos 20° = ${f3(4 * cosD(20))}m`, why: 'Friction can grow up to μR to stop it moving.' },
+    { m: `${f3(4 * cosD(20))}m > ${f3(10 * sinD(20))}m`, why: 'Friction can be bigger than the pull, so it can hold the particle still.' },
+    { m: 'No, it stays at rest (μ = 0.4 > tan 20° = 0.364).', txt: true, why: 'Quick test: it slides back only if μ < tan θ.', ans: true },
+  ])],
+
+  ['finish', 'Finished', () => { panel(0); }, { ask: finishCard }],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>

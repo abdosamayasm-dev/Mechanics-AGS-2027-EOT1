@@ -1,0 +1,11 @@
+12A2 Mechanics – AGS High School Math Dept.
+
+1. Unzip this folder (do not open the files from inside the zip).
+2. Double-click  index.html  – it opens in your web browser (Chrome, Edge or Safari).
+3. Click "Open the book", then choose a chapter.
+
+No internet is needed. Keep all the files together in one folder.
+Your progress is saved in the browser you use.
+
+Keys: Space = play/pause, ← → = previous/next step, C = captions, ? = help.
+After every quick check and the practice, a WORKED SOLUTION explains each step.

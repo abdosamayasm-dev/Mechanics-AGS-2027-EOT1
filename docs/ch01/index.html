@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forces in equilibrium</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d2b27'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='48' fill='%23f0b45a'%3E∞%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/mech.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+// 4.3 Forces in equilibrium (12A2 Mechanics EOT1 pack). New examples; every answer is computed here.
+const CHAPTER = { number: 1, title: 'Forces in equilibrium', minutes: 8, language: 'en', next: '../ch02/' };
+const RX = 1060;
+// An angle arc at (x, y) from screen angle a0 to a1 (degrees), with a label.
+function eqArc(p, x, y, r, a0, a1, label, t0, col = GOLD) {
+  const g = G(p, { o: 0 }), P = a => [x + r * cosD(a), y + r * sinD(a)], [x0, y0] = P(a0), [x1, y1] = P(a1);
+  path(g, `M${x0} ${y0}A${r} ${r} 0 0 ${a1 > a0 ? 1 : 0} ${x1} ${y1}`, { stroke: col, 'stroke-width': 3, fill: 'none' });
+  const [lx, ly] = [x + (r + 30) * cosD((a0 + a1) / 2), y + (r + 30) * sinD((a0 + a1) / 2) + 10];
+  T(g, label, { x: lx, y: ly, size: 28, fill: col, anchor: 'middle', weight: 700 });
+  show(g, t0); return g;
+}
+const EX = { a: 6, b: 8 }; EX.F = Math.hypot(EX.a, EX.b); EX.th = atanD(EX.b / EX.a);               // 10 N, 53.1°
+const Q1 = { a: 5, b: 12 }; Q1.P = Math.hypot(Q1.a, Q1.b); Q1.th = atanD(Q1.b / Q1.a);               // 13 N, 67.4°
+const STR = { W: 40, a1: 30, a2: 60 };   // strings at 30° and 60° to the ceiling
+STR.T2 = STR.W / (cosD(STR.a2) / cosD(STR.a1) * sinD(STR.a1) + sinD(STR.a2)); STR.T1 = STR.T2 * cosD(STR.a2) / cosD(STR.a1);   // 34.6, 20.0
+const Q2 = { W: 20, a1: 45, a2: 30 };
+Q2.T2 = Q2.W / (cosD(Q2.a2) / cosD(Q2.a1) * sinD(Q2.a1) + sinD(Q2.a2)); Q2.T1 = Q2.T2 * cosD(Q2.a2) / cosD(Q2.a1);             // 14.6, 17.9
+const SL = { m: 5, th: 30 }; SL.H = SL.m * g10 * tanD(SL.th); SL.R = SL.m * g10 * cosD(SL.th) + SL.H * sinD(SL.th);          // 28.9, 57.7
+const PR1 = { W: 24, a: 40 }; PR1.T = PR1.W / cosD(PR1.a); PR1.F = PR1.W * tanD(PR1.a);                                       // 31.3, 20.1
+const PR2 = { m: 3, th: 20 }; PR2.P = PR2.m * g10 * sinD(PR2.th); PR2.R = PR2.m * g10 * cosD(PR2.th);                       // 10.3, 28.2
+
+// The three forces of the first example on a particle at (x, y), k px a newton.
+function threeForces(p, x, y, k, t0s, labels = ['6 N', '8 N', 'F']) {
+  ipDot(p, x, y);
+  const a = ipForce(p, PCOL, x, y, EX.a * k, 0, labels[0], t0s[0]);
+  const b = ipForce(p, TCOL, x, y, EX.b * k, -90, labels[1], t0s[1]);
+  const c = ipForce(p, WCOL, x, y, EX.F * k, 180 - EX.th, labels[2], t0s[2]);
+  return [a, b, c];
+}
+
+mechClean(EX, Q1, STR, Q2, SL, PR1, PR2);
+
+const BEATS = [
+  ['intro', 'Forces in equilibrium', (m, D) => mechIntro('4.3 Forces and resultants', 'Forces in equilibrium', 'When forces cancel out, how do we find the missing one?', m, D)],
+
+  ['balance', 'What equilibrium means', (m) => {
+    const p = panel(0), k = 30;
+    threeForces(p, 330, 420, k, [.6, 1.1, m('third')]);
+    ipTxt(p, 'Equilibrium: the resultant force is zero.', RX - 120, 200, m('zero'), { size: 32, fill: GOLD });
+    // the same three arrows, head to tail: a closed triangle
+    const ox = 640, oy = 720;
+    ipForce(p, PCOL, ox, oy, EX.a * k, 0, '6 N', m('tri'), { dy: 34 });
+    ipForce(p, TCOL, ox + EX.a * k, oy, EX.b * k, -90, '8 N', m('tri', .7));
+    ipForce(p, WCOL, ox + EX.a * k, oy - EX.b * k, EX.F * k, 180 - EX.th, 'F', m('tri', 1.4), { dx: -30 });
+    ipTxt(p, 'Head to tail they close up:', RX - 120, 290, m('tri', .2), { size: 30 });
+    ipTxt(p, 'you end where you started.', RX - 120, 335, m('tri', .4), { size: 30 });
+    ipTxt(p, 'So, in ANY direction,', RX - 120, 450, m('any'), { size: 32, fill: SKY });
+    ipTxt(p, 'the components add up to zero.', RX - 120, 495, m('any', .3), { size: 32, fill: SKY });
+  }],
+
+  ['resolve', 'Resolve and solve', (m) => {
+    const p = panel(0), k = 30, x = 330, y = 420;
+    const [, , c] = threeForces(p, x, y, k, [.1, .1, .1]);
+    path(p, `M${x - 300} ${y}H${x}`, { stroke: COL.faint, 'stroke-width': 2, 'stroke-dasharray': '8 8' });
+    eqArc(p, x, y, 70, 180, 180 - EX.th, 'θ', m('angle'));
+    ipTxt(p, '→ horizontally:', RX - 40, 190, m('hor'), { size: 28, fill: COL.dim });
+    ipEq(p, ['F cos θ = 6'], RX - 40, 245, m('hor', .4), { fill: WCOL, size: 42 });
+    ipTxt(p, '↑ vertically:', RX - 40, 320, m('ver'), { size: 28, fill: COL.dim });
+    ipEq(p, ['F sin θ = 8'], RX - 40, 375, m('ver', .4), { fill: WCOL, size: 42 });
+    ipEqU(p, ['F = √(6² + 8²) = 10'], 'N', RX - 40, 480, m('size'), { size: 42 });
+    ipEqU(p, [`tan θ = 8 ÷ 6  →  θ = ${EX.th.toFixed(1)}°`], '', RX - 40, 570, m('ang'), { size: 42 });
+    ipBox(p, RX - 60, 425, 520, 175, m('ang', 1.5));
+  }],
+
+  ['q1', 'Quick check', () => {
+    const p = panel(0), x = 330, y = 400, k = 18;
+    ipDot(p, x, y);
+    ipForce(p, PCOL, x, y, Q1.a * k, 0, '5 N', .2); ipForce(p, TCOL, x, y, Q1.b * k, -90, '12 N', .3);
+    ipForce(p, WCOL, x, y, Q1.P * k, 180 - Q1.th, 'P', .4);
+    path(p, `M${x - 220} ${y}H${x}`, { stroke: COL.faint, 'stroke-width': 2, 'stroke-dasharray': '8 8' });
+    eqArc(p, x, y, 60, 180, 180 - Q1.th, 'θ', .5);
+  }, { ask: done => quiz(CARD, [{
+    id: 'c-three', prompt: ['Three horizontal forces, 5 N, 12 N and P, act on a particle in equilibrium, as shown. Find P, and the angle θ to 1 decimal place.'],
+    build: blanks([
+      { parts: ['P = ', { box: '13' }, ' newtons'], why: mechNote('P = √(5² + 12²) = 13 N.'), hint: 'Resolve: P cos θ = 5 and P sin θ = 12. Square and add.' },
+      { parts: ['θ = ', { box: Q1.th.toFixed(1) }, ' degrees'], test: v => Math.abs(v[0] - Q1.th) <= .051, why: mechNote(`tan θ = 12 ÷ 5, θ = ${Q1.th.toFixed(1)}°.`), hint: 'Divide: tan θ = 12 ÷ 5.' },
+    ]),
+  }], done) }],
+
+  ['sol-q1', 'Worked solution', mechSol('Quick check 1', 'Three horizontal forces, 5 N, 12 N and P, act on a particle in equilibrium. Find P and the angle θ.', [
+    { m: 'P cos θ = 5', why: 'Resolve horizontally. The particle is in equilibrium, so the left and right components are equal.' },
+    { m: 'P sin θ = 12', why: 'Resolve vertically: P’s downward component balances the 12 N upward force.' },
+    { m: 'P² (cos²θ + sin²θ) = 25 + 144', why: 'Square both equations and add. cos²θ + sin²θ = 1, so θ disappears.' },
+    { m: 'P = √169 = 13', u: 'N', why: 'Take the square root.', ans: true },
+    { m: `tan θ = 12 ÷ 5  →  θ = ${Q1.th.toFixed(1)}°`, why: 'Divide the second equation by the first: P cancels. Angles to 1 decimal place.', ans: true },
+  ])],
+
+  ['strings', 'Two strings', (m) => {
+    const p = panel(0), x = 520, y = 430, h = 230, k = 6;
+    const L1 = [x - h / tanD(STR.a1), y - h], L2 = [x + h / tanD(STR.a2), y - h];
+    ipCeiling(p, 80, 760, y - h, .2);
+    const s = G(p, { o: 0 }); path(s, `M${L1[0]} ${L1[1]}L${x} ${y}L${L2[0]} ${L2[1]}`, { stroke: COL.chalk, 'stroke-width': 3, fill: 'none' }); show(s, .5);
+    ipDot(p, x, y);
+    eqArc(p, L1[0], L1[1], 70, 0, STR.a1, '30°', .8); eqArc(p, L2[0], L2[1], 50, 180, 180 - STR.a2, '60°', .8);
+    ipForce(p, WCOL, x, y, STR.W * k, 90, '40 N', m('w'));
+    ipForce(p, TCOL, x, y, STR.T1 * k, 180 + STR.a1, 'T₁', m('t'), { dx: -10, dy: 30 });
+    ipForce(p, TCOL, x, y, STR.T2 * k, -STR.a2, 'T₂', m('t', .4), { dx: 24 });
+    ipTxt(p, 'Resolve both tensions:', RX - 40, 180, m('hor', -.4), { size: 28, fill: COL.dim });
+    ipEq(p, ['→  T₁ cos 30° = T₂ cos 60°'], RX - 40, 250, m('hor'), { fill: TCOL, size: 38 });
+    ipEq(p, ['↑  T₁ sin 30° + T₂ sin 60° = 40'], RX - 40, 330, m('ver'), { fill: TCOL, size: 38 });
+    ipEqU(p, [`T₁ = ${f3(STR.T1)}`], 'N', RX - 40, 450, m('solve'), { size: 44, fill: GOLD });
+    ipEqU(p, [`T₂ = ${f3(STR.T2)}`], 'N', RX + 230, 450, m('solve', .6), { size: 44, fill: GOLD });
+    ipTxt(p, 'The steeper string takes more of the weight.', RX - 40, 540, m('steep'), { size: 28, fill: SKY });
+  }],
+
+  ['q2', 'Quick check', () => {
+    const p = panel(0), x = 470, y = 470, h = 240;
+    const L1 = [x - h / tanD(Q2.a1), y - h], L2 = [x + h / tanD(Q2.a2), y - h];
+    ipCeiling(p, 120, 960, y - h, .1);
+    path(p, `M${L1[0]} ${L1[1]}L${x} ${y}L${L2[0]} ${L2[1]}`, { stroke: COL.chalk, 'stroke-width': 3, fill: 'none' });
+    ipDot(p, x, y);
+    eqArc(p, L1[0], L1[1], 60, 0, Q2.a1, '45°', .2); eqArc(p, L2[0], L2[1], 70, 180, 180 - Q2.a2, '30°', .2);
+    ipForce(p, WCOL, x, y, 150, 90, '20 N', .3);
+    ipTxt(p, 'T₁', x - 120, y - 120, .4, { size: 30, fill: TCOL }); ipTxt(p, 'T₂', x + 150, y - 110, .4, { size: 30, fill: TCOL });
+  }, { ask: done => quiz({ x: 1000, y: 300, w: 580, cls: 'side' }, [{
+    id: 'c-strings', prompt: ['A particle of weight 20 N hangs from two strings at 45° and 30° to the ceiling. Find both tensions (3 s.f.).'],
+    build: blanks([
+      { parts: ['T₁ = ', sfBox(Q2.T1), ' newtons'], test: sf3(Q2.T1), why: mechNote(`T₁ = ${f3(Q2.T1)} N.`), hint: 'Horizontally: T₁ cos 45° = T₂ cos 30°. Vertically: T₁ sin 45° + T₂ sin 30° = 20.' },
+      { parts: ['T₂ = ', sfBox(Q2.T2), ' newtons'], test: sf3(Q2.T2), why: mechNote(`T₂ = ${f3(Q2.T2)} N.`), hint: 'Write T₁ in terms of T₂ from the horizontal equation, then substitute.' },
+    ]),
+  }], done) }],
+
+  ['sol-q2', 'Worked solution', mechSol('Quick check 2', 'A particle of weight 20 N hangs from two strings at 45° (T₁) and 30° (T₂) to the ceiling. Find both tensions.', [
+    { m: 'T₁ cos 45° = T₂ cos 30°', why: 'Resolve horizontally: the two horizontal pulls balance, because the particle does not move sideways.' },
+    { m: `T₁ = ${(cosD(30) / cosD(45)).toFixed(4)} T₂`, why: 'Rearrange to write T₁ in terms of T₂ (cos 30° ÷ cos 45°).' },
+    { m: 'T₁ sin 45° + T₂ sin 30° = 20', why: 'Resolve vertically: the upward parts of both tensions hold up the 20 N weight.' },
+    { m: `${(cosD(30) / cosD(45) * sinD(45) + sinD(30)).toFixed(4)} T₂ = 20  →  T₂ = ${f3(Q2.T2)}`, u: 'N', why: 'Substitute for T₁, collect the T₂ terms and divide.', ans: true },
+    { m: `T₁ = ${(cosD(30) / cosD(45)).toFixed(4)} × ${Q2.T2.toFixed(2)} = ${f3(Q2.T1)}`, u: 'N', why: 'Put T₂ back into the horizontal equation.', ans: true },
+  ])],
+
+  ['slope', 'On a smooth slope', (m) => {
+    const p = panel(0), S = ipSlope(p, { th: SL.th, rough: false, note: 'smooth', t0: .2 }), d = 430, k = 4;
+    const b = ipBlock(p, S, d, { label: `${SL.m} kg`, o: 0 }), [cx, cy] = b.ctr(d); show(b, .5);
+    ipForce(p, WCOL, cx, cy, 50 * k, 90, '50 N', m('w'));
+    const hA = ipArrow(p, PCOL); hA.set(cx - 70, cy, 0, 0, '');
+    prog(q => hA.set(cx - 70 - SL.H * k * q, cy, SL.H * k * q, 0, 'H', -SL.H * k * q - 40, 0), m('h'), .7, out);
+    ipForce(p, RCOL, cx, cy, SL.R * k, S.out, 'R', m('r'));
+    ipEq(p, ['along:  H cos 30° = 50 sin 30°'], RX - 40, 200, m('along'), { size: 38, fill: PCOL });
+    ipEqU(p, [`H = 50 tan 30° = ${f3(SL.H)}`], 'N', RX - 40, 280, m('along', 2.5), { size: 40, fill: GOLD });
+    ipEq(p, ['into:  R = 50 cos 30° + H sin 30°'], RX - 40, 380, m('into'), { size: 38, fill: RCOL });
+    ipEqU(p, [`R = ${f3(SL.R)}`], 'N', RX - 40, 460, m('into', 2.5), { size: 40, fill: GOLD });
+    ipTxt(p, 'H also pushes into the slope,', RX - 40, 560, m('more'), { size: 28, fill: SKY });
+    ipTxt(p, 'so R is MORE than mg cos θ.', RX - 40, 600, m('more', .4), { size: 28, fill: SKY });
+  }],
+
+  ['third', 'Newton’s third law', (m) => {
+    const p = panel(0); ipFloor(p, { x0: 200, x1: 900, y: 600 });
+    mk('rect', { x: 350, y: 560, width: 400, height: 40, fill: '#7a4b2a', stroke: COL.chalk, 'stroke-width': 3 }, p);   // a table top
+    mk('rect', { x: 480, y: 500, width: 140, height: 60, rx: 6, fill: COL.rat, stroke: COL.chalk, 'stroke-width': 3 }, p);
+    ipForce(p, RCOL, 550, 500, 150, -90, 'R on the book', m('up'), { dx: 0, dy: -10 });
+    ipForce(p, RCOL, 600, 560, 150, 90, 'R on the table', m('down'), { dy: 50 });
+    ipTxt(p, 'Third law: forces come in pairs,', RX - 60, 220, m('pair'), { size: 32, fill: GOLD });
+    ipTxt(p, 'equal in size, opposite in direction,', RX - 60, 270, m('pair', .5), { size: 30 });
+    ipTxt(p, 'acting on DIFFERENT bodies.', RX - 60, 320, m('pair', 1), { size: 30, fill: SKY });
+    ipTxt(p, 'The book’s weight is NOT the pair of R:', RX - 60, 430, m('not'), { size: 28, fill: COL.dim });
+    ipTxt(p, 'both act on the book itself.', RX - 60, 470, m('not', .4), { size: 28, fill: COL.dim });
+  }],
+
+  ['wrap', 'Summary', mechWrap(['Equilibrium: the resultant force is zero.',
+    'Resolve in two directions; each sum is zero.',
+    'Two equations, two unknowns: solve them together.',
+    'Third law: equal and opposite, on different bodies.'])],
+
+  ['final1', 'Chapter practice', () => { panel(0); }, { ask: done => quiz(SCREEN, [
+    { id: 'p-hold', prompt: ['A particle of weight 24 N hangs on a string. A horizontal force F holds it so that the string makes 40° with the vertical. Find F and the tension T (3 s.f.).'],
+      build: blanks([
+        { parts: ['F = ', sfBox(PR1.F), ' newtons'], test: sf3(PR1.F), why: mechNote(`F = 24 tan 40° = ${f3(PR1.F)} N.`), hint: 'Vertically: T cos 40° = 24. Horizontally: F = T sin 40°.' },
+        { parts: ['T = ', sfBox(PR1.T), ' newtons'], test: sf3(PR1.T), why: mechNote(`T = 24 ÷ cos 40° = ${f3(PR1.T)} N.`), hint: 'Vertically: T cos 40° = 24.' },
+      ]) },
+    { id: 'p-smooth', prompt: ['A particle of mass 3 kg rests on a smooth plane inclined at 20°, held by a force P acting up the plane. Find P and the normal reaction R (3 s.f.).'],
+      build: blanks([
+        { parts: ['P = ', sfBox(PR2.P), ' newtons'], test: sf3(PR2.P), why: mechNote(`P = 30 sin 20° = ${f3(PR2.P)} N.`), hint: 'Along the plane, P balances mg sin 20°.' },
+        { parts: ['R = ', sfBox(PR2.R), ' newtons'], test: sf3(PR2.R), why: mechNote(`R = 30 cos 20° = ${f3(PR2.R)} N.`), hint: 'Into the plane, R balances mg cos 20°.' },
+      ]) },
+    { id: 'p-third', prompt: ['A book rests on a table. The table pushes up on the book with force R. By Newton’s third law, which force is equal and opposite to R?'],
+      build: choice([['The book pushes down on the table with force R.'], ['The weight of the book.'], ['The friction between the book and the table.']], 0,
+        mechNote('The pair acts on the other body: the book pushes on the table.'),
+        [null, 'The weight also acts on the book, and it is the Earth’s pull, so it is not R’s pair.', 'There is no sideways force here, so there is no friction.']) },
+  ], done, 'Chapter practice') }],
+
+  ['sol-p1', 'Worked solution', mechSol('Practice 1', 'A particle of weight 24 N hangs on a string held by a horizontal force F, with the string at 40° to the vertical. Find F and T.', [
+    { m: 'forces: W = 24 down, F horizontal, T along the string', txt: true, why: 'Draw the force diagram first: three forces on the particle.' },
+    { m: 'T cos 40° = 24', why: 'Resolve vertically. The angle is with the VERTICAL, so the vertical part of T uses cos.' },
+    { m: `T = 24 ÷ cos 40° = ${f3(PR1.T)}`, u: 'N', why: 'Divide by cos 40°.', ans: true },
+    { m: 'F = T sin 40°', why: 'Resolve horizontally: F balances the horizontal part of the tension.' },
+    { m: `F = ${PR1.T.toFixed(2)} × sin 40° = ${f3(PR1.F)}`, u: 'N', why: 'Or straight away: F = 24 tan 40°.', ans: true },
+  ])],
+
+  ['sol-p2', 'Worked solution', mechSol('Practice 2', 'A 3 kg particle rests on a smooth plane at 20°, held by a force P up the plane. Find P and R.', [
+    { m: 'W = 3 × 10 = 30', u: 'N', why: 'Weight = mg with g = 10.' },
+    { m: 'smooth  →  no friction', txt: true, why: 'Only three forces: the weight, P and the normal reaction R.' },
+    { m: `P = 30 sin 20° = ${f3(PR2.P)}`, u: 'N', why: 'Along the plane: P balances the weight component down the slope.', ans: true },
+    { m: `R = 30 cos 20° = ${f3(PR2.R)}`, u: 'N', why: 'Into the plane: P is parallel to the plane, so R balances mg cos 20° alone.', ans: true },
+  ])],
+
+  ['sol-p3', 'Worked solution', mechSol('Practice 3', 'A book rests on a table. By Newton’s third law, which force is equal and opposite to R?', [
+    { m: 'R: the table pushes UP on the BOOK', txt: true, why: 'Name each force: who pushes, and on what.' },
+    { m: 'its pair: the book pushes DOWN on the TABLE', txt: true, why: 'Swap the two bodies and reverse the direction. That is the third-law pair.', ans: true },
+    { m: 'not the weight', txt: true, why: 'The weight is the Earth pulling the book. It acts on the book too, so it cannot be R’s pair.' },
+  ])],
+
+  ['finish', 'Finished', () => { panel(0); }, { ask: finishCard }],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>

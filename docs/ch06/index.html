@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rough horizontal surfaces</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d2b27'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='48' fill='%23f0b45a'%3E∞%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/mech.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+// 6.1 Rough horizontal surfaces (12A2 Mechanics EOT1 pack). New examples; every answer is computed here.
+const CHAPTER = { number: 6, title: 'Rough horizontal surfaces', minutes: 7, language: 'en', next: '../ch07/' };
+const RX = 1060;
+const LIM = { m: 8, mu: .3 }; LIM.R = LIM.m * g10; LIM.max = LIM.mu * LIM.R; LIM.a = (30 - LIM.max) / LIM.m;   // 80, 24, 0.75
+const Q1 = { m: 5, mu: .4, P: 15 }; Q1.max = Q1.mu * Q1.m * g10;                                                   // 20
+const ANG = { m: 10, mu: .3, P: 60, a: 30 }; ANG.R = ANG.m * g10 - ANG.P * sinD(ANG.a); ANG.F = ANG.mu * ANG.R; ANG.acc = (ANG.P * cosD(ANG.a) - ANG.F) / ANG.m;   // 70, 21, 3.10
+const Q2 = { m: 12, mu: .2, P: 50, a: 25 }; Q2.R = Q2.m * g10 - Q2.P * sinD(Q2.a); Q2.F = Q2.mu * Q2.R; Q2.acc = (Q2.P * cosD(Q2.a) - Q2.F) / Q2.m;       // 98.9, 19.8, 2.13
+const PUCK = { u: 10, mu: .2 }; PUCK.dec = PUCK.mu * g10; PUCK.s = PUCK.u ** 2 / (2 * PUCK.dec);                    // 2, 25
+const PR1 = { m: 4, mu: .35, P: 20 }; PR1.F = PR1.mu * PR1.m * g10; PR1.a = (PR1.P - PR1.F) / PR1.m;               // 14, 1.5
+const PR2 = { u: 15, mu: .05 }; PR2.dec = PR2.mu * g10; PR2.s = PR2.u ** 2 / (2 * PR2.dec);                         // 0.5, 225
+const PR3 = { m: 9, mu: .3, P: 25 }; PR3.max = PR3.mu * PR3.m * g10;                                                 // 27
+
+mechClean(LIM, Q1, ANG, Q2, PUCK, PR1, PR2, PR3);
+
+const BEATS = [
+  ['intro', 'Rough horizontal surfaces', (m, D) => mechIntro('6.1 Friction', 'Rough horizontal surfaces', 'Friction grows to match you, up to a limit: μR', m, D)],
+
+  ['limit', 'Friction has a limit', (m, D) => {
+    const p = panel(0), F = ipFloor(p, { x0: 40, x1: 1000, y: 600, rough: true, note: 'μ = 0.3' }), U = 7;
+    const b = ipBlock(p, F, 330, { label: `${LIM.m} kg`, inside: true, w: 150, h: 100 });
+    const push = ipArrow(p, PCOL), fr = ipArrow(p, FCOL);
+    // P rises from 0 to 30 N between "push" and "over"; friction matches it up to 24 N, then the block slides
+    const t1 = m('push'), t2 = m('over', 1), Pat = t => t < t1 ? 0 : t > t2 ? 30 : 30 * (t - t1) / (t2 - t1);
+    const tSlip = t1 + (t2 - t1) * LIM.max / 30;
+    const lab = T(p, '', { x: RX - 60, y: 520, size: 32, fill: PCOL, weight: 700 }), lab2 = T(p, '', { x: RX - 60, y: 570, size: 30, fill: FCOL, weight: 700 }), st = T(p, '', { x: RX - 60, y: 625, size: 30, fill: SKY, weight: 700 });
+    put(lab, { o: 0 }); put(lab2, { o: 0 }); put(st, { o: 0 }); show(lab, t1); show(lab2, t1); show(st, t1);
+    clockRun(t => {
+      const P = Pat(t), Fr = Math.min(P, LIM.max), r = Math.max(0, t - tSlip), x = 330 + (P > LIM.max ? 27 * r * r : 0);
+      b.place(Math.min(x, 600));
+      const [cx, cy] = b.ctr(Math.min(x, 600));
+      push.set(cx - 75 - P * U, cy, P * U, 0, P > .5 ? 'P' : '', -P * U - 30, 0);
+      fr.set(cx - 75, 600 - 10, Fr * U, 180, Fr > .5 ? 'F' : '', 0, 40);
+      const s1 = `P = ${P.toFixed(1)} N`, s2 = `F = ${Fr.toFixed(1)} N${Fr >= LIM.max - .01 ? '  (limiting: μR)' : ''}`, s3 = P > LIM.max + .01 ? 'P > 24 N: it slides!' : 'at rest: F = P';
+      if (lab.textContent !== s1) lab.textContent = s1; if (lab2.textContent !== s2) lab2.textContent = s2; if (st.textContent !== s3) st.textContent = s3;
+    }, D);
+    ipEqU(p, ['R = 8 × 10 = 80'], 'N', RX - 60, 190, m('r'), { size: 40, fill: RCOL });
+    ipEqU(p, ['max friction μR = 0.3 × 80 = 24'], 'N', RX - 60, 260, m('max'), { size: 34, fill: FCOL });
+    ipEq(p, ['30 − 24 = 8a  →  a = 0.75'], RX - 60, 360, m('slide'), { size: 36, fill: GOLD });
+    ipTxt(p, 'F ≤ μR. Once it slides, F = μR.', RX - 60, 430, m('slide', 2), { size: 26, fill: SKY });
+  }],
+
+  ['q1', 'Quick check', () => {
+    const p = panel(0), F = ipFloor(p, { x0: 60, x1: 900, y: 600, rough: true, note: 'μ = 0.4', t0: .1 });
+    const b = ipBlock(p, F, 360, { label: `${Q1.m} kg`, inside: true, w: 150, h: 100 }), [cx, cy] = b.ctr(360);
+    ipForce(p, PCOL, cx - 75 - 150, cy, 150, 0, '15 N', .3, { dx: -150 - 40 });
+  }, { ask: done => quiz(CARD, [
+    { id: 'c-moves', prompt: [`A block of mass ${Q1.m} kg is at rest on rough horizontal ground, μ = 0.4. A horizontal force of 15 N acts on it. Does it move?`],
+      build: choice([['No: the most friction can give is 20 N.'], ['Yes: 15 N is enough to move it.'], ['Yes: there is no friction until it moves.']], 0,
+        mechNote('μR = 0.4 × 50 = 20 N, which is more than 15 N.'), [null, 'Compare 15 N with μR = 0.4 × 50 = 20 N first.', 'Friction acts at rest too: it matches the push, up to μR.']) },
+    { id: 'c-fric', prompt: ['What is the friction force on the block?'],
+      build: blanks([{ parts: ['F = ', { box: '15' }, ' newtons'], why: mechNote('At rest, friction balances the push: F = 15 N (not 20 N).'), hint: 'It does not move, so friction is only as big as it needs to be.' }]) },
+  ], done) }],
+
+  ['sol-q1', 'Worked solution', mechSol('Quick check 1', `A ${Q1.m} kg block rests on rough ground, μ = 0.4. A horizontal force of 15 N acts. Does it move? Find the friction.`, [
+    { m: 'R = 5 × 10 = 50', u: 'N', why: 'Vertically up = down: the force is horizontal, so R equals the weight.' },
+    { m: 'max friction = μR = 0.4 × 50 = 20', u: 'N', why: 'The LARGEST friction the ground can give.' },
+    { m: '15 < 20  →  it does NOT move', txt: true, why: 'The push is smaller than the limit, so friction can hold the block.', ans: true },
+    { m: 'F = 15', u: 'N', why: 'At rest, friction only matches the push. It is NOT μR unless the block is about to slip.', ans: true },
+  ])],
+
+  ['angled', 'A pull at an angle', (m) => {
+    const p = panel(0), F = ipFloor(p, { x0: 40, x1: 980, y: 620, rough: true, note: 'μ = 0.3' });
+    const b = ipBlock(p, F, 360, { label: `${ANG.m} kg`, inside: true, w: 150, h: 100 }), [cx, cy] = b.ctr(360);
+    ipForce(p, PCOL, cx + 75, cy, 60 * 4, -30, '60 N', m('pull'));
+    ipTxt(p, '30°', cx + 160, cy - 10, m('pull', .4), { size: 26, fill: GOLD });
+    ipForce(p, PCOL, cx + 75, cy, 60 * sinD(30) * 4, -90, '60 sin 30° = 30', m('lift'), { dash: true, dx: -120, dy: 0 });
+    ipForce(p, WCOL, cx, cy + 50, 100 * 1.5, 90, '100 N', m('r', -1));
+    ipForce(p, RCOL, cx - 40, cy - 50, ANG.R * 1.5, -90, 'R', m('r'));
+    ipForce(p, FCOL, cx - 75, 610, ANG.F * 4, 180, 'F', m('f'), { dy: 36 });
+    ipEq(p, ['R + 60 sin 30° = 100'], RX - 60, 190, m('r'), { size: 38, fill: RCOL });
+    ipEqU(p, [`R = ${ANG.R}`], 'N', RX - 60, 255, m('r', 1.8), { size: 40, fill: RCOL });
+    ipEqU(p, [`F = 0.3 × ${ANG.R} = ${ANG.F}`], 'N', RX - 60, 345, m('f', .5), { size: 38, fill: FCOL });
+    ipEq(p, [`60 cos 30° − ${ANG.F} = 10a`], RX - 60, 440, m('fma'), { size: 38 });
+    ipEqU(p, [`a = ${f3(ANG.acc)}`], 'm s⁻²', RX - 60, 520, m('fma', 2), { size: 44, fill: GOLD });
+    ipTxt(p, 'Lifting reduces R, so it reduces friction too.', RX - 60, 610, m('less'), { size: 26, fill: SKY });
+  }],
+
+  ['q2', 'Quick check', () => {
+    const p = panel(0), F = ipFloor(p, { x0: 60, x1: 900, y: 600, rough: true, note: 'μ = 0.2', t0: .1 });
+    const b = ipBlock(p, F, 330, { label: `${Q2.m} kg`, inside: true, w: 150, h: 100 }), [cx, cy] = b.ctr(330);
+    ipForce(p, PCOL, cx + 75, cy, 200, -25, '50 N', .3); ipTxt(p, '25°', cx + 160, cy - 6, .4, { size: 26, fill: GOLD });
+  }, { ask: done => quiz(CARD, [{
+    id: 'c-angled', prompt: [`A box of mass ${Q2.m} kg is pulled along rough horizontal ground (μ = 0.2) by a force of 50 N at 25° above the horizontal. Find its acceleration (3 s.f.).`],
+    build: blanks([{ parts: ['a = ', sfBox(Q2.acc), ' metres per second squared'], test: sf3(Q2.acc), why: mechNote(`R = ${f3(Q2.R)}, F = ${f3(Q2.F)}, a = ${f3(Q2.acc)}`), hint: 'First R = 120 − 50 sin 25°. Then F = 0.2R. Then 50 cos 25° − F = 12a.' }]),
+  }], done) }],
+
+  ['sol-q2', 'Worked solution', mechSol('Quick check 2', `A ${Q2.m} kg box is pulled along rough ground (μ = 0.2) by 50 N at 25° above the horizontal. Find its acceleration.`, [
+    { m: `R + 50 sin 25° = 120  →  R = ${Q2.R.toFixed(2)}`, u: 'N', why: 'Vertically up = down. The pull lifts a little, so R is less than the weight.' },
+    { m: `F = 0.2 × ${Q2.R.toFixed(2)} = ${Q2.F.toFixed(2)}`, u: 'N', why: 'It is moving, so friction is limiting: F = μR, acting backwards.' },
+    { m: `50 cos 25° − ${Q2.F.toFixed(2)} = 12a`, why: 'Horizontally: forward part of the pull minus friction = ma.' },
+    { m: `${(Q2.P * cosD(25)).toFixed(2)} − ${Q2.F.toFixed(2)} = ${(Q2.P * cosD(25) - Q2.F).toFixed(2)}`, why: 'Work out the resultant force.' },
+    { m: `a = ${f3(Q2.acc)}`, u: 'm s⁻²', why: 'Divide by 12; keep full accuracy until the end.', ans: true },
+  ])],
+
+  ['puck', 'Sliding to a stop', (m, D) => {
+    const p = panel(0); ipFloor(p, { x0: 40, x1: 1000, y: 560, rough: true, note: 'μ = 0.2' });
+    const puck = G(p); mk('ellipse', { cx: 0, cy: -16, rx: 50, ry: 16, fill: COL.rat, stroke: COL.chalk, 'stroke-width': 3 }, puck);
+    const fr = ipArrow(p, FCOL), v = ipArrow(p, VCOL, { w: 5 }), t0 = m('go'), tS = PUCK.u / PUCK.dec, k = 32, slow = 1.6;
+    clockRun(t => {
+      const r = Math.min(Math.max(0, (t - t0) / slow), tS), x = 100 + k * (PUCK.u * r - PUCK.dec * r * r / 2), moving = r < tS;
+      put(puck, { x, y: 560 });
+      v.set(x + 30, 470, moving ? (PUCK.u - PUCK.dec * r) * 9 : 0, 0, 'v');
+      fr.set(x - 50, 545, moving && t > t0 ? 80 : 0, 180, 'F = μmg', -50, 0);
+    }, D);
+    ipEq(p, ['F = μmg = ma'], RX - 60, 200, m('f'), { size: 40, fill: FCOL });
+    ipEqU(p, ['deceleration = μg = 0.2 × 10 = 2'], 'm s⁻²', RX - 60, 280, m('f', 2.5), { size: 32 });
+    ipEq(p, ['0 = 10² − 2 × 2 × s'], RX - 60, 380, m('s'), { size: 38 });
+    ipEqU(p, [`s = ${PUCK.s}`], 'm', RX - 60, 460, m('s', 1.5), { size: 46, fill: GOLD });
+  }],
+
+  ['wrap', 'Summary', mechWrap(['Friction F ≤ μR: it matches the push, up to μR.',
+    'Sliding, or about to slip: F = μR.',
+    'Find R first: a pull at an angle changes R.',
+    'Sliding to rest on its own: deceleration = μg.'])],
+
+  ['final1', 'Chapter practice', () => { panel(0); }, { ask: done => quiz(SCREEN, [
+    { id: 'p-block', prompt: ['A block of mass 4 kg is pulled along rough horizontal ground (μ = 0.35) by a horizontal force of 20 N. Find its acceleration.'],
+      build: blanks([{ parts: ['a = ', { box: String(PR1.a) }, ' metres per second squared'], why: mechNote(`F = 0.35 × 40 = 14, a = 6 ÷ 4 = ${PR1.a}`), hint: 'R = 40, F = μR, then 20 − F = 4a.' }]) },
+    { id: 'p-sled', prompt: ['A sled slides across ice at 15 m s⁻¹ with no other force acting except friction (μ = 0.05). How far does it slide before stopping?'],
+      build: blanks([{ parts: ['s = ', { box: String(PR2.s) }, ' metres'], why: mechNote(`deceleration = 0.05 × 10 = 0.5, s = 225 ÷ 1 = ${PR2.s}`), hint: 'Deceleration = μg. Then v² = u² + 2as with v = 0.' }]) },
+    { id: 'p-rest', prompt: ['A crate of mass 9 kg rests on rough horizontal ground (μ = 0.3). It is pushed horizontally with 25 N. Find the friction force.'],
+      build: blanks([{ parts: ['F = ', { box: String(PR3.P) }, ' newtons'], why: mechNote(`μR = 27 N > 25 N, so it stays at rest and F = 25 N.`), hint: 'Compare 25 N with μR = 0.3 × 90 first.' }]) },
+  ], done, 'Chapter practice') }],
+
+  ['sol-p1', 'Worked solution', mechSol('Practice 1', 'A 4 kg block is pulled along rough ground (μ = 0.35) by a horizontal force of 20 N. Find its acceleration.', [
+    { m: 'R = 4 × 10 = 40', u: 'N', why: 'The pull is horizontal, so R equals the weight.' },
+    { m: 'F = 0.35 × 40 = 14', u: 'N', why: 'Moving, so friction is limiting: F = μR, backwards.' },
+    { m: '20 − 14 = 4a', why: 'Newton’s 2nd law: resultant force = ma.' },
+    { m: `a = ${PR1.a}`, u: 'm s⁻²', why: '6 ÷ 4.', ans: true },
+  ])],
+
+  ['sol-p2', 'Worked solution', mechSol('Practice 2', 'A sled slides across ice at 15 m s⁻¹; friction is the only horizontal force (μ = 0.05). How far does it slide?', [
+    { m: 'F = μR = μmg', why: 'On level ground R = mg, and it is sliding, so F = μR.' },
+    { m: 'μmg = ma  →  deceleration = μg = 0.5', u: 'm s⁻²', why: 'Divide by m: the mass cancels.' },
+    { m: '0 = 15² − 2 × 0.5 × s', why: 'v² = u² + 2as with v = 0 when it stops.' },
+    { m: `s = 225 ÷ 1 = ${PR2.s}`, u: 'm', why: 'Ice is very smooth, so it slides a long way.', ans: true },
+  ])],
+
+  ['sol-p3', 'Worked solution', mechSol('Practice 3', 'A 9 kg crate on rough ground (μ = 0.3) is pushed horizontally with 25 N. Find the friction force.', [
+    { m: 'R = 90 N,  μR = 0.3 × 90 = 27', u: 'N', why: 'First find the LIMIT of friction.' },
+    { m: '25 < 27  →  it stays at rest', txt: true, why: 'The push is below the limit.' },
+    { m: 'F = 25', u: 'N', why: 'At rest, friction just balances the push. Writing F = 27 N is the classic mistake.', ans: true },
+  ])],
+
+  ['finish', 'Finished', () => { panel(0); }, { ask: finishCard }],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>

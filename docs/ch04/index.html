@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiple forces</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d2b27'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='48' fill='%23f0b45a'%3E∞%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/mech.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+// 5.3 Multiple forces (12A2 Mechanics EOT1 pack). New examples; every answer is computed here.
+const CHAPTER = { number: 4, title: 'Multiple forces', minutes: 7, language: 'en', next: '../ch05/' };
+const RX = 1060;
+const BOX = { m: 10, P: 50, a: 30 }; BOX.ax = BOX.P * cosD(BOX.a) / BOX.m; BOX.R = BOX.m * g10 - BOX.P * sinD(BOX.a);   // 4.33, 75
+const Q1 = { m: 6, P: 30, a: 40 }; Q1.ax = Q1.P * cosD(Q1.a) / Q1.m; Q1.R = Q1.m * g10 - Q1.P * sinD(Q1.a);               // 3.83, 40.7
+const SLED = { m: 12, a: 25, res: 20, acc: .8 }; SLED.T = (SLED.res + SLED.m * SLED.acc) / cosD(SLED.a);              // 32.7
+const PERP = { m: 3, e: 9, nn: 12 }; PERP.F = Math.hypot(PERP.e, PERP.nn); PERP.a = PERP.F / PERP.m; PERP.ang = atanD(PERP.nn / PERP.e);   // 15, 5, 53.1
+const Q2 = { m: 4, e: 5, nn: 12 }; Q2.F = Math.hypot(Q2.e, Q2.nn); Q2.a = Q2.F / Q2.m; Q2.ang = atanD(Q2.nn / Q2.e);         // 13, 3.25, 67.4
+const PR1 = { m: 8, P: 40, a: 20 }; PR1.R = PR1.m * g10 + PR1.P * sinD(PR1.a); PR1.ax = PR1.P * cosD(PR1.a) / PR1.m;      // 93.7, 4.70
+const PR2 = { m: 15, a: 30, res: 40, acc: .5 }; PR2.T = (PR2.res + PR2.m * PR2.acc) / cosD(PR2.a);                       // 54.8
+const PR3 = { m: 5, e: 7, nn: 24 }; PR3.a = Math.hypot(PR3.e, PR3.nn) / PR3.m;                                         // 5
+
+// A box on the floor pulled by P at angle a above the horizontal (below it when a < 0), with its forces.
+function mfPull(p, F, d, P, a, label, t0s, k = 5) {
+  const b = ipBlock(p, F, d, { label, inside: true, w: 150, h: 100 }), [cx, cy] = b.ctr(d);
+  ipForce(p, PCOL, cx + 75, cy, P * k, -a, `${P} N`, t0s[0]);   // from the box's side, so its label stays clear
+  return { b, cx, cy };
+}
+
+mechClean(BOX, Q1, SLED, PERP, Q2, PR1, PR2, PR3);
+
+const BEATS = [
+  ['intro', 'Multiple forces', (m, D) => mechIntro('5.3 Newton’s laws', 'Multiple forces', 'Forces at an angle: resolve first, then F = ma', m, D)],
+
+  ['angled', 'A pull at an angle', (m) => {
+    const p = panel(0), F = ipFloor(p, { x0: 60, x1: 960, y: 620, note: 'smooth' }), k = 5;
+    const { cx, cy } = mfPull(p, F, 330, BOX.P, BOX.a, `${BOX.m} kg`, [m('pull')], k);
+    eqLabel(p, cx + 75, cy, m('pull', .6));
+    ipForce(p, PCOL, cx + 75, cy, BOX.P * cosD(BOX.a) * k, 0, '50 cos 30°', m('hor'), { dash: true, dy: -40 });
+    ipForce(p, PCOL, cx + 75, cy, BOX.P * sinD(BOX.a) * k, -90, '50 sin 30°', m('ver'), { dash: true, dx: 70, dy: 20 });
+    ipForce(p, WCOL, cx, cy + 50, 100 * 1.6, 90, '100 N', m('w'));
+    ipForce(p, RCOL, cx - 40, cy - 50, BOX.R * 1.6, -90, 'R', m('r'));
+    ipTxt(p, 'Resolve the pull first:', RX - 40, 180, m('hor', -.5), { size: 28, fill: COL.dim });
+    ipEqU(p, [`→  50 cos 30° = ${f3(BOX.P * cosD(30))}`], 'N', RX - 40, 240, m('hor', .5), { size: 38, fill: PCOL });
+    ipEqU(p, ['↑  50 sin 30° = 25'], 'N', RX - 40, 310, m('ver', .5), { size: 38, fill: PCOL });
+    ipEq(p, [`${f3(BOX.P * cosD(30))} = 10a`], RX - 40, 410, m('fma'), { size: 40 });
+    ipEqU(p, [`a = ${f3(BOX.ax)}`], 'm s⁻²', RX - 40, 480, m('fma', 1.5), { size: 44, fill: GOLD });
+    ipEq(p, ['R + 25 = 100'], RX - 40, 580, m('r', .6), { size: 40, fill: RCOL });
+    ipEqU(p, [`R = ${BOX.R}`], 'N', RX - 40, 650, m('r', 2), { size: 44, fill: GOLD });
+    ipTxt(p, 'The pull lifts a little: R < mg.', RX - 40, 730, m('less'), { size: 26, fill: SKY });
+  }],
+
+  ['q1', 'Quick check', () => {
+    const p = panel(0), F = ipFloor(p, { x0: 60, x1: 900, y: 600, note: 'smooth', t0: .1 });
+    mfPull(p, F, 330, Q1.P, Q1.a, `${Q1.m} kg`, [.2]);
+    eqLabel(p, ...F.at(330).map((v, i) => v + [75, -50][i]), .3, '40°');
+  }, { ask: done => quiz(CARD, [{
+    id: 'c-angle', prompt: [`A box of mass ${Q1.m} kg on a smooth horizontal floor is pulled by a force of 30 N at 40° above the horizontal. Find its acceleration and the normal reaction (3 s.f.).`],
+    build: blanks([
+      { parts: ['a = ', sfBox(Q1.ax), ' metres per second squared'], test: sf3(Q1.ax), why: mechNote(`a = 30 cos 40° ÷ 6 = ${f3(Q1.ax)}`), hint: 'Only the horizontal part of the pull, 30 cos 40°, speeds the box up.' },
+      { parts: ['R = ', sfBox(Q1.R), ' newtons'], test: sf3(Q1.R), why: mechNote(`R = 60 − 30 sin 40° = ${f3(Q1.R)}`), hint: 'Vertically: R + 30 sin 40° = 60.' },
+    ]),
+  }], done) }],
+
+  ['sol-q1', 'Worked solution', mechSol('Quick check 1', `A ${Q1.m} kg box on a smooth floor is pulled by 30 N at 40° above the horizontal. Find a and R.`, [
+    { m: `horizontal part: 30 cos 40° = ${(Q1.P * cosD(40)).toFixed(2)}`, u: 'N', why: 'Resolve the pull. Only the part along the floor makes the box speed up.' },
+    { m: `${(Q1.P * cosD(40)).toFixed(2)} = 6a  →  a = ${f3(Q1.ax)}`, u: 'm s⁻²', why: 'Smooth floor, so this is the resultant force. Newton’s 2nd law: F = ma.', ans: true },
+    { m: `vertical part: 30 sin 40° = ${(Q1.P * sinD(40)).toFixed(2)}`, u: 'N', why: 'The pull also lifts the box a little.' },
+    { m: 'R + 30 sin 40° = 60', why: 'No vertical motion, so up = down. The weight is 6 × 10 = 60 N.' },
+    { m: `R = ${f3(Q1.R)}`, u: 'N', why: 'R is LESS than the weight, because the pull helps hold the box up.', ans: true },
+  ])],
+
+  ['sledge', 'Tension and resistance', (m) => {
+    const p = panel(0), F = ipFloor(p, { x0: 60, x1: 960, y: 620, rough: true });
+    const b = ipBlock(p, F, 420, { label: `${SLED.m} kg`, inside: true, w: 170, h: 70 }), [cx, cy] = b.ctr(420);
+    const rope = path(p, `M${cx + 85} ${cy}l${200 * cosD(25)} ${-200 * sinD(25)}`, { stroke: COL.chalk, 'stroke-width': 3 }, { d: 0 });
+    draw(rope, .5, .6);
+    ipForce(p, TCOL, cx + 85, cy, 150, -25, 'T', m('t'), { dx: 20 });
+    ipForce(p, FCOL, cx - 85, cy + 20, 80, 180, '20 N', m('res'));
+    ipForce(p, VCOL, cx - 40, cy - 110, 90, 0, 'a = 0.8', m('acc'), { w: 5, dx: 50 });
+    ipEq(p, ['→  T cos 25° − 20 = 12 × 0.8'], RX - 40, 230, m('eq'), { size: 38 });
+    ipEq(p, ['T cos 25° = 29.6'], RX - 40, 310, m('eq', 2.5), { size: 40 });
+    ipEqU(p, [`T = ${f3(SLED.T)}`], 'N', RX - 40, 390, m('ans'), { size: 46, fill: GOLD });
+    ipTxt(p, 'Resultant = (forward parts) − (backward parts)', RX - 40, 490, m('rule'), { size: 26, fill: SKY });
+  }],
+
+  ['perp', 'Two forces at right angles', (m) => {
+    const p = panel(0), x = 330, y = 470, k = 18;
+    ipDot(p, x, y); ipTxt(p, `${PERP.m} kg`, x - 24, y + 44, .2, { size: 28, anchor: 'end' });
+    ipForce(p, PCOL, x, y, PERP.e * k, 0, '9 N', m('e'), { dy: 34 });
+    ipForce(p, TCOL, x, y, PERP.nn * k, -90, '12 N', m('nn'));
+    const g = G(p, { o: 0 }); path(g, `M${x + PERP.e * k} ${y}V${y - PERP.nn * k}H${x}`, { stroke: COL.faint, 'stroke-width': 2, 'stroke-dasharray': '8 8', fill: 'none' }); show(g, m('res'));
+    ipForce(p, COL.chalk, x, y, PERP.F * k, -PERP.ang, '15 N', m('res'), { w: 9, dx: 20 });
+    ipEqU(p, ['resultant = √(9² + 12²) = 15'], 'N', RX - 60, 220, m('res', .5), { size: 38 });
+    ipEqU(p, [`a = 15 ÷ 3 = ${PERP.a}`], 'm s⁻²', RX - 60, 300, m('acc'), { size: 42, fill: GOLD });
+    ipEq(p, [`tan θ = 12 ÷ 9  →  θ = ${PERP.ang.toFixed(1)}°`], RX - 60, 390, m('dir'), { size: 38 });
+    ipTxt(p, 'north of east: a points along the resultant.', RX - 60, 460, m('dir', 1.5), { size: 26, fill: SKY });
+  }],
+
+  ['q2', 'Quick check', () => {
+    const p = panel(0), x = 330, y = 520, k = 22;
+    ipDot(p, x, y); ipTxt(p, `${Q2.m} kg`, x - 24, y + 44, .1, { size: 28, anchor: 'end' });
+    ipForce(p, PCOL, x, y, Q2.e * k, 0, '5 N east', .2, { dy: 34 });
+    ipForce(p, TCOL, x, y, Q2.nn * k, -90, '12 N north', .3);
+  }, { ask: done => quiz(CARD, [{
+    id: 'c-perp', prompt: [`A ${Q2.m} kg particle on a smooth surface is acted on by 5 N east and 12 N north. Find the size of its acceleration and its angle with east.`],
+    build: blanks([
+      { parts: ['a = ', sfBox(Q2.a), ' metres per second squared'], test: sf3(Q2.a), why: mechNote(`a = 13 ÷ 4 = ${Q2.a}`), hint: 'Resultant = √(5² + 12²). Then divide by the mass.' },
+      { parts: ['angle = ', { box: Q2.ang.toFixed(1) }, ' degrees'], test: v => Math.abs(v[0] - Q2.ang) <= .051, why: mechNote(`tan θ = 12 ÷ 5, θ = ${Q2.ang.toFixed(1)}°`), hint: 'tan θ = north part ÷ east part.' },
+    ]),
+  }], done) }],
+
+  ['sol-q2', 'Worked solution', mechSol('Quick check 2', `A ${Q2.m} kg particle is acted on by 5 N due east and 12 N due north. Find the size of the acceleration and its angle with east.`, [
+    { m: 'resultant = √(5² + 12²) = 13', u: 'N', why: 'The forces are at right angles, so use Pythagoras for the size of the resultant.' },
+    { m: `13 = 4a  →  a = ${Q2.a}`, u: 'm s⁻²', why: 'Newton’s 2nd law with the resultant force.', ans: true },
+    { m: 'tan θ = 12 ÷ 5', why: 'The acceleration points along the resultant: opposite (north) over adjacent (east).' },
+    { m: `θ = ${Q2.ang.toFixed(1)}° north of east`, txt: true, why: 'Angles to 1 decimal place.', ans: true },
+  ])],
+
+  ['wrap', 'Summary', mechWrap(['Resolve every force at an angle into two parts.',
+    'Along the motion: resultant = ma.',
+    'Across the motion: forces balance (find R here).',
+    'Right-angled forces: Pythagoras for size, tan for direction.'])],
+
+  ['final1', 'Chapter practice', () => { panel(0); }, { ask: done => quiz(SCREEN, [
+    { id: 'p-push', prompt: ['A box of mass 8 kg on a smooth floor is PUSHED by a force of 40 N at 20° BELOW the horizontal. Find the normal reaction and the acceleration (3 s.f.).'],
+      build: blanks([
+        { parts: ['R = ', sfBox(PR1.R), ' newtons'], test: sf3(PR1.R), why: mechNote(`R = 80 + 40 sin 20° = ${f3(PR1.R)}`), hint: 'A downward push presses the box into the floor: R = mg + 40 sin 20°.' },
+        { parts: ['a = ', sfBox(PR1.ax), ' metres per second squared'], test: sf3(PR1.ax), why: mechNote(`a = 40 cos 20° ÷ 8 = ${f3(PR1.ax)}`), hint: 'Horizontally: 40 cos 20° = 8a.' },
+      ]) },
+    { id: 'p-crate', prompt: ['A crate of mass 15 kg is pulled along horizontal ground by a rope at 30° above the horizontal. The resistance is 40 N and the acceleration is 0.5 m s⁻². Find the tension (3 s.f.).'],
+      build: blanks([{ parts: ['T = ', sfBox(PR2.T), ' newtons'], test: sf3(PR2.T), why: mechNote(`T cos 30° = 47.5, T = ${f3(PR2.T)}`), hint: 'Horizontally: T cos 30° − 40 = 15 × 0.5.' }]) },
+    { id: 'p-two', prompt: ['A particle of mass 5 kg is acted on by forces of 7 N due east and 24 N due north. Find the size of its acceleration.'],
+      build: blanks([{ parts: ['a = ', { box: String(PR3.a) }, ' metres per second squared'], why: mechNote('√(7² + 24²) = 25 N, a = 25 ÷ 5 = 5'), hint: 'Resultant = √(7² + 24²).' }]) },
+  ], done, 'Chapter practice') }],
+
+  ['sol-p1', 'Worked solution', mechSol('Practice 1', 'An 8 kg box on a smooth floor is pushed by 40 N at 20° below the horizontal. Find R and a.', [
+    { m: `vertical part: 40 sin 20° = ${(40 * sinD(20)).toFixed(2)}`, u: 'N DOWN', why: 'A push angled DOWN presses the box into the floor.' },
+    { m: 'R = 80 + 40 sin 20°', why: 'Vertically up = down: R balances the weight AND the downward part of the push.' },
+    { m: `R = ${f3(PR1.R)}`, u: 'N', why: 'More than the weight this time.', ans: true },
+    { m: `40 cos 20° = 8a`, why: 'Horizontally, the smooth floor means the horizontal part is the resultant.' },
+    { m: `a = ${f3(PR1.ax)}`, u: 'm s⁻²', why: `${(40 * cosD(20)).toFixed(2)} ÷ 8.`, ans: true },
+  ])],
+
+  ['sol-p2', 'Worked solution', mechSol('Practice 2', 'A 15 kg crate is pulled by a rope at 30° above the horizontal; resistance 40 N, acceleration 0.5 m s⁻². Find the tension.', [
+    { m: 'forward: T cos 30°;  backward: 40 N', txt: true, why: 'Resolve the tension: only its horizontal part pulls the crate along.' },
+    { m: 'T cos 30° − 40 = 15 × 0.5', why: 'Newton’s 2nd law horizontally: resultant = ma.' },
+    { m: 'T cos 30° = 47.5', why: 'Add 40 to both sides.' },
+    { m: `T = 47.5 ÷ cos 30° = ${f3(PR2.T)}`, u: 'N', why: 'Divide by cos 30°.', ans: true },
+  ])],
+
+  ['sol-p3', 'Worked solution', mechSol('Practice 3', 'A 5 kg particle is acted on by 7 N due east and 24 N due north. Find the size of its acceleration.', [
+    { m: 'resultant = √(7² + 24²) = √625 = 25', u: 'N', why: 'Right angles: Pythagoras.' },
+    { m: '25 = 5a', why: 'Newton’s 2nd law with the resultant.' },
+    { m: `a = ${PR3.a}`, u: 'm s⁻²', why: 'Divide by the mass.', ans: true },
+  ])],
+
+  ['finish', 'Finished', () => { panel(0); }, { ask: finishCard }],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+// The angle label beside an angled pull from the box's centre.
+function eqLabel(p, x, y, t0, s = '30°') { ipTxt(p, s, x + 75, y - 12, t0, { size: 28, fill: GOLD }); }
+
+boot();
+</script>
+</body>
+</html>

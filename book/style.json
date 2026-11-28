@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "tier": 1,
+  "book": {
+    "title": "12A2 Mechanics",
+    "slug": "mechanics-12a2",
+    "language": "en",
+    "readers": "Grade 12A2, Cambridge AS Mathematics 9709 Mechanics (EOT1 revision)",
+    "pilot": "ch07",
+    "use": "class use (AGS); source is the teacher's own revision pack"
+  },
+  "words": [
+    "All please",
+    "Voice it later",
+    "Pilot chosen by the agent: 6.2 Rough inclined plane (30% of the EOT1 exam).",
+    "ch07 feedback: \"I need a step-by-step solution for every single question with explanation… for self study… the reason why we are doing that.\" → a narrated Worked solution beat (mechSol) after every quick check and practice question; the card's own note points to it.",
+    "ch07 feedback: \"I need more colorful… high school students\" → AGS navy board with gold and bright force colours.",
+    "ch07 feedback: \"please use AGS branding… the logo and the name\" → AGS crest + name on the cover (with the accreditation logo row) and on every chapter's title card; footer 'AGS High School Math Dept.'",
+    "Owner approved ch07 and asked for the rest of the pack with these changes."
+  ],
+  "look": {
+    "palette": {
+      "board": "#0f1d48",
+      "page": "#081233",
+      "ink": "#ffffff",
+      "gold": "#ffc23d",
+      "sky": "#4cc9ff"
+    },
+    "meaning": {
+      "weight and its components": "#46c2ff sky blue",
+      "normal reaction R": "#3ee089 green",
+      "friction / resistance": "#ff8c42 orange",
+      "applied / driving force P": "#ffd23f gold",
+      "tension T": "#ff5fa2 pink",
+      "velocity, acceleration": "#c39bff violet",
+      "results": "gold, boxed"
+    },
+    "fonts": {
+      "text": "system UI",
+      "math": "serif (engine default)"
+    },
+    "notation": "g = 10 m s⁻²; answers to 3 s.f. (angles 1 d.p.); typed answers accepted when they round to the exact value at 3 s.f.; thousands grouped with a space"
+  },
+  "voice": {
+    "engine": "edge",
+    "voice": "en-GB-RyanNeural",
+    "rate": "-4%",
+    "status": "placeholder: silent clips with estimated timings (tools/mechanics-12a2/placeholder_voice.py) until tts.py is run"
+  },
+  "pacing": {
+    "minutes": [
+      6,
+      9
+    ],
+    "checks": "a quick check after each idea, three practice questions at the end"
+  },
+  "engine": {
+    "source": "DozenTwelve/Papermorph",
+    "ref": "main (local engine/)"
+  },
+  "models": {
+    "extract": "conversation model",
+    "narration": "conversation model",
+    "picture": "conversation model",
+    "checks": "conversation model",
+    "review": "conversation model",
+    "rework": "conversation model",
+    "register": "conversation model"
+  },
+  "approved": [
+    {
+      "chapter": "ch07",
+      "why": "owner approved the content; asked for solutions, colour and branding, now applied to all chapters"
+    }
+  ],
+  "components": [
+    {
+      "name": "lib/mech.js",
+      "what": "palette, f3/sf3, slopes, floors, blocks, arrows, pulleys, AGS title card (mechIntro), summary (mechWrap), worked solution (mechSol), mechClean"
+    }
+  ]
+}
