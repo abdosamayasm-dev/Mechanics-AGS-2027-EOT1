@@ -41,6 +41,7 @@ the voice is unavailable or this beat's text is the problem, and the run stops.
 import asyncio
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -60,7 +61,8 @@ PROBE_TEXT = "1, 2, 3."   # checks the voice after a beat fails; any voice reads
 async def synth(text, voice, rate, mp3_path, pitch="+0Hz"):
     import edge_tts
     words = []  # (seconds, word)
-    comm = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch, boundary="WordBoundary")
+    comm = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch, boundary="WordBoundary",
+                                proxy=os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy"))   # through a proxy where there is one
     with open(mp3_path, "wb") as f:
         async for chunk in comm.stream():
             if chunk["type"] == "audio":

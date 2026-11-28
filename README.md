@@ -7,13 +7,13 @@ step-by-step **worked solution** (with the reason for every step) after every qu
 
 | # | Section | Minutes |
 |---|---|---|
-| 1 | 4.3 Forces in equilibrium | 8 |
-| 2 | 5.1 Newton's laws | 7 |
+| 1 | 4.3 Forces in equilibrium | 7 |
+| 2 | 5.1 Newton's laws | 6 |
 | 3 | 5.2 Weight on a slope | 7 |
-| 4 | 5.3 Multiple forces | 7 |
+| 4 | 5.3 Multiple forces | 6 |
 | 5 | 5.4 Connected particles | 7 |
 | 6 | 6.1 Rough horizontal surfaces | 7 |
-| 7 | 6.2 Rough inclined plane | 11 |
+| 7 | 6.2 Rough inclined plane | 10 |
 
 ## For students
 - **Online:** open the book's link (GitHub Pages): https://abdosamayasm-dev.github.io/mechanics-ags-2027-eot1/
@@ -29,16 +29,12 @@ step-by-step **worked solution** (with the reason for every step) after every qu
 | `tools/` | placeholder voice, offline bundler, browser test |
 | `.claude/skills/papermorph/` | the Papermorph skill used to build it (MIT, see `LICENSE-papermorph`) |
 
-### Add the real voice (free, needs internet)
-The chapters currently play silent clips with estimated timings (captions and animations work). For each chapter:
+### Voice
+Narrated by Edge TTS `en-GB-RyanNeural` (British male, rate −4 %). To change any words, edit `content/chNN/narration.en.json`, then:
 
     uv run --with edge-tts python3 .claude/skills/papermorph/scripts/tts.py content/ch01/narration.en.json docs/ch01/audio/en
-    python3 .claude/skills/papermorph/scripts/lint.py docs ch01
-
-Then rebuild the offline files and the zip:
-
-    python3 tools/bundle_offline.py docs offline
-    (cd offline && zip -qr ../docs/12A2-Mechanics-offline.zip .)
+    python3 .claude/skills/papermorph/scripts/lint.py docs --content content
+    python3 tools/bundle_offline.py docs offline && (cd offline && rm -f ../docs/12A2-Mechanics-offline.zip && zip -qr ../docs/12A2-Mechanics-offline.zip .)
 
 ### Preview locally
     python3 .claude/skills/papermorph/scripts/serve.py 8765 .     # then open http://localhost:8765/docs/

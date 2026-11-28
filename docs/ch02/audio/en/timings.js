@@ -1,8 +1,8 @@
 window.TIMINGS = {
  "intro": {
-  "dur": 9.24,
+  "dur": 8.832,
   "marks": {
-   "sub": 2.178
+   "sub": 2.563
   },
   "cues": [
    [
@@ -10,21 +10,21 @@ window.TIMINGS = {
     "Newton's laws of motion."
    ],
    [
-    2.178,
+    2.563,
     "One idea runs through this whole topic: the resultant force equals mass times acceleration."
    ]
   ]
  },
  "first": {
-  "dur": 45.092,
+  "dur": 40.704,
   "marks": {
    "first": 0.1,
-   "drive": 8.502,
-   "res": 14.234,
-   "net": 18.308,
-   "second": 24.286,
-   "fma": 29.824,
-   "speed": 37.114
+   "drive": 7.719,
+   "res": 12.368,
+   "net": 15.883,
+   "second": 21.417,
+   "fma": 26.821,
+   "speed": 33.201
   },
   "cues": [
    [
@@ -32,33 +32,29 @@ window.TIMINGS = {
     "Newton's first law: with no resultant force, an object stays at rest or keeps moving at a constant velocity."
    ],
    [
-    8.502,
-    "This twelve hundred kilogram car has a driving force of three thousand newtons,"
+    7.719,
+    "This twelve hundred kilogram car has a driving force of three thousand newtons, and a resistance of six hundred newtons against it."
    ],
    [
-    14.234,
-    "and a resistance of six hundred newtons against it."
-   ],
-   [
-    18.308,
+    15.883,
     "Subtract: the resultant force is two thousand four hundred newtons, forwards."
    ],
    [
-    24.286,
+    21.417,
     "Newton's second law says the resultant force equals mass times acceleration."
    ],
    [
-    29.824,
+    26.821,
     "So two thousand four hundred equals twelve hundred a, and a is two metres per second squared."
    ],
    [
-    37.114,
+    33.201,
     "Starting from rest, after five seconds its speed is v equals u plus a t: ten metres per second."
    ]
   ]
  },
  "q1": {
-  "dur": 4.56,
+  "dur": 4.824,
   "marks": {},
   "cues": [
    [
@@ -66,19 +62,19 @@ window.TIMINGS = {
     "Quick check."
    ],
    [
-    1.39,
+    1.821,
     "Find the acceleration and the speed."
    ]
   ]
  },
  "sol-q1": {
-  "dur": 36.524,
+  "dur": 34.224,
   "marks": {
-   "s1": 2.546,
-   "s2": 13.772,
-   "s3": 20.134,
-   "s4": 23.372,
-   "s5": 30.806
+   "s1": 2.602,
+   "s2": 11.938,
+   "s3": 18.24,
+   "s4": 21.417,
+   "s5": 28.501
   },
   "cues": [
    [
@@ -86,37 +82,37 @@ window.TIMINGS = {
     "Here is the worked solution."
    ],
    [
-    2.546,
+    2.602,
     "The driving force acts forwards and the resistance backwards, so the resultant is four thousand minus fifteen hundred: two thousand five hundred newtons."
    ],
    [
-    13.772,
+    11.938,
     "Newton's second law: that equals the mass, two thousand five hundred, times a."
    ],
    [
-    20.134,
+    18.24,
     "So a is one metre per second squared."
    ],
    [
-    23.372,
+    21.417,
     "The acceleration is constant, so we can use suvat: u is three, a is one, t is eight."
    ],
    [
-    30.806,
+    28.501,
     "v equals u plus a t: three plus eight, eleven metres per second."
    ]
   ]
  },
  "lift": {
-  "dur": 46.108,
+  "dur": 41.544,
   "marks": {
-   "t": 5.94,
-   "w": 8.684,
-   "acc": 12.934,
-   "pos": 16.324,
-   "up": 21.718,
-   "slow": 30.476,
-   "less": 40.614
+   "t": 5.883,
+   "w": 8.201,
+   "acc": 12.133,
+   "pos": 15.831,
+   "up": 20.571,
+   "slow": 28.253,
+   "less": 37.146
   },
   "cues": [
    [
@@ -124,41 +120,37 @@ window.TIMINGS = {
     "Now motion up and down."
    ],
    [
-    2.286,
+    2.433,
     "Here's a lift of mass eight hundred kilograms."
    ],
    [
-    5.94,
-    "The cable pulls up with tension T,"
+    5.883,
+    "The cable pulls up with tension T, and its weight, eight thousand newtons, acts down."
    ],
    [
-    8.684,
-    "and its weight, eight thousand newtons, acts down."
-   ],
-   [
-    12.934,
+    12.133,
     "It accelerates upwards at zero point five."
    ],
    [
-    16.324,
+    15.831,
     "The safest habit: take the direction of the acceleration as positive."
    ],
    [
-    21.718,
+    20.571,
     "So T minus eight thousand equals eight hundred times zero point five, and T is eight thousand four hundred newtons."
    ],
    [
-    30.476,
+    28.253,
     "If the lift is moving up but slowing down, the acceleration is minus zero point five, and T is seven thousand six hundred newtons."
    ],
    [
-    40.614,
+    37.146,
     "Slowing down while going up, the tension is less than the weight."
    ]
   ]
  },
  "q2": {
-  "dur": 4.248,
+  "dur": 4.296,
   "marks": {},
   "cues": [
    [
@@ -166,18 +158,18 @@ window.TIMINGS = {
     "Quick check."
    ],
    [
-    1.39,
+    1.821,
     "Find the tension in the cable."
    ]
   ]
  },
  "sol-q2": {
-  "dur": 25.13,
+  "dur": 22.704,
   "marks": {
-   "s1": 2.546,
-   "s2": 8.312,
-   "s3": 11.282,
-   "s4": 17.1
+   "s1": 2.602,
+   "s2": 7.706,
+   "s3": 10.909,
+   "s4": 16.613
   },
   "cues": [
    [
@@ -185,31 +177,31 @@ window.TIMINGS = {
     "Here is the worked solution."
    ],
    [
-    2.546,
+    2.602,
     "The lift is moving down but slowing down, so its acceleration points up."
    ],
    [
-    8.312,
+    7.706,
     "Its weight is five thousand newtons."
    ],
    [
-    11.282,
+    10.909,
     "Take up as positive: T minus five thousand equals five hundred times two."
    ],
    [
-    17.1,
+    16.613,
     "So T is six thousand newtons, more than the weight, because the cable has to slow the lift down."
    ]
   ]
  },
  "brake": {
-  "dur": 38.262,
+  "dur": 36.264,
   "marks": {
-   "know": 8.944,
-   "acc": 15.05,
-   "stop": 22.396,
-   "force": 24.266,
-   "sign": 33.724
+   "know": 8.917,
+   "acc": 14.594,
+   "stop": 21.417,
+   "force": 23.566,
+   "sign": 32.407
   },
   "cues": [
    [
@@ -217,39 +209,39 @@ window.TIMINGS = {
     "Often we need suvat first."
    ],
    [
-    2.442,
+    2.836,
     "A one tonne car at twenty-five metres per second brakes, and stops in fifty metres."
    ],
    [
-    8.944,
+    8.917,
     "We know u, v and s, so use v squared equals u squared plus two a s."
    ],
    [
-    15.05,
+    14.594,
     "Zero equals six hundred and twenty-five plus one hundred a, so a is minus six point two five."
    ],
    [
-    22.396,
+    21.417,
     "Watch it slow down."
    ],
    [
-    24.266,
+    23.566,
     "Now F equals m a: one thousand times six point two five, a braking force of six thousand two hundred and fifty newtons."
    ],
    [
-    33.724,
+    32.407,
     "The minus sign just tells us the force acts backwards."
    ]
   ]
  },
  "wrap": {
-  "dur": 20.676,
+  "dur": 19.608,
   "marks": {
-   "w1": 1.394,
-   "w2": 5.676,
-   "w3": 7.602,
-   "w4": 11.568,
-   "end": 17.978
+   "w1": 1.743,
+   "w2": 5.597,
+   "w3": 8.058,
+   "w4": 11.613,
+   "end": 16.925
   },
   "cues": [
    [
@@ -257,29 +249,29 @@ window.TIMINGS = {
     "To sum up."
    ],
    [
-    1.394,
+    1.743,
     "Find the resultant force along the direction of motion."
    ],
    [
-    5.676,
+    5.597,
     "Then F equals m a."
    ],
    [
-    7.602,
+    8.058,
     "Take the direction of the acceleration as positive."
    ],
    [
-    11.568,
+    11.613,
     "And if you need the acceleration, find it with suvat, or the other way round."
    ],
    [
-    17.978,
+    16.925,
     "Now try the chapter practice."
    ]
   ]
  },
  "final1": {
-  "dur": 8.278,
+  "dur": 9.072,
   "marks": {},
   "cues": [
    [
@@ -287,22 +279,22 @@ window.TIMINGS = {
     "Chapter practice."
    ],
    [
-    1.65,
+    2.198,
     "Use g equals ten."
    ],
    [
-    3.416,
+    4.737,
     "After the practice, the worked solutions play one by one."
    ]
   ]
  },
  "sol-p1": {
-  "dur": 21.938,
+  "dur": 20.544,
   "marks": {
-   "s1": 2.546,
-   "s2": 5.528,
-   "s3": 9.666,
-   "s4": 14.856
+   "s1": 2.602,
+   "s2": 5.714,
+   "s3": 9.49,
+   "s4": 14.92
   },
   "cues": [
    [
@@ -310,30 +302,30 @@ window.TIMINGS = {
     "Here is the worked solution."
    ],
    [
-    2.546,
+    2.602,
     "The weight is five newtons, down."
    ],
    [
-    5.528,
+    5.714,
     "Air resistance opposes the motion, so it acts up."
    ],
    [
-    9.666,
+    9.49,
     "Take down as positive: five minus one equals zero point five a."
    ],
    [
-    14.856,
+    14.92,
     "So a is eight metres per second squared, less than g, because of the air resistance."
    ]
   ]
  },
  "sol-p2": {
-  "dur": 25.102,
+  "dur": 24.216,
   "marks": {
-   "s1": 2.546,
-   "s2": 7.172,
-   "s3": 10.99,
-   "s4": 17.228
+   "s1": 2.602,
+   "s2": 7.836,
+   "s3": 11.053,
+   "s4": 16.678
   },
   "cues": [
    [
@@ -341,29 +333,29 @@ window.TIMINGS = {
     "Here is the worked solution."
    ],
    [
-    2.546,
+    2.602,
     "We know u, v and s, so first find the acceleration."
    ],
    [
-    7.172,
+    7.836,
     "Use v squared equals u squared plus two a s."
    ],
    [
-    10.99,
+    11.053,
     "a is minus two hundred and twenty-five over sixty, minus three point seven five."
    ],
    [
-    17.228,
+    16.678,
     "Then F equals m a: eighty times three point seven five, three hundred newtons, acting backwards."
    ]
   ]
  },
  "sol-p3": {
-  "dur": 26.208,
+  "dur": 22.104,
   "marks": {
-   "s1": 2.546,
-   "s2": 7.892,
-   "s3": 17.13
+   "s1": 2.602,
+   "s2": 6.938,
+   "s3": 15.415
   },
   "cues": [
    [
@@ -371,21 +363,21 @@ window.TIMINGS = {
     "Here is the worked solution."
    ],
    [
-    2.546,
+    2.602,
     "The weight is four thousand newtons down, and the tension acts up."
    ],
    [
-    7.892,
+    6.938,
     "The lift accelerates downwards, so take down as positive: four thousand minus T equals four hundred times one point five."
    ],
    [
-    17.13,
+    15.415,
     "T is three thousand four hundred newtons, less than the weight, because the lift is speeding up on its way down."
    ]
   ]
  },
  "finish": {
-  "dur": 4.144,
+  "dur": 4.44,
   "marks": {},
   "cues": [
    [
@@ -393,7 +385,7 @@ window.TIMINGS = {
     "Well done."
    ],
    [
-    1.286,
+    1.782,
     "That's the end of Newton's laws."
    ]
   ]
