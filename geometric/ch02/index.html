@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rules and techniques</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1d48'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='48' fill='%23ffc23d'%3E∞%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/mech.js"></script>
+<script src="../lib/stats.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+// 11AS Statistics, Chapter 8: introduction, part 2 (inequalities, ranges, conditional probability, mean, mode, method).
+const CHAPTER = { number: 2, title: 'Rules and techniques', minutes: 9, language: 'en', next: '../ch03/' };
+const RX = 1000;
+const G2 = { p: .2, q: .8 };          // the running example, Geo(0.2)
+const Q1 = { q: .7 }; Q1.gt4 = Q1.q ** 4; Q1.le2 = 1 - Q1.q ** 2; Q1.ge3 = Q1.q ** 2; Q1.lt5 = 1 - Q1.q ** 4;     // 0.240, 0.51, 0.49, 0.760
+const RG = { a: .8 - .8 ** 5 };                                                                                   // 0.472
+const CD = { v: .8 ** 3 * .2 };                                                                                   // 0.102
+mechClean(G2, Q1, RG, CD);
+
+// The four inequality beats share one layout: a trial strip, a number line with the values included, the rule.
+function rule(p, m, { seq, incl, ring, title, words, parts, calc, ans }) {
+  ipTxt(p, title, 100, 130, .2, { size: 40, fill: GOLD });
+  ipTxt(p, words, 100, 185, .5, { size: 28, fill: SKY });
+  if (seq) gdTrials(p, 140, 300, seq, m('strip'), { gap: .3 });
+  const L = gdLine(p, 1, 10, 140, 520, 84, m('line'));
+  gdMark(p, L, incl, 520, m('line', .6));
+  if (ring) gdRing(p, L, ring, 520, m('line', .4));
+  ipEq(p, parts, 100, 700, m('rule'), { size: 52, fill: GOLD });
+  ipBox(p, 70, 640, 640, 90, m('rule', .8));
+  ipEq(p, calc, RX + 60, 700, m('calc'), { size: 40 });
+  ipEq(p, [ans], RX + 60, 770, m('calc', 2.2), { size: 44, fill: GOLD });
+}
+
+const BEATS = [
+  ['intro', 'Rules and techniques', (m, D) => mechIntro('Chapter 8', 'Rules and techniques', 'More than, less than, ranges, the mean, and a method', m, D)],
+
+  ['gt', 'More than: P(X > r)', (m) => rule(panel(0), m, { seq: 'FFF', incl: [4, 5, 6, 7, 8, 9, 10], ring: 3, title: 'P(X > 3): MORE than 3 trials needed',
+    words: '…so the first 3 trials must ALL be failures', parts: ['P(X > r) = q', E('r')], calc: ['Geo(0.2):  P(X > 3) = 0.8', E('3')], ans: `= ${f3(G2.q ** 3)}` })],
+
+  ['ge', 'At least: P(X ≥ r)', (m) => rule(panel(0), m, { seq: 'FF', incl: [3, 4, 5, 6, 7, 8, 9, 10], title: 'P(X ≥ 3): AT LEAST 3 trials',
+    words: 'X ≥ 3 is the same as X > 2: the first 2 trials fail', parts: ['P(X ≥ r) = q', E('r − 1')], calc: ['P(X ≥ 3) = P(X > 2) = 0.8', E('2')], ans: `= ${f3(G2.q ** 2)}` })],
+
+  ['le', 'At most: P(X ≤ r)', (m) => rule(panel(0), m, { incl: [1, 2, 3], ring: 4, title: 'P(X ≤ 3): success WITHIN the first 3 trials',
+    words: 'the opposite of X > 3, so take it away from 1', parts: ['P(X ≤ r) = 1 − q', E('r')], calc: ['P(X ≤ 3) = 1 − 0.8', E('3'), ' = 1 − 0.512'], ans: `= ${f3(1 - G2.q ** 3)}` })],
+
+  ['lt', 'Fewer than: P(X < r)', (m) => rule(panel(0), m, { incl: [1, 2], ring: 3, title: 'P(X < 3): FEWER than 3 trials',
+    words: 'X < 3 is the same as X ≤ 2', parts: ['P(X < r) = 1 − q', E('r − 1')], calc: ['P(X < 3) = P(X ≤ 2) = 1 − 0.8', E('2')], ans: `= ${f3(1 - G2.q ** 2)}` })],
+
+  ['table', 'The four rules', (m) => {
+    const p = panel(0), cols = [110, 640, 930, 1230];
+    ipTxt(p, 'Translate the words, then use the rule', 100, 120, .2, { size: 36, fill: GOLD });
+    const rows = [['In words', 'Symbols', 'Same as', 'Rule'],
+      ['more than r / still waiting after r', 'X > r', '', 'qʳ'],
+      ['at least r / r or more', 'X ≥ r', 'X > r − 1', 'qʳ⁻¹'],
+      ['at most r / within the first r', 'X ≤ r', '', '1 − qʳ'],
+      ['fewer than r / before the r-th', 'X < r', 'X ≤ r − 1', '1 − qʳ⁻¹']];
+    rows.forEach((r, i) => {
+      const y = 220 + i * 110, g = G(p, { o: 0 });
+      if (i) mk('rect', { x: 90, y: y - 64, width: 1420, height: 96, rx: 12, fill: i % 2 ? '#16285e' : '#122352' }, g);
+      r.forEach((c, j) => T(g, c, { x: cols[j], y, size: i ? (j === 0 ? 26 : 34) : 30, fill: i === 0 ? GOLD : j === 3 ? SUC : j === 0 ? COL.dim : COL.chalk, weight: i === 0 || j === 3 ? 800 : 600 }));
+      show(g, m('r' + i), .4);
+    });
+    ipTxt(p, 'Tip: only "more than" (qʳ) needs no 1 −  …  every other rule comes from it.', 100, 820, m('tip'), { size: 26, fill: SKY });
+  }],
+
+  ['q1', 'Quick check', () => {
+    const p = panel(0); const L = gdLine(p, 1, 8, 120, 520, 80, .2);
+    ipTxt(p, 'X ~ Geo(0.3):  q = 0.7', 120, 300, .3, { size: 40, fill: GOLD });
+    gdMark(p, L, [5, 6, 7, 8], 520, .5, SUC);
+  }, { ask: done => quiz(CARD, [{
+    id: 'c-rules', prompt: ['X ~ Geo(0.3). Find each probability (3 s.f., or exact).'],
+    build: blanks([
+      { parts: ['P(X > 4) = ', sfBox(Q1.gt4)], test: sf3(Q1.gt4), why: mechNote('0.7⁴ = 0.240'), hint: 'More than 4: the first 4 all fail: q⁴.' },
+      { parts: ['P(X ≤ 2) = ', { box: '0.51' }], test: sf3(Q1.le2), why: mechNote('1 − 0.7² = 0.51'), hint: '1 − q².' },
+      { parts: ['P(X ≥ 3) = ', { box: '0.49' }], test: sf3(Q1.ge3), why: mechNote('X > 2: 0.7² = 0.49'), hint: 'X ≥ 3 is X > 2: q².' },
+      { parts: ['P(X < 5) = ', sfBox(Q1.lt5)], test: sf3(Q1.lt5), why: mechNote('X ≤ 4: 1 − 0.7⁴ = 0.760'), hint: 'X < 5 is X ≤ 4: 1 − q⁴.' },
+    ]),
+  }], done) }],
+
+  ['sol-q1', 'Worked solution', mechSol('Quick check 1', 'X ~ Geo(0.3), so q = 0.7. Find P(X > 4), P(X ≤ 2), P(X ≥ 3) and P(X < 5).', [
+    { m: ['P(X > 4) = 0.7', E('4'), ` = ${f3(Q1.gt4)}`], why: '"More than 4": the first 4 trials are all failures. No "1 −".', ans: true },
+    { m: ['P(X ≤ 2) = 1 − 0.7', E('2'), ' = 0.51'], why: '"At most 2" is the opposite of "more than 2", so 1 − q².', ans: true },
+    { m: ['P(X ≥ 3) = P(X > 2) = 0.7', E('2'), ' = 0.49'], why: 'Change ≥ into >: "at least 3" means the first 2 fail.', ans: true },
+    { m: ['P(X < 5) = P(X ≤ 4) = 1 − 0.7', E('4'), ` = ${f3(Q1.lt5)}`], why: 'Change < into ≤ (X is a whole number), then use 1 − qʳ.', ans: true },
+  ])],
+
+  ['range', 'Between two values', (m) => {
+    const p = panel(0);
+    ipTxt(p, 'P(2 ≤ X ≤ 5) for Geo(0.2)', 100, 130, .2, { size: 40, fill: GOLD });
+    const L1 = gdLine(p, 1, 10, 140, 290, 84, m('a'));
+    gdMark(p, L1, [2, 3, 4, 5, 6, 7, 8, 9, 10], 290, m('a', .5), SUC);
+    ipEq(p, ['P(X > 1)'], 1100, 300, m('a', .5), { size: 36, fill: SUC });
+    const L2 = gdLine(p, 1, 10, 140, 470, 84, m('b'));
+    gdMark(p, L2, [6, 7, 8, 9, 10], 470, m('b', .5), FAI);
+    ipEq(p, ['− P(X > 5)'], 1100, 480, m('b', .5), { size: 36, fill: FAI });
+    const L3 = gdLine(p, 1, 10, 140, 650, 84, m('c'));
+    gdMark(p, L3, [2, 3, 4, 5], 650, m('c', .5), GOLD);
+    ipEq(p, ['= P(2 ≤ X ≤ 5)'], 1100, 660, m('c', .5), { size: 36, fill: GOLD });
+    ipEq(p, ['0.8 − 0.8', E('5'), ` = ${f3(RG.a)}`], 140, 800, m('calc'), { size: 40, fill: GOLD });
+    ipTxt(p, 'Strict signs? 2 < X < 5 means X = 3 or 4: convert first!', 760, 790, m('strict'), { size: 26, fill: SKY });
+  }],
+
+  ['cond', 'Conditional probability', (m) => {
+    const p = panel(0);
+    ipTxt(p, 'P(X = 7 | X > 3)   for Geo(0.2)', 100, 130, .2, { size: 40, fill: GOLD });
+    ipTxt(p, '"given that the first 3 trials failed"', 100, 185, .4, { size: 28, fill: SKY });
+    gdTrials(p, 140, 300, 'FFFFFFS', m('strip'), { gap: .2 });
+    const br = G(p, { o: 0 }); path(br, 'M110 380H370', { stroke: COL.faint, 'stroke-width': 4 }); T(br, 'already happened', { x: 240, y: 420, size: 24, fill: COL.dim, anchor: 'middle' }); show(br, m('given'));
+    ipEq(p, ['= P(X = 7) ÷ P(X > 3)'], 100, 520, m('def'), { size: 40 });
+    ipEq(p, ['= 0.8', E('6'), ' × 0.2 ÷ 0.8', E('3')], 100, 600, m('def', 2), { size: 40 });
+    ipEq(p, ['= 0.8', E('3'), ` × 0.2 = ${f3(CD.v)}`], 100, 680, m('cancel'), { size: 44, fill: GOLD });
+    ipTxt(p, 'The same as P(X = 4)!', RX, 520, m('memory'), { size: 32, fill: SUC });
+    ipTxt(p, 'Past failures do not matter:', RX, 580, m('memory', .6), { size: 28, fill: COL.dim });
+    ipTxt(p, 'it starts again ("no memory").', RX, 620, m('memory', .9), { size: 28, fill: COL.dim });
+  }],
+
+  ['mean', 'Mean and mode', (m) => {
+    const p = panel(0);
+    ipEq(p, ['E(X) = ', F('1', 'p')], 100, 200, m('mean'), { size: 64, fill: GOLD });
+    ipBox(p, 70, 120, 340, 120, m('mean', .6));
+    ipTxt(p, 'the average number of trials until the 1st success', 450, 190, m('mean', .8), { size: 28, fill: SKY });
+    ipTxt(p, 'Throwing a die until a six:', 100, 320, m('die'), { size: 30, fill: COL.dim }); ipEq(p, ['E(X) = 1 ÷ (1/6) = 6'], 520, 322, m('die'), { size: 36 });
+    ipTxt(p, 'Geo(0.2):', 100, 390, m('g2'), { size: 30, fill: COL.dim }); ipEq(p, ['E(X) = 1 ÷ 0.2 = 5'], 520, 392, m('g2'), { size: 36 });
+    gdBars(p, .3, 9, 160, 800, 70, 900, m('bars'));
+    ipTxt(p, 'P(X = r) for Geo(0.3)', 160, 480, m('bars'), { size: 26, fill: COL.dim });
+    ipTxt(p, 'Every bar is q times the one before:', RX, 600, m('mode'), { size: 28, fill: COL.dim });
+    ipTxt(p, 'the most likely value (mode) is ALWAYS 1.', RX, 645, m('mode', .5), { size: 28, fill: SUC });
+  }],
+
+  ['q2', 'Quick check', () => {
+    const p = panel(0); gdBars(p, .25, 8, 140, 760, 66, 900, .2);
+    ipTxt(p, 'Mean and mode', 140, 300, .2, { size: 40, fill: GOLD });
+  }, { ask: done => quiz(CARD, [{
+    id: 'c-mean', prompt: ['(a) X is geometric with E(X) = 4.  (b) X ~ Geo(0.1).  (c) X ~ Geo(0.5).'],
+    build: blanks([
+      { parts: ['(a)  p = ', { box: '0.25' }], test: v => Math.abs(v[0] - .25) < 1e-9, why: mechNote('1/p = 4, p = 0.25'), hint: 'E(X) = 1/p, so p = 1 ÷ E(X).' },
+      { parts: ['(b)  most likely value of X = ', { box: '1' }], why: mechNote('The mode of a geometric distribution is always 1.'), hint: 'Which bar is the tallest?' },
+      { parts: ['(c)  P(X = 5 | X > 3) = ', { box: '0.25' }], test: v => Math.abs(v[0] - .25) < 1e-9, why: mechNote('= P(X = 2) = 0.5 × 0.5 = 0.25'), hint: 'Given 3 failures, X = 5 is like starting again and needing 2 more trials.' },
+    ]),
+  }], done) }],
+
+  ['sol-q2', 'Worked solution', mechSol('Quick check 2', 'E(X) = 4: find p.  Mode of Geo(0.1).  X ~ Geo(0.5): P(X = 5 | X > 3).', [
+    { m: ['E(X) = ', F('1', 'p'), ' = 4  →  p = 0.25'], why: 'The mean of a geometric distribution is 1/p. Rearrange for p.', ans: true },
+    { m: 'mode = 1', txt: true, why: 'P(X = 1) = p is always the biggest: each later bar is multiplied by q < 1.', ans: true },
+    { m: 'P(X = 5 | X > 3) = P(X = 5) ÷ P(X > 3)', why: 'Definition of conditional probability. "X = 5 and X > 3" is just X = 5.' },
+    { m: ['= 0.5', E('4'), ' × 0.5 ÷ 0.5', E('3'), ' = 0.5 × 0.5 = 0.25'], why: 'Cancel the powers of q. It equals P(X = 2): the process has no memory.', ans: true },
+  ])],
+
+  ['method', 'How to attack any question', (m) => {
+    const p = panel(0);
+    ipTxt(p, 'THE METHOD: five steps for every question', 100, 130, .2, { size: 36, fill: GOLD });
+    [['What is a "success"?  Find p and q = 1 − p.', 'k1'], ['Define X and check the conditions  →  X ~ Geo(p).', 'k2'],
+     ['Translate the words: "more than", "at least", "within", "still waiting"…', 'k3'], ['Choose the rule: qʳ⁻¹p,  qʳ,  1 − qʳ, or a combination.', 'k4'],
+     ['Calculate, and round to 3 significant figures.', 'k5']].forEach(([s, mark], i) => {
+      const g = G(p, { o: 0, x: -20 }), y = 250 + i * 115;
+      mk('rect', { x: 100, y: y - 52, width: 1400, height: 88, rx: 14, fill: '#16285e', stroke: [SKY, SUC, PC, XC, GOLD][i], 'stroke-width': 3 }, g);
+      T(g, `STEP ${i + 1}`, { x: 130, y, size: 26, fill: [SKY, SUC, PC, XC, GOLD][i], weight: 800 });
+      T(g, s, { x: 270, y, size: 32, weight: 600 });
+      tw(g, { o: 1, x: 0 }, m(mark), .5, out);
+    });
+    ipTxt(p, 'Watch out: a FIXED number of trials means binomial, not geometric.', 100, 840, m('warn'), { size: 28, fill: FAI });
+  }],
+
+  ['wrap', 'Summary', mechWrap(['P(X = r) = qʳ⁻¹p      P(X > r) = qʳ      P(X ≤ r) = 1 − qʳ',
+    'Change ≥ and < first:  X ≥ r is X > r − 1;  X < r is X ≤ r − 1.',
+    'Between: P(a ≤ X ≤ b) = qᵃ⁻¹ − qᵇ.  Given past failures: start again.',
+    'E(X) = 1/p, and the most likely value is always 1.'])],
+
+  ['finish', 'Finished', () => { panel(0); }, { ask: finishCard }],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>
