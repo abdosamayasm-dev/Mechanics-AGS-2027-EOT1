@@ -62,7 +62,8 @@ def page(html_path: Path, extra_head: str = "") -> str:
     html = re.sub(r"next: '\.\./(ch\d\d)/'", r"next: '\1.html'", html)
     return html.replace("<head>", "<head>\n" + extra_head, 1) if extra_head else html
 
-(out / "index.html").write_text(page(src / "index.html"), encoding="utf-8")
+cover = re.sub(r'\s*<p class="ags-foot"><a href="[^"]+\.zip"[^<]*</a></p>', "", page(src / "index.html"))   # no download link inside the download
+(out / "index.html").write_text(cover, encoding="utf-8")
 total = 0
 for ch in sorted(src.glob("ch[0-9][0-9]")):
     audio = {f.stem: data_uri(f) for f in sorted((ch / "audio/en").glob("*.mp3"))}
