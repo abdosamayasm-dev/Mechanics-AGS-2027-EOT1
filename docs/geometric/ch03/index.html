@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8.1 Questions 30–33</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1d48'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='48' fill='%23ffc23d'%3E∞%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/mech.js"></script>
+<script src="../lib/stats.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+// 11AS Statistics, Chapter 8, section 8.1: the worksheet's Questions 30–33, explained.
+const CHAPTER = { number: 3, title: '8.1 Questions 30–33', minutes: 11, language: 'en', next: '../ch04/' };
+const Q30 = { a: .7 ** 3 * .3, b: .7 ** 5, c: 1 - .7 ** 3 };          // 0.103, 0.168, 0.657
+const Q31 = { a: .75 ** 2 * .25, b: .75 ** 4 };                        // 0.141, 0.316
+const Q32 = { a: .97 ** 50, b: 1 - .97 ** 20, q20: .97 ** 20 };        // 0.218, 0.456
+const Q33 = { a: .75 - .75 ** 5, q5: .75 ** 5, b: .75 ** 3 * .25 };     // 0.513, 0.105
+mechClean(Q30, Q31, Q32, Q33);
+const T30 = 'The random variable X has the distribution Geo(0.3). Find (a) P(X = 4), (b) P(X > 5), (c) P(X ≤ 3).';
+const T31 = 'A fair spinner has four equal sections coloured red, green, blue and black. Fatima spins it until it lands on green. (a) Find the probability that she needs exactly 3 spins. (b) Find the probability that she needs more than 4 spins.';
+const T32 = 'A production line has a 3% defect rate. Items are inspected one at a time, chosen at random. (a) Find the probability that no defective item is found in the first 50 items inspected. (b) Find the probability that the first defective item is found within the first 20 items inspected.';
+const T33 = 'The random variable X has the distribution Geo(0.25). (a) Find P(2 ≤ X ≤ 5). (b) Find P(X = 6 | X > 2).';
+const SPIN = ['#ff5d6c', '#3ee089', '#46c2ff', '#2b2f3a'];
+
+const BEATS = [
+  ['intro', '8.1 Questions 30–33', (m, D) => mechIntro('8.1 Introducing the geometric distribution', 'Questions 30 – 33', 'For every question: the idea, your try, then each step explained', m, D)],
+
+  // ---------- Question 30 ----------
+  ['q30', 'Question 30: the idea', gdIdea(30, T30, [['Given', 'X ~ Geo(0.3):  p = 0.3,  q = 0.7'], ['(a)  X = 4', 'exactly 4:  P(X = r) = qʳ⁻¹ p'],
+    ['(b)  X > 5', 'more than 5:  P(X > r) = qʳ'], ['(c)  X ≤ 3', 'at most 3:  P(X ≤ r) = 1 − qʳ']], (p, m) => {
+    gdTrials(p, 1060, 470, 'FFFS', m('k2', .4), { gap: .2, step: 80, r: 30 });
+    gdTrials(p, 1060, 600, 'FFFFF', m('k3', .4), { gap: .2, step: 80, r: 30 });
+    const L = gdLine(p, 1, 6, 1060, 740, 80, m('k4', .3), { size: 22 }); gdMark(p, L, [1, 2, 3], 740, m('k4', .6));
+  })],
+  ['t30', 'Question 30: try it', gdTry(30, T30), { ask: done => quiz(CARD, [{
+    id: 'c-q30', prompt: ['X ~ Geo(0.3). Give each answer to 3 significant figures.'],
+    build: blanks([
+      { parts: ['(a)  P(X = 4) = ', sfBox(Q30.a)], test: sf3(Q30.a), why: mechNote('0.7³ × 0.3'), hint: '3 failures, then a success: q³p.' },
+      { parts: ['(b)  P(X > 5) = ', sfBox(Q30.b)], test: sf3(Q30.b), why: mechNote('0.7⁵'), hint: 'More than 5: the first 5 all fail: q⁵.' },
+      { parts: ['(c)  P(X ≤ 3) = ', sfBox(Q30.c)], test: sf3(Q30.c), why: mechNote('1 − 0.7³'), hint: 'At most 3 is the opposite of more than 3: 1 − q³.' },
+    ]),
+  }], done) }],
+  ['s30a', 'Question 30(a)', mechSol('Question 30 (a)', 'X ~ Geo(0.3). Find P(X = 4).', [
+    { m: 'p = 0.3,  q = 1 − 0.3 = 0.7', why: 'Write p and q first: you need both in every geometric question.' },
+    { m: 'X = 4:  F, F, F, S', txt: true, why: 'The first success is on trial 4, so trials 1, 2 and 3 are failures.' },
+    { m: ['P(X = 4) = q', E('3'), 'p = 0.7', E('3'), ' × 0.3'], why: 'Use P(X = r) = qʳ⁻¹p with r = 4. Independent trials, so multiply.' },
+    { m: `P(X = 4) = ${f3(Q30.a)}`, why: '0.343 × 0.3 = 0.1029, which is 0.103 to 3 s.f.', ans: true },
+  ])],
+  ['s30b', 'Question 30(b)', mechSol('Question 30 (b)', 'X ~ Geo(0.3). Find P(X > 5).', [
+    { m: '"X > 5" = more than 5 trials are needed', txt: true, why: 'Translate the symbols into words first.' },
+    { m: 'the first 5 trials are ALL failures', txt: true, why: 'If any of the first 5 were a success, X would be 5 or less.' },
+    { m: ['P(X > 5) = q', E('5'), ' = 0.7', E('5')], why: 'Five failures in a row, independent: multiply q five times. No p, because we do not care when the success comes after that.' },
+    { m: `P(X > 5) = ${f3(Q30.b)}`, why: '0.7⁵ = 0.16807, which is 0.168 to 3 s.f.', ans: true },
+  ])],
+  ['s30c', 'Question 30(c)', mechSol('Question 30 (c)', 'X ~ Geo(0.3). Find P(X ≤ 3).', [
+    { m: '"X ≤ 3" = success within the first 3 trials', txt: true, why: 'X can be 1, 2 or 3.' },
+    { m: 'opposite event:  X > 3', txt: true, why: 'Either the success comes in the first 3 trials, or it does not. These two events add up to 1.' },
+    { m: ['P(X ≤ 3) = 1 − P(X > 3) = 1 − 0.7', E('3')], why: 'P(X > 3) = q³ = 0.343, from the "more than" rule.' },
+    { m: `P(X ≤ 3) = 1 − 0.343 = ${f3(Q30.c)}`, why: 'Check: P(1) + P(2) + P(3) = 0.3 + 0.21 + 0.147 = 0.657 too.', ans: true },
+  ])],
+
+  // ---------- Question 31 ----------
+  ['q31', 'Question 31: the idea', gdIdea(31, T31, [['Success', 'the spinner lands on GREEN'], ['p', '1 section out of 4 equal ones:  p = 0.25,  q = 0.75'],
+    ['X', 'spins up to and including the first green'], ['Model', 'X ~ Geo(0.25)   (independent spins, same p)'],
+    ['Asked', '(a) X = 3      (b) X > 4']], (p, m, top) => {
+    const sp = gdSpinner(p, 1240, top + 220, 150, SPIN, ['red', 'green', 'blue', 'black']); put(sp.g, { o: 0 }); show(sp.g, m('k1'));
+    tw(sp.disc, { r: 1305 }, m('k1', .3), 2, out);
+  })],
+  ['t31', 'Question 31: try it', gdTry(31, T31), { ask: done => quiz(CARD, [{
+    id: 'c-q31', prompt: ['Give each answer to 3 significant figures.'],
+    build: blanks([
+      { parts: ['(a)  P(exactly 3 spins) = ', sfBox(Q31.a)], test: sf3(Q31.a), why: mechNote('0.75² × 0.25'), hint: 'Two spins that are not green, then green.' },
+      { parts: ['(b)  P(more than 4 spins) = ', sfBox(Q31.b)], test: sf3(Q31.b), why: mechNote('0.75⁴'), hint: 'The first 4 spins are all not green.' },
+    ]),
+  }], done) }],
+  ['s31a', 'Question 31(a)', mechSol('Question 31 (a)', 'Fatima spins until the spinner lands on green. Find the probability that she needs exactly 3 spins.', [
+    { m: 'success = green:  p = 1/4 = 0.25,  q = 0.75', txt: true, why: 'Four EQUAL sections and one is green. "Fair" means each section is equally likely.' },
+    { m: 'X ~ Geo(0.25)', why: 'Spins are independent, p stays the same, and she stops at the first green.' },
+    { m: 'exactly 3 spins:  X = 3  →  F, F, S', txt: true, why: 'Not green, not green, then green.' },
+    { m: ['P(X = 3) = 0.75', E('2'), ` × 0.25 = ${f3(Q31.a)}`], why: 'qʳ⁻¹p with r = 3: 0.5625 × 0.25 = 0.140625.', ans: true },
+  ])],
+  ['s31b', 'Question 31(b)', mechSol('Question 31 (b)', 'Find the probability that she needs more than 4 spins.', [
+    { m: 'more than 4 spins:  X > 4', why: 'Translate the words into symbols.' },
+    { m: 'spins 1 to 4 are ALL not green', txt: true, why: 'She is still spinning after 4 spins, so none of them landed on green.' },
+    { m: ['P(X > 4) = 0.75', E('4')], why: 'P(X > r) = qʳ with q = 0.75 and r = 4.' },
+    { m: `P(X > 4) = ${f3(Q31.b)}`, why: '0.75⁴ = 0.3164…, which is 0.316 to 3 s.f.', ans: true },
+  ])],
+
+  // ---------- Question 32 ----------
+  ['q32', 'Question 32: the idea', gdIdea(32, T32, [['Success', 'finding a DEFECTIVE item (the event we wait for)'], ['p', '3% = 0.03,  q = 0.97'],
+    ['X', 'number inspected up to and including the first defective'], ['Model', 'X ~ Geo(0.03)'],
+    ['(a)', '"no defective in the first 50"  →  X > 50'], ['(b)', '"first defective within the first 20"  →  X ≤ 20']])],
+  ['t32', 'Question 32: try it', gdTry(32, T32), { ask: done => quiz({ x: 880, y: 60, w: 700, cls: 'side' }, [{
+    id: 'c-q32', prompt: ['Give each answer to 3 significant figures.'],
+    build: blanks([
+      { parts: ['(a)  none defective in first 50:  ', sfBox(Q32.a)], test: sf3(Q32.a), why: mechNote('0.97⁵⁰'), hint: 'The first 50 items are all good: X > 50.' },
+      { parts: ['(b)  first defective within 20:  ', sfBox(Q32.b)], test: sf3(Q32.b), why: mechNote('1 − 0.97²⁰'), hint: 'X ≤ 20: 1 − q²⁰.' },
+    ]),
+  }], done) }],
+  ['s32a', 'Question 32(a)', mechSol('Question 32 (a)', 'A production line has a 3% defect rate. Find the probability that no defective item is found in the first 50 items inspected.', [
+    { m: '"success" = a defective item:  p = 0.03,  q = 0.97', txt: true, why: '"Success" just means the event we are waiting for, even when it is bad news.' },
+    { m: 'X ~ Geo(0.03)', why: 'Items chosen at random (independent) with the same 3% chance each time, until the first defective.' },
+    { m: 'no defective in the first 50  →  X > 50', txt: true, why: 'All 50 were good, so the first defective comes later than item 50.' },
+    { m: ['P(X > 50) = 0.97', E('50'), ` = ${f3(Q32.a)}`], why: 'The "more than" rule: qʳ with r = 50.', ans: true },
+  ])],
+  ['s32b', 'Question 32(b)', mechSol('Question 32 (b)', 'Find the probability that the first defective item is found within the first 20 items inspected.', [
+    { m: '"within the first 20"  →  X ≤ 20', txt: true, why: 'The first defective is item 1, 2, … or 20.' },
+    { m: 'opposite:  X > 20  (the first 20 are all good)', txt: true, why: 'Easier to find, then subtract from 1.' },
+    { m: ['P(X ≤ 20) = 1 − 0.97', E('20'), ` = 1 − ${Q32.q20.toFixed(4)}`], why: 'The rule P(X ≤ r) = 1 − qʳ.' },
+    { m: `P(X ≤ 20) = ${f3(Q32.b)}`, why: 'Keep all the digits of 0.97²⁰ until the end, then round.', ans: true },
+  ])],
+
+  // ---------- Question 33 ----------
+  ['q33', 'Question 33: the idea', gdIdea(33, T33, [['Given', 'X ~ Geo(0.25):  p = 0.25,  q = 0.75'], ['(a)', 'a RANGE: 2, 3, 4 or 5  →  subtract two "more than"s'],
+    ['', 'P(2 ≤ X ≤ 5) = P(X > 1) − P(X > 5)'], ['(b)', 'CONDITIONAL: "given X > 2"  →  divide'], ['', 'P(X = 6 | X > 2) = P(X = 6) ÷ P(X > 2)']], (p, m) => {
+    const L = gdLine(p, 1, 7, 1060, 470, 72, m('k2'), { size: 22 }); gdMark(p, L, [2, 3, 4, 5], 470, m('k3'), GOLD);
+    gdTrials(p, 1060, 640, 'FFFFFS', m('k4'), { gap: .2, step: 72, r: 28 });
+  })],
+  ['t33', 'Question 33: try it', gdTry(33, T33), { ask: done => quiz(CARD, [{
+    id: 'c-q33', prompt: ['X ~ Geo(0.25). Give each answer to 3 significant figures.'],
+    build: blanks([
+      { parts: ['(a)  P(2 ≤ X ≤ 5) = ', sfBox(Q33.a)], test: sf3(Q33.a), why: mechNote('0.75 − 0.75⁵'), hint: 'P(X > 1) − P(X > 5) = q¹ − q⁵.' },
+      { parts: ['(b)  P(X = 6 | X > 2) = ', sfBox(Q33.b)], test: sf3(Q33.b), why: mechNote('0.75³ × 0.25'), hint: 'P(X = 6) ÷ P(X > 2) = q⁵p ÷ q².' },
+    ]),
+  }], done) }],
+  ['s33a', 'Question 33(a)', mechSol('Question 33 (a)', 'X ~ Geo(0.25). Find P(2 ≤ X ≤ 5). Show your working.', [
+    { m: 'X = 2, 3, 4 or 5', txt: true, why: 'Both signs include the end values.' },
+    { m: 'P(2 ≤ X ≤ 5) = P(X > 1) − P(X > 5)', why: 'X > 1 is 2, 3, 4, …; taking away X > 5 (6, 7, …) leaves exactly 2 to 5.' },
+    { m: ['= 0.75', E('1'), ' − 0.75', E('5'), ` = 0.75 − ${Q33.q5.toFixed(6)}`], why: 'Each part uses the "more than" rule qʳ.' },
+    { m: `P(2 ≤ X ≤ 5) = ${f3(Q33.a)}`, why: 'Or add P(2) + P(3) + P(4) + P(5): the same answer, but longer.', ans: true },
+  ])],
+  ['s33b', 'Question 33(b)', mechSol('Question 33 (b)', 'X ~ Geo(0.25). Find P(X = 6 | X > 2). Show your working.', [
+    { m: 'P(X = 6 | X > 2) = P(X = 6 and X > 2) ÷ P(X > 2)', why: 'Conditional probability: P(A | B) = P(A and B) ÷ P(B).' },
+    { m: '"X = 6 and X > 2" is just  X = 6', txt: true, why: 'If X is 6, it is automatically more than 2.' },
+    { m: ['= (0.75', E('5'), ' × 0.25) ÷ 0.75', E('2'), ' = 0.75', E('3'), ' × 0.25'], why: 'Cancel two factors of 0.75. This is P(X = 4): after 2 failures, it starts again.' },
+    { m: `P(X = 6 | X > 2) = ${f3(Q33.b)}`, why: '0.421875 × 0.25 = 0.10546…, which is 0.105 to 3 s.f.', ans: true },
+  ])],
+
+  ['wrap', 'Summary', mechWrap(['Exactly r:  qʳ⁻¹p.     More than r:  qʳ.',
+    'At most r / within the first r:  1 − qʳ.',
+    'A range: subtract two "more than" probabilities.',
+    'Given past failures: divide, cancel, and it starts again.'])],
+
+  ['finish', 'Finished', () => { panel(0); }, { ask: finishCard }],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>

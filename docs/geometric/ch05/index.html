@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8.3 Questions 37–39</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1d48'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='48' fill='%23ffc23d'%3E∞%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/mech.js"></script>
+<script src="../lib/stats.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+// 11AS Statistics, Chapter 8, section 8.3: the worksheet's Questions 37–39, explained.
+const CHAPTER = { number: 5, title: '8.3 Questions 37–39', minutes: 8, language: 'en' };
+const Q38 = { a: 28 * .7 ** 6 * .3 ** 2, b: .7 ** 4 * .3, c: 1 / .3 };                       // 0.296, 0.0720, 3.33
+const Q39 = { a: 5 / 36, b: (5 / 6) ** 4 / 6, c: (5 / 6) ** 6 };                            // 5/36, 0.0804, 0.335
+mechClean(Q38, Q39);
+const T37 = 'For each random variable, state whether it can be modelled by a geometric distribution. If it can, give p; if not, explain why. (a) A fair die is thrown repeatedly until a 1 is obtained; X = number of throws. (b) A bag has 50 red and 25 blue balls; balls are taken WITHOUT replacement until a blue ball is taken; X = number of balls taken. (c) Two fair dice are thrown together until a double 1 is obtained; X = number of throws. (d) A fair die is thrown 10 times; X = number of 1s obtained.';
+const T38 = 'When Aisha shoots at the netball hoop, the probability that she scores is 0.7, independently of other shots. (a) Aisha takes 8 shots. Find the probability that she scores exactly 6 times. (b) Aisha now shoots until she misses. Find the probability that her first miss is on her 5th shot. (c) Find the expected number of shots up to and including her first miss.';
+const T39 = 'Omar and Bilal take turns to throw a fair six-sided die. Omar throws first. The first person to throw a 6 wins the game. (a) Find the probability that Bilal wins on his first throw. (b) Find the probability that Omar wins on his third throw. Show your working. (c) Find the probability that the game lasts more than 6 throws in total.';
+
+const BEATS = [
+  ['intro', '8.3 Questions 37–39', (m, D) => mechIntro('8.3 Modelling with the geometric distribution', 'Questions 37 – 39', 'Is it geometric? Binomial? And games with turns', m, D)],
+
+  // ---------- Question 37 ----------
+  ['q37', 'Question 37: the idea', gdIdea(37, T37, [['Check', '1 independent  2 two outcomes  3 constant p  4 until the 1st success'],
+    ['Fails if…', 'p changes (without replacement)  or  the number of trials is fixed'], ['Then', 'if it is geometric, p = P(success on one trial)']], (p, m) => {
+    [1, 6, 1].forEach((n, i) => gdDie(p, 1120 + i * 110, 780, n, 80));
+    ipTxt(p, 'until a 1?', 1120, 860, m('k3'), { size: 26, fill: SKY });
+  })],
+  ['t37', 'Question 37: try it', gdTry(37, 'Can X be modelled by a geometric distribution? (a) die until a 1, X = number of throws; (b) without replacement until a blue ball; (c) two dice until a double 1; (d) die thrown 10 times, X = number of 1s.'), { ask: done => quiz({ x: 900, y: 60, w: 680, cls: 'side' }, [{
+    id: 'c-q37', prompt: ['Geometric or not?'],
+    build: grid([
+      { parts: ['(a) A die is thrown until a 1 is obtained.'], ans: ['y'], why: 'Yes: Geo(1/6).' },
+      { parts: ['(b) Balls taken WITHOUT replacement until a blue one.'], ans: ['n'], why: 'No: p changes each time.' },
+      { parts: ['(c) Two dice thrown until a double 1.'], ans: ['y'], why: 'Yes: Geo(1/36).' },
+      { parts: ['(d) A die thrown 10 times; X = number of 1s.'], ans: ['n'], why: 'No: that is binomial B(10, 1/6).' },
+    ], [['y', 'Geometric', SUC, 'Y'], ['n', 'Not', FAI, 'N']], { multi: false, text: true }),
+  }], done) }],
+  ['s37ab', 'Question 37(a)(b)', mechSol('Question 37 (a) and (b)', '(a) A fair die is thrown repeatedly until a 1 is obtained. (b) Balls are taken from 50 red and 25 blue, without replacement, until a blue ball is taken.', [
+    { m: '(a) independent throws, P(1) = 1/6 every time', txt: true, why: 'Each throw has two outcomes (1, or not 1), the die has no memory, and we stop at the first 1.' },
+    { m: '(a) YES:  X ~ Geo(1/6)', txt: true, why: 'All four conditions hold.', ans: true },
+    { m: '(b) first ball: P(blue) = 25/75;  next: 25/74 …', txt: true, why: 'WITHOUT replacement, the number of balls changes after every draw.' },
+    { m: '(b) NO: the probability is not constant', txt: true, why: 'Condition 3 fails, so it is not geometric.', ans: true },
+  ])],
+  ['s37cd', 'Question 37(c)(d)', mechSol('Question 37 (c) and (d)', '(c) Two fair dice are thrown together until a double 1 is obtained. (d) A fair die is thrown 10 times; X is the number of 1s.', [
+    { m: '(c) P(double 1) = 1/6 × 1/6 = 1/36 on every throw', txt: true, why: 'A "trial" here is one throw of BOTH dice. Success = both show 1.' },
+    { m: '(c) YES:  X ~ Geo(1/36)', txt: true, why: 'Independent throws, constant p, until the first double 1.', ans: true },
+    { m: '(d) a FIXED number of trials (10), counting successes', txt: true, why: 'We are not waiting for a first success: we count the 1s in 10 throws.' },
+    { m: '(d) NO: it is binomial, X ~ B(10, 1/6)', txt: true, why: 'Key words: "thrown 10 times" means binomial.', ans: true },
+  ])],
+
+  // ---------- Question 38 ----------
+  ['q38', 'Question 38: the idea', gdIdea(38, T38, [['Given', 'P(score) = 0.7,  P(miss) = 0.3, independent shots'], ['(a)', '8 shots FIXED, count the scores  →  BINOMIAL  B(8, 0.7)'],
+    ['(b)', 'shoot UNTIL she misses  →  GEOMETRIC  M ~ Geo(0.3)'], ['', 'careful: here the "success" is a MISS, so p = 0.3'], ['(c)', 'expected shots:  E(M) = 1/p']], (p, m) => {
+    gdTrials(p, 1080, 760, 'SSSSF', m('k3'), { gap: .2, step: 78, r: 30, labels: false });
+    ipTxt(p, 'score, score, score, score, MISS', 1060, 850, m('k3', 1), { size: 22, fill: COL.dim });
+  })],
+  ['t38', 'Question 38: try it', gdTry(38, T38), { ask: done => quiz(CARD, [{
+    id: 'c-q38', prompt: ['Give each answer to 3 significant figures.'],
+    build: blanks([
+      { parts: ['(a)  P(exactly 6 out of 8) = ', sfBox(Q38.a)], test: sf3(Q38.a), why: mechNote('⁸C₆ × 0.7⁶ × 0.3² = 0.296'), hint: 'Binomial: ⁸C₆ (0.7)⁶ (0.3)².' },
+      { parts: ['(b)  P(first miss on 5th shot) = ', sfBox(Q38.b)], test: sf3(Q38.b), why: mechNote('0.7⁴ × 0.3 = 0.0720'), hint: 'Four scores, then a miss.' },
+      { parts: ['(c)  expected number of shots = ', sfBox(Q38.c)], test: sf3(Q38.c), why: mechNote('1 ÷ 0.3 = 10/3 = 3.33'), hint: 'E(M) = 1/p with p = P(miss).' },
+    ]),
+  }], done) }],
+  ['s38a', 'Question 38(a)', mechSol('Question 38 (a)', 'Aisha scores with probability 0.7. She takes 8 shots. Find the probability that she scores exactly 6 times.', [
+    { m: 'FIXED 8 shots, count the scores  →  S ~ B(8, 0.7)', txt: true, why: 'This part is NOT geometric: the number of trials is fixed.' },
+    { m: ['P(S = 6) = ⁸C₆ × 0.7', E('6'), ' × 0.3', E('2')], why: 'Binomial formula: ⁸C₆ ways to choose which 6 shots score.' },
+    { m: '= 28 × 0.117649 × 0.09', why: '⁸C₆ = 28.' },
+    { m: `P(S = 6) = ${f3(Q38.a)}`, why: 'Round to 3 significant figures.', ans: true },
+  ])],
+  ['s38bc', 'Question 38(b)(c)', mechSol('Question 38 (b) and (c)', '(b) Aisha shoots until she misses. Find P(first miss on her 5th shot). (c) Find the expected number of shots up to and including her first miss.', [
+    { m: 'waiting for a MISS:  p = 0.3,  q = 0.7', txt: true, why: 'Now we shoot UNTIL the first miss, so a miss is the "success" we wait for.' },
+    { m: 'M ~ Geo(0.3);  M = 5:  score ×4, then miss', txt: true, why: 'M = number of shots up to and including the first miss.' },
+    { m: ['P(M = 5) = 0.7', E('4'), ` × 0.3 = ${Q38.b.toFixed(4)}`], why: 'qʳ⁻¹p: q = 0.7 (scoring is the "failure" here!). 3 s.f.: 0.0720 (keep the 0).', ans: true },
+    { m: 'E(M) = 1 ÷ 0.3 = 10/3 ≈ 3.33', why: 'The mean of a geometric distribution, with p = P(miss).', ans: true },
+  ])],
+
+  // ---------- Question 39 ----------
+  ['q39', 'Question 39: the idea', gdIdea(39, T39, [['Throws', 'one die, turns: Omar (1st), Bilal (2nd), Omar (3rd), Bilal (4th), …'], ['Success', 'a 6:  p = 1/6,  q = 5/6 on every throw'],
+    ['Key', 'number the throws of the WHOLE game:  N ~ Geo(1/6)'], ['', 'Omar throws 1, 3, 5, …   Bilal throws 2, 4, 6, …']], (p, m) => {
+    const names = ['O', 'B', 'O', 'B', 'O', 'B'];
+    names.forEach((n, i) => { const g = G(p, { x: 1050 + i * 78, y: 800, o: 0 }); mk('circle', { r: 30, fill: n === 'O' ? SKY : XC }, g);
+      T(g, n, { y: 11, size: 30, fill: '#0b1633', anchor: 'middle', weight: 800 }); T(g, String(i + 1), { y: 70, size: 22, fill: COL.dim, anchor: 'middle' }); show(g, m('k3', i * .2)); });
+  })],
+  ['t39', 'Question 39: try it', gdTry(39, T39), { ask: done => quiz({ x: 880, y: 60, w: 700, cls: 'side' }, [{
+    id: 'c-q39', prompt: ['Give exact fractions or 3 significant figures.'],
+    build: blanks([
+      { parts: ['(a)  Bilal wins, 1st throw:  ', { box: '5/36' }], test: sf3(Q39.a), why: mechNote('5/6 × 1/6 = 5/36'), hint: 'Omar must NOT throw a 6, then Bilal throws a 6.' },
+      { parts: ['(b)  Omar wins, 3rd throw:  ', sfBox(Q39.b)], test: sf3(Q39.b), why: mechNote('(5/6)⁴ × 1/6 = 625/7776'), hint: 'Omar’s 3rd throw is throw number 5 of the game.' },
+      { parts: ['(c)  more than 6 throws:  ', sfBox(Q39.c)], test: sf3(Q39.c), why: mechNote('(5/6)⁶'), hint: 'No 6 in the first 6 throws.' },
+    ]),
+  }], done) }],
+  ['s39a', 'Question 39(a)', mechSol('Question 39 (a)', 'Omar and Bilal take turns; Omar first; the first to throw a 6 wins. Find the probability that Bilal wins on his first throw.', [
+    { m: 'Bilal’s 1st throw = throw 2 of the game', txt: true, why: 'Omar throws first, so Bilal’s first turn is the 2nd throw.' },
+    { m: 'throw 1 (Omar): NOT a 6;  throw 2 (Bilal): a 6', txt: true, why: 'If Omar threw a 6, the game would end before Bilal’s turn.' },
+    { m: 'P = 5/6 × 1/6', why: 'Independent throws: multiply. This is P(N = 2) for N ~ Geo(1/6).' },
+    { m: 'P = 5/36  (≈ 0.139)', why: 'An exact fraction is a perfect answer here.', ans: true },
+  ])],
+  ['s39b', 'Question 39(b)', mechSol('Question 39 (b)', 'Find the probability that Omar wins on his third throw. Show your working.', [
+    { m: 'Omar throws on game throws 1, 3, 5, …', txt: true, why: 'Number every throw of the game, not each player’s throws.' },
+    { m: 'Omar’s 3rd throw = throw 5 of the game', txt: true, why: 'His 1st is throw 1, his 2nd is throw 3, his 3rd is throw 5.' },
+    { m: 'throws 1–4: no 6;  throw 5: a 6', txt: true, why: 'Nobody may win before throw 5: four failures, then a success.' },
+    { m: ['P(N = 5) = (5/6)', E('4'), ' × 1/6 = 625/7776'], why: 'qʳ⁻¹p with r = 5, using the whole game as one geometric sequence.' },
+    { m: `P = ${f3(Q39.b)}`, why: '625 ÷ 7776 = 0.0804 to 3 s.f.', ans: true },
+  ])],
+  ['s39c', 'Question 39(c)', mechSol('Question 39 (c)', 'Find the probability that the game lasts more than 6 throws in total.', [
+    { m: 'more than 6 throws  →  N > 6', txt: true, why: 'The game is still going after 6 throws.' },
+    { m: 'throws 1 to 6: NO 6 at all', txt: true, why: 'If any of the first 6 throws were a 6, the game would have ended.' },
+    { m: ['P(N > 6) = (5/6)', E('6')], why: 'The "more than" rule: qʳ with q = 5/6 and r = 6.' },
+    { m: `P(N > 6) = ${f3(Q39.c)}`, why: '0.33489… → 0.335 to 3 s.f.', ans: true },
+  ])],
+
+  ['wrap', 'Summary', mechWrap(['Geometric: independent, constant p, UNTIL the first success.',
+    'Not geometric: p changes, or the number of trials is fixed.',
+    '"Success" = the event we wait for (it can be a miss!).',
+    'Games with turns: number the throws of the whole game.'])],
+
+  ['finish', 'Finished', () => { panel(0); }, { ask: finishCard }],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>

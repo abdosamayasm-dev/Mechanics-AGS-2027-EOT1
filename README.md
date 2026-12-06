@@ -15,6 +15,14 @@ step-by-step **worked solution** (with the reason for every step) after every qu
 | 6 | 6.1 Rough horizontal surfaces | 7 |
 | 7 | 6.2 Rough inclined plane | 10 |
 
+## Also in this repository: 11AS Statistics – The Geometric Distribution
+Two introduction lessons (meaning, conditions, real-life examples, geometric vs binomial; the rules for >, ≥, ≤, <,
+ranges, conditional probability, mean and mode, and a five-step method), then every worksheet question 30–39 with
+the main idea, a "try it" card and a narrated step-by-step solution.
+
+- **Online:** https://abdosamayasm-dev.github.io/Mechanics-AGS-2027-EOT1/geometric/
+- Website `docs/geometric/`, offline files `offline-geometric/`, narration `content/geometric/`.
+
 ## For students
 - **Online:** https://abdosamayasm-dev.github.io/Mechanics-AGS-2027-EOT1/  (served by GitHub Pages from the `gh-pages` branch)
 - **Offline:** download `docs/12A2-Mechanics-offline.zip` (or the link on the cover), unzip it, double-click `index.html`. No internet needed.

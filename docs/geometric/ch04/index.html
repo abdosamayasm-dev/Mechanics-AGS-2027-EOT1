@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8.2 Questions 34–36</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1d48'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='48' fill='%23ffc23d'%3E∞%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/mech.js"></script>
+<script src="../lib/stats.js"></script>
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+// 11AS Statistics, Chapter 8, section 8.2: the worksheet's Questions 34–36, explained.
+const CHAPTER = { number: 4, title: '8.2 Questions 34–36', minutes: 7, language: 'en', next: '../ch05/' };
+const Q34 = { p: .2, p3: .8 ** 2 * .2, p4: .8 ** 3 * .2 }; Q34.b = Q34.p3 + Q34.p4;          // 0.128, 0.1024, 0.230
+const Q35 = { v: 1 - .8 ** 4 };                                                            // 0.590
+const Q36 = { E: 20, b: 1 - .95 ** 5, q5: .95 ** 5, c: .95 ** 30 };                         // 0.226, 0.215
+mechClean(Q34, Q35, Q36);
+const T34 = 'The random variable X has a geometric distribution with E(X) = 5. (a) Find the value of the parameter p. (b) Find P(2 < X < 5). Show your working.';
+const T35 = 'The random variable X has the distribution Geo(0.2). Find P(X < E(X)). Show your working.';
+const T36 = 'Khalid is waiting by a road. 5% of the vehicles that pass are taxis. X is the number of vehicles he sees, up to and including the first taxi. (a) Find the mean number of vehicles he sees. (b) Find the probability that he sees a taxi among the first five vehicles. (c) Find the probability that he is still waiting for a taxi after 30 vehicles have passed. (d) State the most likely value of X.';
+
+const BEATS = [
+  ['intro', '8.2 Questions 34–36', (m, D) => mechIntro('8.2 The mean of the geometric distribution', 'Questions 34 – 36', 'E(X) = 1/p, and how to use it', m, D)],
+
+  // ---------- Question 34 ----------
+  ['q34', 'Question 34: the idea', gdIdea(34, T34, [['Given', 'the MEAN:  E(X) = 5'], ['(a)', 'E(X) = 1/p, so  1/p = 5:  solve for p'],
+    ['(b)', 'strict signs!  2 < X < 5 means X = 3 or 4 only'], ['', 'P(X = 3) + P(X = 4), each with qʳ⁻¹p']], (p, m) => {
+    const L = gdLine(p, 1, 6, 1080, 560, 80, m('k3'), { size: 22 });
+    gdRing(p, L, 2, 560, m('k3', .5)); gdRing(p, L, 5, 560, m('k3', .5)); gdMark(p, L, [3, 4], 560, m('k3', .9), GOLD);
+  })],
+  ['t34', 'Question 34: try it', gdTry(34, T34), { ask: done => quiz(CARD, [{
+    id: 'c-q34', prompt: ['E(X) = 5. Give (b) to 3 significant figures.'],
+    build: blanks([
+      { parts: ['(a)  p = ', { box: '0.2' }], test: v => Math.abs(v[0] - .2) < 1e-9, why: mechNote('1/p = 5, p = 0.2'), hint: 'E(X) = 1/p.' },
+      { parts: ['(b)  P(2 < X < 5) = ', sfBox(Q34.b)], test: sf3(Q34.b), why: mechNote('P(3) + P(4) = 0.128 + 0.1024'), hint: 'X = 3 or 4 only. Add their probabilities.' },
+    ]),
+  }], done) }],
+  ['s34a', 'Question 34(a)', mechSol('Question 34 (a)', 'X has a geometric distribution with E(X) = 5. Find the value of the parameter p.', [
+    { m: ['E(X) = ', F('1', 'p')], why: 'The mean of a geometric distribution: the average number of trials until the first success.' },
+    { m: [F('1', 'p'), ' = 5'], why: 'Put in the given mean.' },
+    { m: 'p = 1 ÷ 5 = 0.2', why: 'Rearrange: multiply both sides by p, then divide by 5.', ans: true },
+    { m: 'check: 1 ÷ 0.2 = 5  ✓', txt: true, why: 'Makes sense: a 1-in-5 chance needs 5 trials on average.' },
+  ])],
+  ['s34b', 'Question 34(b)', mechSol('Question 34 (b)', 'Find P(2 < X < 5). Show your working.', [
+    { m: '2 < X < 5  →  X = 3 or X = 4', txt: true, why: 'Strict signs: 2 and 5 are NOT included, and X is a whole number.' },
+    { m: 'p = 0.2,  q = 0.8', why: 'From part (a).' },
+    { m: ['P(X = 3) = 0.8', E('2'), ' × 0.2 = 0.128'], why: 'qʳ⁻¹p with r = 3: two failures, then a success.' },
+    { m: ['P(X = 4) = 0.8', E('3'), ' × 0.2 = 0.1024'], why: 'qʳ⁻¹p with r = 4: three failures, then a success.' },
+    { m: `P(2 < X < 5) = 0.128 + 0.1024 = ${f3(Q34.b)}`, why: 'Add: X = 3 and X = 4 cannot both happen. (Or: q² − q⁴.)', ans: true },
+  ])],
+
+  // ---------- Question 35 ----------
+  ['q35', 'Question 35: the idea', gdIdea(35, T35, [['Given', 'X ~ Geo(0.2):  p = 0.2,  q = 0.8'], ['Step 1', 'find the mean first:  E(X) = 1/p = 5'],
+    ['Step 2', 'the question becomes  P(X < 5)'], ['Step 3', 'strict sign:  X < 5  is  X ≤ 4  →  1 − q⁴']], (p, m) => {
+    const L = gdLine(p, 1, 7, 1080, 560, 66, m('k3'), { size: 22 });
+    gdRing(p, L, 5, 560, m('k3', .4)); gdMark(p, L, [1, 2, 3, 4], 560, m('k4'), SUC);
+  })],
+  ['t35', 'Question 35: try it', gdTry(35, T35), { ask: done => quiz(CARD, [{
+    id: 'c-q35', prompt: ['X ~ Geo(0.2). Give P(X < E(X)) to 3 significant figures.'],
+    build: blanks([{ parts: ['P(X < E(X)) = ', sfBox(Q35.v)], test: sf3(Q35.v), why: mechNote('E(X) = 5; P(X ≤ 4) = 1 − 0.8⁴'), hint: 'First find E(X) = 1/p. Then X < 5 means X ≤ 4.' }]),
+  }], done) }],
+  ['s35', 'Question 35', mechSol('Question 35', 'X ~ Geo(0.2). Find P(X < E(X)). Show your working.', [
+    { m: 'E(X) = 1 ÷ 0.2 = 5', why: 'The question contains E(X), so work that out first.' },
+    { m: 'P(X < E(X)) = P(X < 5)', why: 'Replace E(X) by its value.' },
+    { m: 'X < 5  →  X ≤ 4', why: 'X is a whole number, so "less than 5" means 4 or less.' },
+    { m: ['P(X ≤ 4) = 1 − 0.8', E('4'), ' = 1 − 0.4096'], why: 'The rule P(X ≤ r) = 1 − qʳ with r = 4.' },
+    { m: `P(X < E(X)) = ${f3(Q35.v)}`, why: '0.5904 → 0.590 (keep the final 0: 3 significant figures).', ans: true },
+  ])],
+
+  // ---------- Question 36 ----------
+  ['q36', 'Question 36: the idea', gdIdea(36, T36, [['Success', 'the vehicle is a TAXI:  p = 0.05,  q = 0.95'], ['Model', 'X ~ Geo(0.05)'],
+    ['(a)', 'the mean:  E(X) = 1/p'], ['(b)', '"a taxi among the first five"  →  X ≤ 5'], ['(c)', '"still waiting after 30"  →  X > 30'], ['(d)', 'most likely value = the mode']], (p, m, top) => {
+    ipTxt(p, '🚗 🚙 🚌 🚗 🚕', 1060, top + 120, m('k1'), { size: 64 });
+  })],
+  ['t36', 'Question 36: try it', gdTry(36, T36), { ask: done => quiz(CARD, [{
+    id: 'c-q36', prompt: ['5% of vehicles are taxis. Give (b) and (c) to 3 significant figures.'],
+    build: blanks([
+      { parts: ['(a)  mean = ', { box: '20' }, ' vehicles'], why: mechNote('1 ÷ 0.05 = 20'), hint: 'E(X) = 1/p.' },
+      { parts: ['(b)  P(taxi in first five) = ', sfBox(Q36.b)], test: sf3(Q36.b), why: mechNote('1 − 0.95⁵'), hint: 'X ≤ 5: 1 − q⁵.' },
+      { parts: ['(c)  P(still waiting after 30) = ', sfBox(Q36.c)], test: sf3(Q36.c), why: mechNote('0.95³⁰'), hint: 'X > 30: q³⁰.' },
+      { parts: ['(d)  most likely value of X = ', { box: '1' }], why: mechNote('Always 1 for a geometric distribution.'), hint: 'Which value has the biggest probability?' },
+    ]),
+  }], done) }],
+  ['s36ab', 'Question 36(a)(b)', mechSol('Question 36 (a) and (b)', 'Khalid waits by a road; 5% of vehicles are taxis. (a) Find the mean number of vehicles he sees. (b) Find P(he sees a taxi among the first five).', [
+    { m: 'success = taxi:  p = 0.05,  X ~ Geo(0.05)', txt: true, why: 'X counts vehicles up to and including the first taxi, so it is geometric.' },
+    { m: 'E(X) = 1 ÷ 0.05 = 20', why: 'On average he sees 20 vehicles, the 20th being the first taxi.', ans: true },
+    { m: '"a taxi among the first five"  →  X ≤ 5', txt: true, why: 'The first taxi is vehicle 1, 2, 3, 4 or 5.' },
+    { m: ['P(X ≤ 5) = 1 − 0.95', E('5'), ` = 1 − ${Q36.q5.toFixed(6)}`], why: 'Opposite of "the first five are all not taxis" (q⁵).' },
+    { m: `P(X ≤ 5) = ${f3(Q36.b)}`, why: 'Round at the end: 0.226 to 3 s.f.', ans: true },
+  ])],
+  ['s36cd', 'Question 36(c)(d)', mechSol('Question 36 (c) and (d)', '(c) Find P(he is still waiting for a taxi after 30 vehicles have passed). (d) State the most likely value of X.', [
+    { m: '"still waiting after 30"  →  X > 30', txt: true, why: 'None of the first 30 vehicles was a taxi.' },
+    { m: ['P(X > 30) = 0.95', E('30'), ` = ${f3(Q36.c)}`], why: 'The "more than" rule: thirty failures in a row.', ans: true },
+    { m: 'P(X = 1) = 0.05,  P(X = 2) = 0.0475,  …', why: 'Each probability is 0.95 times the one before, so they keep getting smaller.' },
+    { m: 'most likely value:  X = 1', txt: true, why: 'The biggest probability is always P(X = 1) = p. (Surprising, but true: even though the mean is 20!)', ans: true },
+  ])],
+
+  ['wrap', 'Summary', mechWrap(['E(X) = 1/p  and  p = 1 / E(X).',
+    'If a question mentions E(X), work it out first.',
+    'Strict signs: convert (X < 5 is X ≤ 4; 2 < X < 5 is 3 or 4).',
+    'The most likely value of X is always 1.'])],
+
+  ['finish', 'Finished', () => { panel(0); }, { ask: finishCard }],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+boot();
+</script>
+</body>
+</html>

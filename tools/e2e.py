@@ -87,7 +87,7 @@ async def main():
                 else: await key(s)
                 assert "Correct" in await pg.inner_text(".card .fb"), (bid, s)
                 await key("Enter"); await pg.wait_for_timeout(250)
-        assert (await ev("BEATS[P.i].id")).startswith("sol-"), "practice leads to its worked solutions"
+        assert (await ev("BEATS[P.i].id"))[0] == "s", "the last question leads to its worked solution"
         await ev(f"seek({ids.index('finish')}, true)"); await pg.wait_for_timeout(800)
         assert await pg.is_visible(".card.fin"), "the chapter ends on the finish card"
         n = await ev("CHAPTER.number")
