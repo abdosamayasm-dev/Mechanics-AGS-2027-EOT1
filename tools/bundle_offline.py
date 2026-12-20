@@ -43,7 +43,7 @@ def js(p: Path) -> str:
         ]
     elif p.name == "contents.js":
         reps = [('href="${id(n)}/"', 'href="${id(n)}.html"')]
-    elif p.name == "mech.js":
+    elif p.name == "mech.js" and (src / "img/logo-ags.jpg").exists():
         reps = [("'../img/logo-ags.jpg'", "'" + data_uri(src / "img/logo-ags.jpg") + "'")]
     else:
         reps = []
