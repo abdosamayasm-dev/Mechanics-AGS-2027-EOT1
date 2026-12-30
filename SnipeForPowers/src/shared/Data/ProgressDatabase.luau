@@ -10,7 +10,7 @@ local achievements = {
 	A("Atlas25", "Naturalist", "unique", 25, { credits = 3000, shards = 15 }, "Discover 25 different powers."),
 	A("Atlas45", "Cartographer", "unique", 45, { credits = 20000, shards = 50 }, "Discover 45 different powers."),
 	A("Atlas65", "Archivist's Heir", "unique", 65, { credits = 90000, shards = 150 }, "Discover 65 different powers."),
-	A("AtlasAll", "The Whole Atlas", "unique", 92, { credits = 500000, shards = 600, item = "TrailStarline" }, "Discover every power."),
+	A("AtlasAll", "The Whole Atlas", "unique", #require(script.Parent.Powers).list, { credits = 500000, shards = 600, item = "TrailStarline" }, "Discover every power."),
 	A("Long200", "Over There", "longest", 200, { credits = 600 }, "Capture from 200 studs."),
 	A("Long320", "Way Over There", "longest", 320, { credits = 6000, shards = 10 }, "Capture from 320 studs."),
 	A("Crit100", "Pinpoint", "crits", 100, { credits = 1500, shards = 8 }, "Land 100 weak point hits."),

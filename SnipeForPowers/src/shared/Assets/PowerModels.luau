@@ -27,7 +27,7 @@ local function builder(model: any, s: number): B
 	function b.ball(d, base, c, mat, anim, props) return add(K.ball(model, d * s, I, c, mat, props), base, anim) end
 	function b.egg(w, h, d, base, c, mat, anim, props) return add(K.ellipsoid(model, V3(w, h, d) * s, I, c, mat, props), base, anim) end
 	function b.disc(d, h, base, c, mat, anim, props) -- cylinder, axis Y
-		return add(K.cyl(model, h * s, d * s, I, c, mat, props), base * ANG(0, 0, rad(90)), anim and function(t) return ANG(0, 0, rad(-90)) * anim(t) * ANG(0, 0, rad(90)) end)
+		return add(K.cyl(model, h * s, d * s, I, c, mat, props), base * ANG(0, 0, rad(90)), anim)
 	end
 	function b.wedge(w, h, d, base, c, mat, anim, props) return add(K.wedge(model, V3(w, h, d) * s, I, c, mat, props), base, anim) end
 	function b.eyes(y, z, gap, size, anim)

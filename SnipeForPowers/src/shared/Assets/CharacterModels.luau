@@ -54,7 +54,7 @@ function SHAPE.robot(m, c1, c2)
 	K.tag(K.ball(m, 2.1, CF(0, 3.4, 0), c2), "Bob", { Speed = 1.6, Amp = 0.25 })
 	K.tag(K.ellipsoid(m, V3(1.5, 0.95, 0.6), CF(0, 3.5, -0.8), INK), "Bob", { Speed = 1.6, Amp = 0.25 })
 	for _, x in { -0.32, 0.32 } do K.tag(K.ellipsoid(m, V3(0.28, 0.4, 0.14), CF(x, 3.52, -1.08), c1, K.Neon), "Bob", { Speed = 1.6, Amp = 0.25 }) end
-	for k = 0, 9 do K.tag(K.part(m, V3(0.8, 0.14, 0.2), CF(0, 3.3, 0) * ANG(0.35, k / 10 * pi * 2, 0) * CF(0, 0, 1.6), k % 5 == 0 and c1 or K.shade(c1, 0.4), k % 5 == 0 and K.Neon or K.Smooth), "Orbit", { Speed = 0.7, Pivot = V3(0, 3.3, 0) }) end
+	for k = 0, 9 do K.tag(K.part(m, V3(0.8, 0.14, 0.2), CF(0, 3.3, 0) * ANG(0.35, k / 10 * pi * 2, 0) * CF(0, 0, 1.6), k % 5 == 0 and c1 or K.shade(c1, 0.4), k % 5 == 0 and K.Neon or K.Smooth), "Orbit", { Speed = 0.7, Pivot = V3(0, 0.8, 0) }) end
 	K.tag(K.beam(m, V3(0, 4.4, 0), V3(0.2, 5, 0), 0.08, INK), "Bob", { Speed = 1.6, Amp = 0.25 }) K.tag(K.ball(m, 0.3, CF(0.2, 5.1, 0), c1, K.Neon), "Bob", { Speed = 1.6, Amp = 0.25 })
 end
 function SHAPE.sleeper(m, c1, c2, i)

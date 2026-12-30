@@ -24,6 +24,11 @@ function S.build(level, theme, openPads, decorSlots)
 	-- arrival terrace and path
 	K.part(m, V3(16, 0.3, 14), CF(0, 0.12, -R + 6), Color3.fromRGB(240, 236, 226)) K.part(m, V3(9, 0.26, R - 18), CF(0, 0.1, -R / 2 - 3), Color3.fromRGB(240, 236, 226))
 	for _, x in { -1, 1 } do for i = 0, 1 do local z = -R + 4 + i * 14 K.cyl(m, 5, 0.6, CF(x * 9, 2.5, z), INK) local lamp = K.ball(m, 1.5, CF(x * 9, 5.6, z), theme.light, K.Neon) K.light(lamp, theme.light, 22, 0.9) end end
+	-- a softer lawn: lighter patches, a ring path, tufts and boulders
+	K.ring(m, 28, 20, 2.4, 0.24, CF(0, 0.06, 0), Color3.fromRGB(240, 236, 226))
+	for i = 0, 6 do local a = i * 2.4 + 0.5 K.cyl(m, 0.12, 9 + i % 3 * 4, CF(cos(a) * (R - 14), 0.05 + i * 0.004, sin(a) * (R - 14)), K.shade(theme.c1, i % 2 == 0 and 0.16 or -0.12), nil, { CanCollide = false }) end
+	for i = 0, 15 do local a, r = i * 2.399 + 0.3, 15 + (i * 7 % 11) / 11 * (R - 19) local x, z = cos(a) * r, sin(a) * r if math.abs(x) > 7 or z > 6 then for k = -1, 1 do K.wedge(m, V3(0.22, 1.1 + (i + k) % 3 * 0.35, 0.5), CF(x + k * 0.45, 0.6, z + k * k * 0.3) * ANG(0, a + k, 0) * ANG(-0.25, 0, 0), K.shade(theme.c2, i % 2 == 0 and -0.1 or 0.15), nil, { CanCollide = false, CastShadow = false }) end end end
+	for i = 0, 4 do local a = i * 1.26 + 0.9 K.part(m, V3(3.4, 2.4, 2.8) * (0.7 + i % 2 * 0.4), CF(cos(a) * (R - 5), 0.6, sin(a) * (R - 5)) * ANG(0.3, i * 1.7, 0.2), K.shade(theme.rock, 0.2), K.Slate) end
 	-- central dais with the collector
 	K.prism(m, 8, 13, 0.8, CF(0, 0.4, 0), Color3.fromRGB(240, 236, 226)) K.prism(m, 8, 9, 0.7, CF(0, 1.1, 0), K.shade(theme.c2, 0.2))
 	K.cyl(m, 2.4, 5, CF(0, 2.6, 0), INK) K.ring(m, 2.6, 10, 0.5, 0.5, CF(0, 3.7, 0), theme.c2, K.Neon)

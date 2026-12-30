@@ -17,8 +17,8 @@ function M.lanternTree(m)
 	for i = 0, 4 do local a = i * 1.26 local p = K.ball(m, 0.6, CF(cos(a) * 2.2, 5.6 + i % 2, sin(a) * 2.2), GOLD, K.Neon) K.tag(p, "Sway", { Amp = 0.25, Speed = 1.4 }) if i == 0 then K.light(p, GOLD, 16, 1) end end
 end
 function M.bench(m)
-	for i = -3, 3 do local a = i * 0.24 K.part(m, V3(1.3, 0.35, 1.6), ANG(0, a, 0) * CF(0, 1.4, 5) * CF(0, 0, -5.4 + 0) , WHITE) K.part(m, V3(1.3, 1.6, 0.3), ANG(0, a, 0) * CF(0, 2.4, 0.4), hex("C7B8FF")) end
-	for _, x in { -1.4, 1.4 } do K.part(m, V3(0.4, 1.3, 1.2), CF(x, 0.65, -0.3), INK) end
+	for i = -3, 3 do local at = CF(0, 0, -5.4) * ANG(0, i * 0.24, 0) * CF(0, 0, 5.4) K.part(m, V3(1.5, 0.35, 1.7), at * CF(0, 1.4, 0), WHITE) K.part(m, V3(1.6, 1.7, 0.3), at * CF(0, 2.4, 0.8) * ANG(-0.12, 0, 0), hex("C7B8FF")) end
+	for _, x in { -2.6, 2.6 } do K.part(m, V3(0.5, 1.3, 1.3), CF(x, 0.65, -0.5), INK) end
 end
 function M.pond(m)
 	K.ring(m, 4.2, 14, 1.1, 0.9, CF(0, 0.35, 0), hex("8C8FB8"), K.Slate) K.cyl(m, 0.3, 8, CF(0, 0.3, 0), hex("1B2660"), K.Glass, { Transparency = 0.1, Reflectance = 0.2 })

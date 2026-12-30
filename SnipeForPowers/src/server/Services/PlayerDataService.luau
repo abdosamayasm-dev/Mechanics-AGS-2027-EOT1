@@ -151,7 +151,11 @@ end
 
 function D.save(player: Player, release: boolean?): boolean
 	local pr = profiles[player]
-	if not pr or pr.guest or pr.saving then return false end
+	if not pr or pr.guest then return false end
+	if pr.saving then -- an autosave is in flight: skip a routine save, but a final save must wait its turn and still run
+		if not release then return false end
+		while pr.saving do task.wait(0.1) end
+	end
 	local key = "u_" .. player.UserId
 	pr.data.last = os.time()
 	if not store then D.memory[key] = pr.data return true end

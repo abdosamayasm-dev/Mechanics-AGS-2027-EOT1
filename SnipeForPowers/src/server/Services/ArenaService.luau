@@ -351,6 +351,7 @@ function A.perform(f: any, slot: number, index: number, point: Vector3, dir: Vec
 	if m.ult and f.ult < Combat.UltNeed then return "Ultimate not charged" end
 	local from = A.pos(f)
 	if dir.Magnitude < 0.1 then return "Aim first" end
+	if Vector3.new(dir.X, 0, dir.Z).Magnitude < 0.05 then dir = Vector3.new(0, 0, -1) end -- straight up or down has no heading
 	dir = dir.Unit
 	local flat = point - from
 	local reach = math.max(m.arch.range or 0, 1)
@@ -438,7 +439,7 @@ function A.join(player: Player): any
 	balance()
 	revive(f)
 	cast()
-	return { ok = true, powers = powers }
+	return { ok = true }
 end
 function A.leave(player: Player)
 	local f = byPlayer[player]

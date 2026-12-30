@@ -132,7 +132,7 @@ function S.teleportPoint(player: Player): CFrame?
 	local slot = plotOf[player]
 	if not slot then return nil end
 	local c = Dimensions.sanctuaryCenter(slot)
-	return CFrame.lookAt(c, Vector3.new(0, c.Y, 0)) * CFrame.new(0, 5, -44) * CFrame.Angles(0, math.pi, 0)
+	return CFrame.lookAt(c, Vector3.new(0, c.Y, 0)) * CFrame.new(0, 5, -34) * CFrame.Angles(0, math.pi, 0)
 end
 
 function S.playerAdded(player: Player, d: any)
