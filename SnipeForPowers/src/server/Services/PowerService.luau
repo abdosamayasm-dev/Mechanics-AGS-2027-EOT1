@@ -172,9 +172,9 @@ function P.init(c: any)
 			seen[uid] = true
 		end
 		for uid in seen do
-			local inst = d.powers[uid]
-			shards += Rarity.byId[Powers.byId[inst.id].rarity].shards
-			credits += math.floor(Rules.value(inst) * 0.25)
+			local s, cr = Rules.recycle(d.powers[uid])
+			shards += s
+			credits += cr
 			P.remove(player, uid)
 			n += 1
 		end

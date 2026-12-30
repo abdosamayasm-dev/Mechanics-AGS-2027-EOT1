@@ -1,14 +1,20 @@
 {
   "name": "SnipeForPowers",
   "servePort": 34872,
-  "globIgnorePaths": ["**/*.md"],
+  "globIgnorePaths": [
+    "**/*.md"
+  ],
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
-      "Shared": { "$path": "src/shared" }
+      "Shared": {
+        "$path": "src/shared"
+      }
     },
     "ServerScriptService": {
-      "Server": { "$path": "src/server" }
+      "Server": {
+        "$path": "src/server"
+      }
     },
     "StarterPlayer": {
       "$properties": {
@@ -18,7 +24,9 @@
         "LoadCharacterAppearance": true
       },
       "StarterPlayerScripts": {
-        "Client": { "$path": "src/client" }
+        "Client": {
+          "$path": "src/client"
+        }
       }
     },
     "StarterGui": {
@@ -28,7 +36,10 @@
       }
     },
     "Players": {
-      "$properties": { "CharacterAutoLoads": true, "RespawnTime": 3 }
+      "$properties": {
+        "CharacterAutoLoads": true,
+        "RespawnTime": 3
+      }
     },
     "Workspace": {
       "$properties": {
@@ -42,8 +53,16 @@
     },
     "Lighting": {
       "$properties": {
-        "Ambient": [0.42, 0.42, 0.55],
-        "OutdoorAmbient": [0.5, 0.52, 0.66],
+        "Ambient": [
+          0.42,
+          0.42,
+          0.55
+        ],
+        "OutdoorAmbient": [
+          0.5,
+          0.52,
+          0.66
+        ],
         "Brightness": 2.4,
         "ClockTime": 15.2,
         "EnvironmentDiffuseScale": 0.6,
@@ -51,6 +70,16 @@
         "GlobalShadows": true
       }
     },
-    "SoundService": { "$properties": { "RespectFilteringEnabled": true } }
+    "SoundService": {
+      "$properties": {
+        "RespectFilteringEnabled": true
+      }
+    },
+    "ReplicatedFirst": {
+      "$className": "ReplicatedFirst",
+      "First": {
+        "$path": "src/first"
+      }
+    }
   }
 }

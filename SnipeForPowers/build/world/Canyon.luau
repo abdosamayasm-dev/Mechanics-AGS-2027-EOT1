@@ -24,7 +24,7 @@ return function(m, def, L)
 		local f = CF(tx + 3, fy, tz) * ANG(0, s * pi / 2 - 0.6, 0) * CF(0, 0, 11.6) * ANG(pi / 2, 0, 0)
 		K.cyl(m, 1.4, 24, f, dark, K.Metal) K.cyl(m, 1.6, 21, f, cream)
 		for i = 0, 11 do K.part(m, V3(1, 1.8, 2.6), f * ANG(0, i / 12 * pi * 2, 0) * CF(0, 0, 8.6), dark, nil, { CanCollide = false }) end
-		K.tag(K.part(m, V3(0.9, 1.9, 8), f * CF(0, 0, -4), dark, nil, { CanCollide = false }), "Hand", { Speed = -0.6 }) K.tag(K.part(m, V3(0.7, 2, 6), f * ANG(0, 1.4, 0) * CF(0, 0, -3), C("FF7A5C"), nil, { CanCollide = false }), "Hand", { Speed = -0.1 })
+		K.tag(K.part(m, V3(0.9, 1.9, 8), f * CF(0, 0, -4), dark, nil, { CanCollide = false }), "Hand", { Speed = -0.6, Hub = V3(0, 0, 4) }) K.tag(K.part(m, V3(0.7, 2, 6), f * ANG(0, 1.4, 0) * CF(0, 0, -3), C("FF7A5C"), nil, { CanCollide = false }), "Hand", { Speed = -0.1, Hub = V3(0, 0, 3) })
 	end
 	K.pyramid(m, 26, 20, CF(tx + 5, ty + 95, tz) * ANG(0, 0.3, -0.1), dark, K.Slate)
 	-- Gearworks: a meshing train of floor gears around the hollow

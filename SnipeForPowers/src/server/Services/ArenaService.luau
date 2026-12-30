@@ -259,7 +259,7 @@ end
 ARCH.mark = function(f, m, _, _, point)
 	local hit = inRadius(f, point, m.radius + 4)[1]
 	if not hit then return end
-	push("ArenaFx", { kind = "mark", id = hit.id, dur = m.arch.delay, power = f.lastPower })
+	push("ArenaFx", { kind = "marked", id = hit.id, dur = m.arch.delay, power = f.lastPower })
 	task.delay(m.arch.delay, function() if A.alive(hit) then A.damage(f, hit, m.damage, m) end end)
 end
 ARCH.pull = function(f, m, _, _, point)

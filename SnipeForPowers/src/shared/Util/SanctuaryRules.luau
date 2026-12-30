@@ -57,6 +57,9 @@ end
 function S.pads(level: number, perkRank: number?): number
 	return GameConfig.PadsStart + GameConfig.PadsPerLevel * (level - 1) + 2 * (perkRank or 0)
 end
+function S.recycle(inst: any): (number, number) -- shards, credits
+	return Rarity.byId[Powers.byId[inst.id].rarity].shards, math.floor(S.value(inst) * 0.25)
+end
 S.decorSlots = function(level: number): number return 2 + level * 2 end
 S.expandCost = { { credits = 250 }, { credits = 1600, shards = 6 }, { credits = 7500, shards = 15 }, { credits = 26000, shards = 35 }, { credits = 80000, shards = 70 }, { credits = 220000, shards = 130 }, { credits = 600000, shards = 260 } }
 S.autoCost = { credits = 3000, shards = 8 }

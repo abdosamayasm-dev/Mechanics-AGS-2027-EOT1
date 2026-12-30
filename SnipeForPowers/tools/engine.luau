@@ -56,11 +56,15 @@ local function pop(): any
 	return top
 end
 local cancelled = setmetatable({}, { __mode = "k" })
+local seenError: { [string]: number } = {}
 local function report(msg: any, co: thread?)
 	local text = tostring(msg)
 	if co then text ..= "\n" .. debug.traceback(co) end
 	table.insert(E.errors, text)
-	if not E.quiet then print("[ERROR] " .. text) end
+	local first = string.split(text, "\n")[1]
+	seenError[first] = (seenError[first] or 0) + 1
+	if not E.quiet and seenError[first] == 1 then print("[ERROR] " .. text) end
+	if seenError[first] >= 25 then print("[STOP] the same error 25 times: " .. first) require("@lune/process").exit(1) end
 end
 local function resume(co: thread, ...: any)
 	if cancelled[co] or coroutine.status(co) ~= "suspended" then return end
@@ -222,7 +226,6 @@ M("PVInstance", "PivotTo", function(m, cf)
 	if m:IsA("BasePart") then m.CFrame = cf end
 	for _, p in m:GetDescendants() do if p:IsA("BasePart") then p.CFrame = d * p.CFrame end end
 	if m:IsA("Model") and m.PrimaryPart then m.PrimaryPart.Position = cf.Position end
-	E.dirtyWorld = true
 end)
 M("Model", "ScaleTo", function(m, k)
 	local pivot = pivotOf(m)
@@ -267,9 +270,19 @@ function Collection:AddTag(inst: any, tag: string) inst:AddTag(tag) end
 function Collection:HasTag(inst: any, tag: string): boolean return inst:HasTag(tag) end
 function Collection:RemoveTag(inst: any, tag: string) inst:RemoveTag(tag) end
 E.tagRoot = function(): { any } return {} end
+-- one pass over the tree serves every tag; refreshed four times per virtual second
+local tagIndex: any, tagTime = nil, -1
+local function tagIndexNow(): any
+	if not tagIndex or now - tagTime > 0.25 then
+		tagIndex, tagTime = {}, now
+		for _, root in E.tagRoot() do for _, d in root:GetDescendants() do for _, t in d:GetTags() do tagIndex[t] = tagIndex[t] or {} table.insert(tagIndex[t], d) end end end
+	end
+	return tagIndex
+end
+function E.retag() tagIndex = nil end
 function Collection:GetTagged(tag: string): { any }
 	local out = {}
-	for _, root in E.tagRoot() do for _, d in root:GetDescendants() do if d:HasTag(tag) then table.insert(out, d) end end end
+	for _, d in tagIndexNow()[tag] or {} do if d.Parent then table.insert(out, d) end end
 	return out
 end
 function Collection:GetInstanceAddedSignal(tag: string): any
@@ -561,12 +574,29 @@ local osx = { clock = function() return now end, time = function(t: any) return 
 E.closers = {} :: { any }
 function E.makeRequire(ctx: any, game: any): (any) -> any
 	local cache = {}
-	local proxy: any = { GetService = function(_, name) return name == "CollectionService" and Collection or game:GetService(name) end, BindToClose = function(_, fn) table.insert(E.closers, { fn = fn, ctx = current }) end, PlaceId = 0, JobId = "test", PrivateServerId = "", GameId = 0, Loaded = signal(), IsLoaded = function() return true end }
+	local proxy: any = { GetService = function(_, name)
+		if name == "CollectionService" then return Collection end
+		local real = game:GetService(name)
+		if name ~= "Players" then return real end
+		return setmetatable({}, { __index = function(_, k) -- LocalPlayer depends on which simulated machine is asking
+			if k == "LocalPlayer" then return current.player end
+			local v = real[k]
+			return type(v) == "function" and function(_, ...) return v(real, ...) end or v
+		end })
+	end, IsLoaded = function() return true end, BindToClose = function(_, fn) table.insert(E.closers, { fn = fn, ctx = current }) end, PlaceId = 0, JobId = "test", PrivateServerId = "", GameId = 0, Loaded = signal(), IsLoaded = function() return true end }
+	local G = {}
+	-- a few properties have no recorded default in the class database; the real engine starts them like this
+	local InstanceNew = { new = function(class: string, parent: any?): any
+		local i = Instance.new(class)
+		if class == "Sound" then i.IsPlaying = false end
+		if parent then i.Parent = parent end
+		return i
+	end }
 	local function envFor(scr: any): any
 		local env: any = {
-			game = proxy, workspace = game:GetService("Workspace"), script = scr, task = task, Enum = Enum, Instance = Instance,
+			game = proxy, workspace = game:GetService("Workspace"), script = scr, task = task, Enum = Enum, Instance = InstanceNew,
 			Random = Random, RaycastParams = RaycastParams, OverlapParams = RaycastParams, TweenInfo = TweenInfo, os = osx, typeof = typeof, tick = osx.clock, time = osx.clock,
-			wait = nil, spawn = nil, delay = nil, _G = {}, shared = {},
+			wait = nil, spawn = nil, delay = nil, _G = G, shared = G,
 			print = function(...) if not E.quiet then print(...) end end,
 			warn = function(...) local t = {} for i = 1, select("#", ...) do t[i] = tostring((select(i, ...))) end table.insert(E.warnings, table.concat(t, " ")) if not E.quiet then print("[WARN]", ...) end end,
 		}
@@ -595,7 +625,7 @@ function E.makeRequire(ctx: any, game: any): (any) -> any
 		return value
 	end
 	E.loadScript = load
-	return req, load
+	return req, load, G
 end
 function E.renderStep(dt: number)
 	for _, b in table.clone(bound) do

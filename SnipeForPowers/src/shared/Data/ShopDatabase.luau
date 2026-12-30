@@ -123,7 +123,11 @@ local shops = {
 	Research = { name = "The Research Center", keeper = "Professor Luma", icon = "✎", tagline = "Ask better questions.", items = byKind("research") },
 	EventMerchant = { name = "The Event Merchant", keeper = "Tumble", icon = "☄", tagline = "Weather souvenirs.", items = join(byKind("decor", "event"), byKind("skin", "event"), byKind("trail", "event")) },
 }
-return { items = items, byId = byId, shops = shops, marketStock = function(now: number): ({ string }, number)
+local function price(item: any, owned: number): any -- research gets dearer with every tier
+	if item.kind == "research" then return { shards = math.floor(item.base * (1 + owned * 1.2)) } end
+	return item.cost
+end
+return { items = items, byId = byId, shops = shops, price = price, marketStock = function(now: number): ({ string }, number)
 	local m = shops.Market
 	local slot = math.floor(now / m.period)
 	local rng = Random.new(slot * 7919 + 13)

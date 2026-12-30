@@ -35,7 +35,7 @@ function M.arch(m)
 end
 function M.clock(m)
 	K.prism(m, 8, 1.6, 1, CF(0, 0.5, 0), INK) K.part(m, V3(1.2, 5.4, 1.2), CF(0, 3.4, 0), hex("B9804A"), K.Wood) K.cyl(m, 0.9, 3.6, CF(0, 7, 0) * ANG(pi / 2, 0, 0), GOLD, K.Metal)
-	K.cyl(m, 1, 3, CF(0, 7, 0) * ANG(pi / 2, 0, 0), hex("FFF6E3")) K.tag(K.part(m, V3(0.2, 1.3, 1.16), CF(0, 7.5, 0), INK), "Hand", { Speed = -0.3 }) K.tag(K.part(m, V3(0.14, 1.1, 1.2), CF(0.5, 7, 0) * ANG(0, 0, pi / 2), hex("FF7A5C")), "Hand", { Speed = -1 })
+	K.cyl(m, 1, 3, CF(0, 7, 0) * ANG(pi / 2, 0, 0), hex("FFF6E3")) K.tag(K.part(m, V3(0.2, 1.3, 1.16), CF(0, 7.5, 0), INK), "Hand", { Speed = -0.3, Hub = V3(0, -0.5, 0), Axis = V3(0, 0, 1) }) K.tag(K.part(m, V3(0.14, 1.1, 1.2), CF(0.5, 7, 0) * ANG(0, 0, pi / 2), hex("FF7A5C")), "Hand", { Speed = -1, Hub = V3(0, 0.5, 0), Axis = V3(0, 0, 1) })
 	K.pyramid(m, 2.4, 1.4, CF(0, 8.7, 0), hex("B9804A"))
 end
 function M.paper(m)

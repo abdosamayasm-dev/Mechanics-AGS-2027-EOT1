@@ -8,13 +8,7 @@ local S = {}
 local ctx: any
 local Data: any
 
-function S.price(d: any, item: any): any
-	if item.kind == "research" then
-		local tier = d.owned[item.id] or 0
-		return { shards = math.floor(item.base * (1 + tier * 1.2)) }
-	end
-	return item.cost
-end
+function S.price(d: any, item: any): any return Items.price(item, d.owned[item.id] or 0) end
 function S.buy(player: Player, shopId: string, itemId: string): any
 	local d, shop, item = Data.get(player), Items.shops[shopId], Items.byId[itemId]
 	if not shop or not item then return "Unknown item" end
