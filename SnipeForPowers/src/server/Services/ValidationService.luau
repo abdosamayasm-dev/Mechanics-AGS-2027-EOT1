@@ -22,7 +22,9 @@ local CHECK: { [string]: (any) -> boolean } = {
 	v = function(x) return typeof(x) == "Vector3" and finite(x.X, 1e7) and finite(x.Y, 1e7) and finite(x.Z, 1e7) end,
 	a = function(x)
 		if type(x) ~= "table" or #x > 100 then return false end
-		for k, v in x do if type(k) ~= "number" or type(v) ~= "string" or #v > 64 then return false end end
+		for k, v in x do
+			if type(k) ~= "number" or type(v) ~= "string" or #v > 64 then return false end
+		end
 		return true
 	end,
 }
@@ -33,19 +35,30 @@ function V.validArgs(schema: { string }, ...: any): boolean
 		local optional = string.sub(t, -1) == "?"
 		if v == nil then
 			if not optional then return false end
-		elseif not CHECK[optional and string.sub(t, 1, -2) or t](v) then return false end
+		elseif not CHECK[optional and string.sub(t, 1, -2) or t](v) then
+			return false
+		end
 	end
 	return true
 end
 function V.allow(player: Player, name: string, rate: number): boolean
 	local mine = buckets[player]
-	if not mine then mine = {} buckets[player] = mine end
+	if not mine then
+		mine = {}
+		buckets[player] = mine
+	end
 	local b = mine[name]
 	local now = os.clock()
-	if not b then b = { tokens = rate * 1.5 + 1, t = now } mine[name] = b end
+	if not b then
+		b = { tokens = rate * 1.5 + 1, t = now }
+		mine[name] = b
+	end
 	b.tokens = math.min(rate * 1.5 + 1, b.tokens + (now - b.t) * rate)
 	b.t = now
-	if b.tokens < 1 then V.rejected += 1 return false end
+	if b.tokens < 1 then
+		V.rejected += 1
+		return false
+	end
 	b.tokens -= 1
 	return true
 end
@@ -57,7 +70,10 @@ function V.on(name: string, fn: (...any) -> any)
 end
 local function run(player: Player, name: string, def: any, ...: any): any
 	if not V.allow(player, name, def.rate) then return { ok = false, err = "Slow down a little" } end
-	if not V.validArgs(def.args, ...) then V.rejected += 1 return { ok = false, err = "Invalid request" } end
+	if not V.validArgs(def.args, ...) then
+		V.rejected += 1
+		return { ok = false, err = "Invalid request" }
+	end
 	if not ctx.PlayerDataService.get(player) then return { ok = false, err = "Still loading" } end
 	local fn = handlers[name]
 	if not fn then return { ok = false, err = "Unavailable" } end
@@ -72,20 +88,14 @@ local function run(player: Player, name: string, def: any, ...: any): any
 end
 V.run = run
 
-function V.push(player: Player, name: string, ...: any)
-	remotes[name]:FireClient(player, ...)
-end
-function V.pushAll(name: string, ...: any)
-	remotes[name]:FireAllClients(...)
-end
+function V.push(player: Player, name: string, ...: any) remotes[name]:FireClient(player, ...) end
+function V.pushAll(name: string, ...: any) remotes[name]:FireAllClients(...) end
 function V.pushDim(dim: string, name: string, ...: any)
 	for _, p in Players:GetPlayers() do
 		if ctx.DimensionService.of(p) == dim then remotes[name]:FireClient(p, ...) end
 	end
 end
-function V.notify(player: Player, text: string, kind: string?)
-	V.push(player, "Notify", text, kind or "info")
-end
+function V.notify(player: Player, text: string, kind: string?) V.push(player, "Notify", text, kind or "info") end
 
 function V.init(c: any)
 	ctx = c
@@ -113,8 +123,12 @@ function V.init(c: any)
 	Players.PlayerRemoving:Connect(function(p) buckets[p] = nil end)
 end
 function V.start()
-	for name in Net.Request do if not handlers[name] then warn("[SnipeForPowers] no handler for " .. name) end end
-	for name in Net.Send do if not handlers[name] then warn("[SnipeForPowers] no handler for " .. name) end end
+	for name in Net.Request do
+		if not handlers[name] then warn("[SnipeForPowers] no handler for " .. name) end
+	end
+	for name in Net.Send do
+		if not handlers[name] then warn("[SnipeForPowers] no handler for " .. name) end
+	end
 end
 V.handlers = handlers
 return V

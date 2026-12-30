@@ -4,13 +4,18 @@ local CollectionService = game:GetService("CollectionService")
 local K = {}
 local rad = math.rad
 local V3, CF = Vector3.new, CFrame.new
-K.Neon, K.Smooth, K.Glass, K.Metal, K.Wood, K.Slate = Enum.Material.Neon, Enum.Material.SmoothPlastic, Enum.Material.Glass, Enum.Material.Metal, Enum.Material.WoodPlanks, Enum.Material.Slate
+K.Neon, K.Smooth, K.Glass, K.Metal, K.Wood, K.Slate =
+	Enum.Material.Neon, Enum.Material.SmoothPlastic, Enum.Material.Glass, Enum.Material.Metal, Enum.Material.WoodPlanks, Enum.Material.Slate
 
 local function finish(p: any, parent: any, size: Vector3, cf: CFrame, color: Color3, mat: any, props: any?): any
 	p.Anchored = true
 	p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
 	p.Size, p.CFrame, p.Color, p.Material = size, cf, color, mat or K.Smooth
-	if props then for k, v in props do p[k] = v end end
+	if props then
+		for k, v in props do
+			p[k] = v
+		end
+	end
 	p.Parent = parent
 	return p
 end
@@ -46,14 +51,19 @@ end
 function K.pyramid(parent: any, w: number, h: number, cf: CFrame, color: Color3, mat: any?, props: any?): { any }
 	local out = {}
 	for i = 0, 3 do
-		table.insert(out, K.corner(parent, V3(w / 2, h, w / 2), cf * CFrame.Angles(0, rad(90 * i), 0) * CF(-w / 4, h / 2, w / 4), color, mat, props))
+		table.insert(
+			out,
+			K.corner(parent, V3(w / 2, h, w / 2), cf * CFrame.Angles(0, rad(90 * i), 0) * CF(-w / 4, h / 2, w / 4), color, mat, props)
+		)
 	end
 	return out
 end
 -- double pyramid crystal, centred on cf
 function K.gem(parent: any, w: number, up: number, down: number, cf: CFrame, color: Color3, mat: any?, props: any?): { any }
 	local out = K.pyramid(parent, w, up, cf, color, mat, props)
-	for _, p in K.pyramid(parent, w, down, cf * CFrame.Angles(math.pi, 0, 0), color, mat, props) do table.insert(out, p) end
+	for _, p in K.pyramid(parent, w, down, cf * CFrame.Angles(math.pi, 0, 0), color, mat, props) do
+		table.insert(out, p)
+	end
 	return out
 end
 -- regular prism with an even number of sides (6 or 8), standing centred on cf
@@ -79,7 +89,11 @@ end
 function K.tri(parent: any, a: Vector3, b: Vector3, c: Vector3, thick: number, color: Color3, mat: any?, props: any?): ()
 	local ab, ac, bc = b - a, c - a, c - b
 	local abd, acd, bcd = ab:Dot(ab), ac:Dot(ac), bc:Dot(bc)
-	if abd > acd and abd > bcd then c, a = a, c elseif acd > bcd and acd > abd then a, b = b, a end
+	if abd > acd and abd > bcd then
+		c, a = a, c
+	elseif acd > bcd and acd > abd then
+		a, b = b, a
+	end
 	ab, ac, bc = b - a, c - a, c - b
 	local cross = ac:Cross(ab)
 	if cross.Magnitude < 1e-3 then return end
@@ -90,7 +104,9 @@ function K.tri(parent: any, a: Vector3, b: Vector3, c: Vector3, thick: number, c
 	local d1, d2 = math.abs(ab:Dot(back)), math.abs(ac:Dot(back))
 	if height < 0.05 then return end
 	if d1 > 0.05 then K.wedge(parent, V3(thick, height, d1), CFrame.fromMatrix((a + b) / 2 + down, right, up, back), color, mat, props) end
-	if d2 > 0.05 then K.wedge(parent, V3(thick, height, d2), CFrame.fromMatrix((a + c) / 2 + down, -right, up, -back), color, mat, props) end
+	if d2 > 0.05 then
+		K.wedge(parent, V3(thick, height, d2), CFrame.fromMatrix((a + c) / 2 + down, -right, up, -back), color, mat, props)
+	end
 end
 -- stretched box between two points
 function K.beam(parent: any, a: Vector3, b: Vector3, thick: number, color: Color3, mat: any?, props: any?): any
@@ -105,7 +121,11 @@ function K.light(part: any, color: Color3, range: number, brightness: number?): 
 end
 function K.tag(inst: any, tag: string, attrs: any?): any
 	CollectionService:AddTag(inst, tag)
-	if attrs then for k, v in attrs do inst:SetAttribute(k, v) end end
+	if attrs then
+		for k, v in attrs do
+			inst:SetAttribute(k, v)
+		end
+	end
 	return inst
 end
 function K.model(name: string, parent: any?): any

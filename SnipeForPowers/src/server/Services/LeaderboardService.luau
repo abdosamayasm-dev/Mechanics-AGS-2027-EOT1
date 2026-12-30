@@ -6,8 +6,12 @@ local L = {}
 local ctx: any
 local Data: any
 L.boards = {
-	{ id = "unique", name = "Powers Discovered" }, { id = "longest", name = "Longest Capture" }, { id = "crits", name = "Precision Hits" },
-	{ id = "recipes", name = "Fusion Recipes" }, { id = "coop", name = "Cooperation" }, { id = "arenaWins", name = "Arena Rounds Won" },
+	{ id = "unique", name = "Powers Discovered" },
+	{ id = "longest", name = "Longest Capture" },
+	{ id = "crits", name = "Precision Hits" },
+	{ id = "recipes", name = "Fusion Recipes" },
+	{ id = "coop", name = "Cooperation" },
+	{ id = "arenaWins", name = "Arena Rounds Won" },
 }
 local cache: { [string]: { any } } = {}
 local stores: { [string]: any } = {}
@@ -23,8 +27,13 @@ function L.refresh()
 			local d = Data.get(p)
 			if d then
 				local v = math.floor(value(d, b.id))
-				if v > 0 then table.insert(rows, { name = p.DisplayName, value = v }) seen[p.UserId] = true end
-				if stores[b.id] and v > 0 and not Data.profiles[p].guest then pcall(function() stores[b.id]:SetAsync("u_" .. p.UserId, v) end) end
+				if v > 0 then
+					table.insert(rows, { name = p.DisplayName, value = v })
+					seen[p.UserId] = true
+				end
+				if stores[b.id] and v > 0 and not Data.profiles[p].guest then
+					pcall(function() stores[b.id]:SetAsync("u_" .. p.UserId, v) end)
+				end
 			end
 		end
 		if stores[b.id] then
@@ -39,14 +48,18 @@ function L.refresh()
 			end)
 		end
 		table.sort(rows, function(x, y) return x.value > y.value end)
-		while #rows > 10 do table.remove(rows) end
+		while #rows > 10 do
+			table.remove(rows)
+		end
 		cache[b.id] = rows
 	end
 end
 function L.init(c: any)
 	ctx, Data = c, c.PlayerDataService
 	if not Data.devMode then
-		for _, b in L.boards do pcall(function() stores[b.id] = DataStoreService:GetOrderedDataStore("SFP_Board_" .. b.id) end) end
+		for _, b in L.boards do
+			pcall(function() stores[b.id] = DataStoreService:GetOrderedDataStore("SFP_Board_" .. b.id) end)
+		end
 	end
 	c.ValidationService.on("GetLeaderboards", function()
 		if next(cache) == nil then L.refresh() end

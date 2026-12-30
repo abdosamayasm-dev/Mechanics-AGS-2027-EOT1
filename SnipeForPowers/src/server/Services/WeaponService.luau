@@ -16,21 +16,37 @@ local Data: any
 function W.stats(player: Player): any
 	local d, rt = Data.get(player), ctx.runtime[player]
 	local now = os.clock()
-	for i = #rt.buffs, 1, -1 do if rt.buffs[i].t1 <= now then table.remove(rt.buffs, i) rt.cache = nil end end
+	for i = #rt.buffs, 1, -1 do
+		if rt.buffs[i].t1 <= now then
+			table.remove(rt.buffs, i)
+			rt.cache = nil
+		end
+	end
 	local active, sig = {}, 0
-	for _, b in rt.buffs do if b.t0 <= now then table.insert(active, b) sig += 1 end end
+	for _, b in rt.buffs do
+		if b.t0 <= now then
+			table.insert(active, b)
+			sig += 1
+		end
+	end
 	if rt.cache and rt.cacheSig == sig then return rt.cache end
 	local id = rt.trial or d.weapon
 	local w = d.weapons[id] or { up = {}, tier = 0, sockets = {} }
 	local socketed = {}
-	for _, uid in w.sockets do local i = d.powers[uid] if i then table.insert(socketed, i.id) end end
+	for _, uid in w.sockets do
+		local i = d.powers[uid]
+		if i then table.insert(socketed, i.id) end
+	end
 	rt.cache = WeaponStats.compute(id, w, socketed, d.equipped.artifacts, active)
 	rt.cacheSig = sig
 	return rt.cache
 end
 function W.refresh(player: Player)
 	local rt = ctx.runtime[player]
-	if rt then rt.cache = nil W.applySpeed(player) end
+	if rt then
+		rt.cache = nil
+		W.applySpeed(player)
+	end
 end
 function W.buff(player: Player, stat: string, mul: number, dur: number, after: number?)
 	local rt = ctx.runtime[player]
@@ -49,7 +65,9 @@ function W.applySpeed(player: Player)
 	if not hum or ctx.ArenaService.controls(player) then return end
 	local s = W.stats(player)
 	local speed = GameConfig.WalkSpeed * s.speed
-	if ctx.runtime[player].scoped then speed *= s.passive.id == "mobile" and 0.55 * (1 + s.passive.amount) * 1.4 or 0.55 end
+	if ctx.runtime[player].scoped then
+		speed *= s.passive.id == "mobile" and 0.55 * (1 + s.passive.amount) * 1.4 or 0.55
+	end
 	hum.WalkSpeed = speed
 end
 
@@ -180,7 +198,9 @@ function W.init(c: any)
 		rt.cell = W.stats(player).cap
 		W.equipModel(player)
 		ctx.ValidationService.push(player, "State", { trial = id })
-		task.delay(90, function() if ctx.runtime[player] == rt and rt.trialId == mine then W.endTrial(player) end end)
+		task.delay(90, function()
+			if ctx.runtime[player] == rt and rt.trialId == mine then W.endTrial(player) end
+		end)
 		return true
 	end)
 	on("EquipWeapon", function(player, id)

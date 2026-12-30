@@ -7,7 +7,9 @@ local ctx: any
 local CUR = { "credits", "shards", "tokens", "eventTokens" }
 
 function E.canAfford(d: any, cost: any): boolean
-	for _, k in CUR do if (cost[k] or 0) > d[k] then return false end end
+	for _, k in CUR do
+		if (cost[k] or 0) > d[k] then return false end
+	end
 	return true
 end
 -- Atomic: never yields between the check and the deduction.

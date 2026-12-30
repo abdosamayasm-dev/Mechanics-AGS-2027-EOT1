@@ -7,7 +7,8 @@ local function I(kind, id, name, cost, desc, extra: any)
 	local it = extra or {}
 	it.kind, it.id, it.name, it.cost, it.desc = kind, id, name, cost, desc
 	assert(not byId[id], "duplicate item " .. id)
-	table.insert(items, it); byId[id] = it
+	table.insert(items, it)
+	byId[id] = it
 end
 local function hex(s: string) return Color3.fromHex(s) end
 
@@ -30,15 +31,62 @@ I("decor", "EventTotem", "Storm Totem", { eventTokens = 60 }, "Crackles before w
 I("decor", "DreamBed", "Dreamer's Hammock", { eventTokens = 45 }, "The Sleeper recommends it.", { model = "hammock", shop = "event" })
 
 ------------------------------------------------ sanctuary themes
-I("theme", "ThemeDawn", "Dawn", { credits = 0 }, "Soft gold and long shadows.", { c1 = hex("9FD18B"), c2 = hex("FFE3B3"), rock = hex("8C7F9E"), light = hex("FFE9C9") })
-I("theme", "ThemeTwilight", "Twilight", { credits = 2500 }, "Violet lawn, cyan lamps.", { c1 = hex("7E6BC4"), c2 = hex("8CF0D2"), rock = hex("3B3560"), light = hex("C7B8FF") })
-I("theme", "ThemeSnowfall", "Snowfall", { credits = 6000 }, "Quiet, white, kind.", { c1 = hex("EAF6FF"), c2 = hex("9FE3FF"), rock = hex("7F93B0"), light = hex("DDF3FF") })
-I("theme", "ThemeBrass", "Brassworks", { credits = 15000 }, "Warm metal, steady ticking.", { c1 = hex("C79A5B"), c2 = hex("FFE2A8"), rock = hex("6B4A33"), light = hex("FFD9A0") })
-I("theme", "ThemeDeep", "Deep Water", { credits = 32000 }, "The lawn sways.", { c1 = hex("2FA8A0"), c2 = hex("9FF3FF"), rock = hex("1F4A6B"), light = hex("9FE8FF") })
-I("theme", "ThemeOrigin", "Origin", { credits = 150000, shards = 120 }, "White stone, gold seams.", { c1 = hex("F4EFE2"), c2 = hex("FFD166"), rock = hex("2B2D52"), light = hex("FFF3C4") })
+I(
+	"theme",
+	"ThemeDawn",
+	"Dawn",
+	{ credits = 0 },
+	"Soft gold and long shadows.",
+	{ c1 = hex("9FD18B"), c2 = hex("FFE3B3"), rock = hex("8C7F9E"), light = hex("FFE9C9") }
+)
+I(
+	"theme",
+	"ThemeTwilight",
+	"Twilight",
+	{ credits = 2500 },
+	"Violet lawn, cyan lamps.",
+	{ c1 = hex("7E6BC4"), c2 = hex("8CF0D2"), rock = hex("3B3560"), light = hex("C7B8FF") }
+)
+I(
+	"theme",
+	"ThemeSnowfall",
+	"Snowfall",
+	{ credits = 6000 },
+	"Quiet, white, kind.",
+	{ c1 = hex("EAF6FF"), c2 = hex("9FE3FF"), rock = hex("7F93B0"), light = hex("DDF3FF") }
+)
+I(
+	"theme",
+	"ThemeBrass",
+	"Brassworks",
+	{ credits = 15000 },
+	"Warm metal, steady ticking.",
+	{ c1 = hex("C79A5B"), c2 = hex("FFE2A8"), rock = hex("6B4A33"), light = hex("FFD9A0") }
+)
+I(
+	"theme",
+	"ThemeDeep",
+	"Deep Water",
+	{ credits = 32000 },
+	"The lawn sways.",
+	{ c1 = hex("2FA8A0"), c2 = hex("9FF3FF"), rock = hex("1F4A6B"), light = hex("9FE8FF") }
+)
+I(
+	"theme",
+	"ThemeOrigin",
+	"Origin",
+	{ credits = 150000, shards = 120 },
+	"White stone, gold seams.",
+	{ c1 = hex("F4EFE2"), c2 = hex("FFD166"), rock = hex("2B2D52"), light = hex("FFF3C4") }
+)
 
 ------------------------------------------------ cosmetics (The Cosmetic Boutique) - all free-to-earn
-local function skin(id, name, cost, a, b, desc, extra) local e = extra or {} e.c1 = hex(a) e.c2 = hex(b) I("skin", id, name, cost, desc, e) end
+local function skin(id, name, cost, a, b, desc, extra)
+	local e = extra or {}
+	e.c1 = hex(a)
+	e.c2 = hex(b)
+	I("skin", id, name, cost, desc, e)
+end
 skin("SkinCoral", "Coral Reef", { credits = 400 }, "FF8E72", "FFE3B3", "Sun-warmed.")
 skin("SkinMint", "Mint Condition", { credits = 400 }, "B7F5C8", "2B5C4A", "Never been dropped.")
 skin("SkinMidnight", "Midnight Ink", { credits = 1500 }, "171B33", "7C9BFF", "Deep blue with a cyan seam.")
@@ -49,7 +97,12 @@ skin("SkinNebula", "Nebula", { credits = 30000 }, "2A1F5C", "FF7FA8", "A small p
 skin("SkinAurora", "Aurora", { credits = 70000 }, "1F3B46", "9BE870", "Moves if you stare.")
 skin("SkinStorm", "Stormglass", { eventTokens = 40 }, "3A4468", "FF6B4A", "Forged during a Dimension Storm.", { shop = "event" })
 skin("SkinEclipse", "Eclipse", { eventTokens = 80 }, "0E0E18", "FFB93B", "Only made in the dark.", { shop = "event" })
-local function trail(id, name, cost, a, b, desc, extra) local e = extra or {} e.c1 = hex(a) e.c2 = hex(b) I("trail", id, name, cost, desc, e) end
+local function trail(id, name, cost, a, b, desc, extra)
+	local e = extra or {}
+	e.c1 = hex(a)
+	e.c2 = hex(b)
+	I("trail", id, name, cost, desc, e)
+end
 trail("TrailSoft", "Soft Light", { credits = 300 }, "FFFFFF", "4FD8E8", "A clean cyan line.")
 trail("TrailEmber", "Ember", { credits = 900 }, "FFB45C", "FF5C5C", "Warm and quick.")
 trail("TrailRibbon", "Ribbon", { credits = 2500 }, "FF9EC4", "C39BFF", "Curls at the end.")
@@ -70,7 +123,12 @@ burst("BurstGears", "Gearfall", { credits = 7500 }, "E0A45E", "Captures tick.")
 burst("BurstStars", "Starfall", { credits = 26000 }, "FFF3C4", "Captures make a wish.")
 
 ------------------------------------------------ artifacts (The Artifact Shop) - equip two
-local function relic(id, name, cost, stat, amount, desc, extra) local e = extra or {} e.stat = stat e.amount = amount I("artifact", id, name, cost, desc, e) end
+local function relic(id, name, cost, stat, amount, desc, extra)
+	local e = extra or {}
+	e.stat = stat
+	e.amount = amount
+	I("artifact", id, name, cost, desc, e)
+end
 relic("RelicFeather", "Still Feather", { shards = 12 }, "stab", 0.12, "+12% stability.")
 relic("RelicLoupe", "Cracked Loupe", { shards = 25 }, "crit", 0.15, "+15% weak point energy.")
 relic("RelicCoil", "Warm Coil", { shards = 25 }, "recharge", 0.12, "+12% recharge.")
@@ -94,7 +152,9 @@ I("bundle", "ShardCrate", "Shard Crate", { credits = 9000 }, "50 Resonance Shard
 I("bundle", "TokenStamp", "Stamped Token", { credits = 15000, shards = 15 }, "1 Dimension Token.", { give = { tokens = 1 } })
 
 ------------------------------------------------ research (Research Center) - permanent, tiered
-local function research(id, name, stat, per, max, base, icon, desc) I("research", id, name, { shards = base }, desc, { stat = stat, per = per, max = max, base = base, icon = icon }) end
+local function research(id, name, stat, per, max, base, icon, desc)
+	I("research", id, name, { shards = base }, desc, { stat = stat, per = per, max = max, base = base, icon = icon })
+end
 research("ResYield", "Resonant Yield", "income", 0.08, 6, 8, "↑", "+8% sanctuary income per tier.")
 research("ResStorage", "Deeper Shelves", "storage", 25, 6, 6, "▤", "+25 power storage per tier.")
 research("ResMastery", "Field Notes", "mastery", 0.15, 5, 8, "✎", "+15% mastery gained per tier.")
@@ -106,33 +166,99 @@ research("ResArena", "Duel Theory", "arena", 0.02, 5, 10, "⚔", "+2% arena resi
 ------------------------------------------------ storefronts
 local function byKind(kind: string, shop: string?): { string }
 	local out = {}
-	for _, it in items do if it.kind == kind and it.shop == shop and not it.questOnly then table.insert(out, it.id) end end
+	for _, it in items do
+		if it.kind == kind and it.shop == shop and not it.questOnly then table.insert(out, it.id) end
+	end
 	return out
 end
 local function join(...: { string }): { string }
 	local out = {}
-	for _, l in { ... } do for _, id in l do table.insert(out, id) end end
+	for _, l in { ... } do
+		for _, id in l do
+			table.insert(out, id)
+		end
+	end
 	return out
 end
 local shops = {
-	Decorator = { name = "The Decorator", keeper = "Fern", icon = "❀", tagline = "Make it yours.", items = join(byKind("theme"), byKind("decor")) },
-	Boutique = { name = "The Cosmetic Boutique", keeper = "Velvet", icon = "✂", tagline = "No power. Only style.", items = join(byKind("skin"), byKind("trail"), byKind("burst"), byKind("emote")) },
-	Artifacts = { name = "The Artifact Shop", keeper = "The Archivist", icon = "☥", tagline = "Equip two. Regret nothing.", items = byKind("artifact") },
-	Market = { name = "The Traveler's Market", keeper = "Sable", icon = "⛺", tagline = "New stock every four hours.", items = {}, rotating = true,
-		pool = { "LureMoon", "LureDeep", "LureStar", "FusionInsight", "ShardPouch", "ShardCrate", "TokenStamp", "StarPond", "Telescope", "TrailRibbon", "SkinOrchid", "FloatingStones" }, slots = 6, period = 4 * 3600 },
-	Research = { name = "The Research Center", keeper = "Professor Luma", icon = "✎", tagline = "Ask better questions.", items = byKind("research") },
-	EventMerchant = { name = "The Event Merchant", keeper = "Tumble", icon = "☄", tagline = "Weather souvenirs.", items = join(byKind("decor", "event"), byKind("skin", "event"), byKind("trail", "event")) },
+	Decorator = {
+		name = "The Decorator",
+		keeper = "Fern",
+		icon = "❀",
+		tagline = "Make it yours.",
+		items = join(byKind("theme"), byKind("decor")),
+	},
+	Boutique = {
+		name = "The Cosmetic Boutique",
+		keeper = "Velvet",
+		icon = "✂",
+		tagline = "No power. Only style.",
+		items = join(byKind("skin"), byKind("trail"), byKind("burst"), byKind("emote")),
+	},
+	Artifacts = {
+		name = "The Artifact Shop",
+		keeper = "The Archivist",
+		icon = "☥",
+		tagline = "Equip two. Regret nothing.",
+		items = byKind("artifact"),
+	},
+	Market = {
+		name = "The Traveler's Market",
+		keeper = "Sable",
+		icon = "⛺",
+		tagline = "New stock every four hours.",
+		items = {},
+		rotating = true,
+		pool = {
+			"LureMoon",
+			"LureDeep",
+			"LureStar",
+			"FusionInsight",
+			"ShardPouch",
+			"ShardCrate",
+			"TokenStamp",
+			"StarPond",
+			"Telescope",
+			"TrailRibbon",
+			"SkinOrchid",
+			"FloatingStones",
+		},
+		slots = 6,
+		period = 4 * 3600,
+	},
+	Research = {
+		name = "The Research Center",
+		keeper = "Professor Luma",
+		icon = "✎",
+		tagline = "Ask better questions.",
+		items = byKind("research"),
+	},
+	EventMerchant = {
+		name = "The Event Merchant",
+		keeper = "Tumble",
+		icon = "☄",
+		tagline = "Weather souvenirs.",
+		items = join(byKind("decor", "event"), byKind("skin", "event"), byKind("trail", "event")),
+	},
 }
 local function price(item: any, owned: number): any -- research gets dearer with every tier
 	if item.kind == "research" then return { shards = math.floor(item.base * (1 + owned * 1.2)) } end
 	return item.cost
 end
-return { items = items, byId = byId, shops = shops, price = price, marketStock = function(now: number): ({ string }, number)
-	local m = shops.Market
-	local slot = math.floor(now / m.period)
-	local rng = Random.new(slot * 7919 + 13)
-	local pool = table.clone(m.pool)
-	local out = {}
-	for _ = 1, m.slots do table.insert(out, table.remove(pool, rng:NextInteger(1, #pool)) :: string) end
-	return out, (slot + 1) * m.period
-end }
+return {
+	items = items,
+	byId = byId,
+	shops = shops,
+	price = price,
+	marketStock = function(now: number): ({ string }, number)
+		local m = shops.Market
+		local slot = math.floor(now / m.period)
+		local rng = Random.new(slot * 7919 + 13)
+		local pool = table.clone(m.pool)
+		local out = {}
+		for _ = 1, m.slots do
+			table.insert(out, table.remove(pool, rng:NextInteger(1, #pool)) :: string)
+		end
+		return out, (slot + 1) * m.period
+	end,
+}

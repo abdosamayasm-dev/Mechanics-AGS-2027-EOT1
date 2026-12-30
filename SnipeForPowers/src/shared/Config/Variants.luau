@@ -16,5 +16,7 @@ local list = {
 	v("RealityShifted", "⌬", 1 / 700, 6.0, 4.0, "It exists in two places. Both are looking at you."),
 }
 local byId: { [string]: any } = {}
-for _, x in list do byId[x.id] = x end
+for _, x in list do
+	byId[x.id] = x
+end
 return { list = list, byId = byId }

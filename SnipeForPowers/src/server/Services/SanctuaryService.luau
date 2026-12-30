@@ -23,9 +23,16 @@ function S.modelOf(player: Player): any? return plotModels[player] end
 
 function S.compute(d: any): (number, { any }, boolean)
 	local placed = {}
-	for _, i in d.powers do if i.st == "sanctuary" then table.insert(placed, i) end end
+	for _, i in d.powers do
+		if i.st == "sanctuary" then table.insert(placed, i) end
+	end
 	local bonus = (d.owned.ResYield or 0) * Items.byId.ResYield.per
-	for _, id in d.equipped.artifacts do local r = Items.byId[id] if r and r.stat == "income" then bonus += r.amount end end
+	for _, id in d.equipped.artifacts do
+		local r = Items.byId[id]
+		if r and r.stat == "income" then
+			bonus += r.amount
+		end
+	end
 	return Rules.income(placed, d.mastery, bonus)
 end
 -- Bank everything earned up to now at the CURRENT rate. Call before any change to pads.
@@ -33,7 +40,10 @@ function S.settle(player: Player)
 	local d = Data.get(player)
 	if not d then return end
 	local s, now = d.sanctuary, os.time()
-	if s.t == 0 or s.t > now then s.t = now return end
+	if s.t == 0 or s.t > now then
+		s.t = now
+		return
+	end
 	local rate = (S.compute(d))
 	local dt = now - s.t
 	s.t = now
@@ -56,7 +66,10 @@ function S.offline(player: Player, d: any)
 	local earned = math.floor(rate * math.min(away, GameConfig.OfflineSecondsCap) * pct)
 	if earned > 0 then
 		ctx.EconomyService.grant(player, { credits = earned })
-		task.delay(5, function() ctx.ValidationService.notify(player, `Your Sanctuary earned {earned} Credits while you were away`, "good") end)
+		task.delay(
+			5,
+			function() ctx.ValidationService.notify(player, `Your Sanctuary earned {earned} Credits while you were away`, "good") end
+		)
 	end
 end
 
@@ -68,7 +81,9 @@ function S.refresh(player: Player)
 	local pads = model:FindFirstChild("Pads")
 	local open = Rules.pads(d.sanctuary.level, d.ascension.perks.GrandGarden)
 	local placed = {}
-	for uid, i in d.powers do if i.st == "sanctuary" then placed[i.sl] = { uid = uid, inst = i } end end
+	for uid, i in d.powers do
+		if i.st == "sanctuary" then placed[i.sl] = { uid = uid, inst = i } end
+	end
 	for _, pad in pads:GetChildren() do
 		local n = pad:GetAttribute("Pad")
 		local on = placed[n]
@@ -93,7 +108,12 @@ function S.rebuild(player: Player)
 	if not slot or not d then return end
 	local old = plotModels[player]
 	local theme = Items.byId[d.sanctuary.theme] or Items.byId.ThemeDawn
-	local model = SanctuaryModel.build(d.sanctuary.level, theme, Rules.pads(d.sanctuary.level, d.ascension.perks.GrandGarden), Rules.decorSlots(d.sanctuary.level))
+	local model = SanctuaryModel.build(
+		d.sanctuary.level,
+		theme,
+		Rules.pads(d.sanctuary.level, d.ascension.perks.GrandGarden),
+		Rules.decorSlots(d.sanctuary.level)
+	)
 	local center = Dimensions.sanctuaryCenter(slot)
 	model:PivotTo(CFrame.lookAt(center, Vector3.new(0, center.Y, 0)))
 	model.Name = "Plot" .. slot
@@ -138,7 +158,11 @@ end
 
 function S.playerAdded(player: Player, d: any)
 	for i = 1, 12 do
-		if not plots[i] then plots[i] = player plotOf[player] = i break end
+		if not plots[i] then
+			plots[i] = player
+			plotOf[player] = i
+			break
+		end
 	end
 	S.offline(player, d)
 	S.rebuild(player)
@@ -148,7 +172,10 @@ function S.playerRemoving(player: Player)
 	local slot = plotOf[player]
 	if slot then plots[slot] = nil end
 	plotOf[player] = nil
-	if plotModels[player] then plotModels[player]:Destroy() plotModels[player] = nil end
+	if plotModels[player] then
+		plotModels[player]:Destroy()
+		plotModels[player] = nil
+	end
 end
 function S.canVisit(visitor: Player, owner: Player): boolean
 	if visitor == owner then return true end
@@ -208,7 +235,11 @@ function S.init(c: any)
 			local item = Items.byId[id]
 			if not item or item.kind ~= "decor" or not d.owned[id] then return "You don't own that decoration" end
 			local used = 0
-			for s, other in d.sanctuary.decor do if other == id and s ~= tostring(slot) then used += 1 end end
+			for s, other in d.sanctuary.decor do
+				if other == id and s ~= tostring(slot) then
+					used += 1
+				end
+			end
 			if used >= d.owned[id] then return "All of yours are already placed" end
 		end
 		d.sanctuary.decor[tostring(slot)] = id
@@ -216,7 +247,9 @@ function S.init(c: any)
 		S.decorate(player)
 		if id then
 			local n = 0
-			for _ in d.sanctuary.decor do n += 1 end
+			for _ in d.sanctuary.decor do
+				n += 1
+			end
 			Data.stat(player, "decorPlaced", nil, n)
 			ctx.QuestService.signal(player, "decor", {})
 		end
@@ -239,7 +272,9 @@ function S.start()
 	task.spawn(function()
 		while true do
 			task.wait(10)
-			for player in plotOf do S.settle(player) end
+			for player in plotOf do
+				S.settle(player)
+			end
 		end
 	end)
 end

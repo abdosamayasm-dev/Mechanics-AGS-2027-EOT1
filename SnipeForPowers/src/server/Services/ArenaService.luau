@@ -50,14 +50,20 @@ function A.alive(f: any): boolean return f.dead == nil end
 local function publish(f: any)
 	if f.gone then return end
 	local function set(k: string, v: any)
-		if f.player then f.player:SetAttribute(k, v) elseif f.model then f.model:SetAttribute(k, v) end
+		if f.player then
+			f.player:SetAttribute(k, v)
+		elseif f.model then
+			f.model:SetAttribute(k, v)
+		end
 	end
 	set("Resolve", math.max(0, math.floor(f.resolve)))
 	set("Shield", math.floor(f.shield))
 	set("Ult", math.floor(f.ult))
 	set("Down", f.dead ~= nil)
 	local list = {}
-	for s, t in f.status do if t > clock() then table.insert(list, s) end end
+	for s, t in f.status do
+		if t > clock() then table.insert(list, s) end
+	end
 	table.sort(list)
 	set("Status", table.concat(list, ","))
 end
@@ -66,17 +72,26 @@ local function movement(f: any)
 	local hum = f.player.Character:FindFirstChildOfClass("Humanoid")
 	if not hum then return end
 	local speed = 24
-	if f.dead or has(f, "freeze") or has(f, "root") or has(f, "lift") then speed = 0
+	if f.dead or has(f, "freeze") or has(f, "root") or has(f, "lift") then
+		speed = 0
 	else
-		if has(f, "slow") then speed *= 0.55 end
-		if has(f, "haste") then speed *= 1.35 end
+		if has(f, "slow") then
+			speed *= 0.55
+		end
+		if has(f, "haste") then
+			speed *= 1.35
+		end
 	end
 	hum.WalkSpeed = speed
 	hum.JumpPower = speed == 0 and 0 or 50
 	hum.JumpHeight = speed == 0 and 0 or 7.2
 end
 local function impulse(f: any, v: Vector3)
-	if f.player then ctx.ValidationService.push(f.player, "Impulse", v) else f.at += Vector3.new(v.X, 0, v.Z) * 0.16 end
+	if f.player then
+		ctx.ValidationService.push(f.player, "Impulse", v)
+	else
+		f.at += Vector3.new(v.X, 0, v.Z) * 0.16
+	end
 end
 
 local function spawnPoint(f: any): CFrame
@@ -85,9 +100,13 @@ local function spawnPoint(f: any): CFrame
 		local a = i / 10 * math.pi * 2
 		local p = Vector3.new(CENTER.X + math.cos(a) * 74, FLOOR + 4, CENTER.Z + math.sin(a) * 74)
 		local near = math.huge
-		for _, o in fighters do if o ~= f and A.alive(o) then near = math.min(near, (A.pos(o) - p).Magnitude) end end
+		for _, o in fighters do
+			if o ~= f and A.alive(o) then near = math.min(near, (A.pos(o) - p).Magnitude) end
+		end
 		near += rng:NextNumber() * 8
-		if near > far then best, far = p, near end
+		if near > far then
+			best, far = p, near
+		end
 	end
 	return CFrame.lookAt(best :: any, Vector3.new(CENTER.X, FLOOR + 4, CENTER.Z))
 end
@@ -98,7 +117,9 @@ local function revive(f: any)
 	local cf = spawnPoint(f)
 	if f.player then
 		if f.player.Character then f.player.Character:PivotTo(cf) end
-	else f.at = cf.Position end
+	else
+		f.at = cf.Position
+	end
 	movement(f)
 	publish(f)
 end
@@ -121,18 +142,27 @@ local function applyStatus(from: any, to: any, move: any, origin: Vector3)
 	if id == "burn" then to.burnBy = from end
 	movement(to)
 	task.delay(move.statusDur + 0.05, function()
-		if table.find(fighters, to) then movement(to) publish(to) end
+		if table.find(fighters, to) then
+			movement(to)
+			publish(to)
+		end
 	end)
 end
 
 function A.damage(from: any, to: any, amount: number, move: any?, origin: Vector3?)
 	if from.gone or to.gone or from == to or not A.alive(to) or A.phase ~= "round" or (to.protected or 0) > clock() then return end
-	if has(from, "weaken") then amount *= 0.7 end
+	if has(from, "weaken") then
+		amount *= 0.7
+	end
 	if to.player then
 		local d = Data.get(to.player)
-		if d then amount *= 1 - (d.owned.ResArena or 0) * Items.byId.ResArena.per end
+		if d then
+			amount *= 1 - (d.owned.ResArena or 0) * Items.byId.ResArena.per
+		end
 	end
-	if not to.player and not from.player then amount *= 0.5 end
+	if not to.player and not from.player then
+		amount *= 0.5
+	end
 	if to.shield > 0 and (to.shieldEnds or 0) > clock() then
 		local soak = math.min(to.shield, amount)
 		to.shield -= soak
@@ -169,7 +199,9 @@ end
 
 local function others(f: any): { any }
 	local out = {}
-	for _, o in fighters do if o ~= f and A.alive(o) then table.insert(out, o) end end
+	for _, o in fighters do
+		if o ~= f and A.alive(o) then table.insert(out, o) end
+	end
 	return out
 end
 local function inRadius(f: any, p: Vector3, r: number): { any }
@@ -204,7 +236,10 @@ local function projectile(f: any, m: any, from: Vector3, dir: Vector3)
 				local along, miss = (A.pos(o) - p):Dot(dir), 0
 				along = math.clamp(along, 0, step)
 				miss = (A.pos(o) - (p + dir * along)).Magnitude
-				if miss <= m.arch.radius then A.damage(f, o, m.damage, m, p) return end
+				if miss <= m.arch.radius then
+					A.damage(f, o, m.damage, m, p)
+					return
+				end
 			end
 			p = np
 			travelled += step
@@ -213,7 +248,9 @@ local function projectile(f: any, m: any, from: Vector3, dir: Vector3)
 end
 ARCH.bolt = function(f, m, from, dir) projectile(f, m, from, dir) end
 ARCH.volley = function(f, m, from, dir)
-	for i = -1, 1 do task.delay((i + 1) * 0.09, projectile, f, m, from, (CFrame.Angles(0, i * 0.07, 0) * dir)) end
+	for i = -1, 1 do
+		task.delay((i + 1) * 0.09, projectile, f, m, from, (CFrame.Angles(0, i * 0.07, 0) * dir))
+	end
 end
 ARCH.beam = function(f, m, from, dir)
 	local stop = blocked(from, from + dir * m.arch.range)
@@ -230,15 +267,25 @@ ARCH.cone = function(f, m, from, dir)
 		if v.Magnitude < 5 or v.Unit:Dot(dir) > m.arch.angle then A.damage(f, o, m.damage, m, from) end
 	end
 end
-ARCH.nova = function(f, m, from) for _, o in inRadius(f, from, m.radius) do A.damage(f, o, m.damage, m, from) end end
+ARCH.nova = function(f, m, from)
+	for _, o in inRadius(f, from, m.radius) do
+		A.damage(f, o, m.damage, m, from)
+	end
+end
 ARCH.blast = function(f, m, _, _, point)
-	task.delay(m.arch.delay, function() for _, o in inRadius(f, point, m.radius) do A.damage(f, o, m.damage, m, point) end end)
+	task.delay(m.arch.delay, function()
+		for _, o in inRadius(f, point, m.radius) do
+			A.damage(f, o, m.damage, m, point)
+		end
+	end)
 end
 ARCH.field = function(f, m, _, _, point)
 	task.spawn(function()
 		for _ = 1, m.arch.ticks do
 			task.wait(m.arch.tick)
-			for _, o in inRadius(f, point, m.radius) do A.damage(f, o, m.damage, m, point) end
+			for _, o in inRadius(f, point, m.radius) do
+				A.damage(f, o, m.damage, m, point)
+			end
 		end
 	end)
 end
@@ -250,7 +297,9 @@ ARCH.trap = function(f, m, from)
 			task.wait(0.15)
 			local hit = inRadius(f, at, m.radius)
 			if #hit > 0 then
-				for _, o in hit do A.damage(f, o, m.damage, m, at) end
+				for _, o in hit do
+					A.damage(f, o, m.damage, m, at)
+				end
 				push("ArenaFx", { kind = "nova", pos = at, radius = m.radius, power = f.lastPower, by = f.id })
 				return
 			end
@@ -261,7 +310,9 @@ ARCH.mark = function(f, m, _, _, point)
 	local hit = inRadius(f, point, m.radius + 4)[1]
 	if not hit then return end
 	push("ArenaFx", { kind = "marked", id = hit.id, dur = m.arch.delay, power = f.lastPower })
-	task.delay(m.arch.delay, function() if A.alive(hit) then A.damage(f, hit, m.damage, m) end end)
+	task.delay(m.arch.delay, function()
+		if A.alive(hit) then A.damage(f, hit, m.damage, m) end
+	end)
 end
 ARCH.pull = function(f, m, _, _, point)
 	for _, o in inRadius(f, point, m.radius) do
@@ -276,7 +327,9 @@ local function moveTo(f: any, p: Vector3)
 	if f.player then
 		local c, r = f.player.Character, ctx.DimensionService.root(f.player)
 		if c and r then c:PivotTo(CFrame.new(p) * r.CFrame.Rotation) end
-	else f.at = p end
+	else
+		f.at = p
+	end
 end
 ARCH.dash = function(f, m, from, dir)
 	local target = from + Vector3.new(dir.X, 0, dir.Z).Unit * m.arch.range
@@ -293,7 +346,9 @@ ARCH.leap = function(f, m, from, dir, point)
 	if flat.Magnitude > m.arch.range then flat = flat.Unit * m.arch.range end
 	local target = clampFloor(from + flat)
 	moveTo(f, target)
-	for _, o in inRadius(f, target, m.radius) do A.damage(f, o, m.damage, m, target) end
+	for _, o in inRadius(f, target, m.radius) do
+		A.damage(f, o, m.damage, m, target)
+	end
 end
 ARCH.blink = function(f, m, from, dir)
 	local flat = Vector3.new(dir.X, 0, dir.Z)
@@ -305,10 +360,20 @@ ARCH.blink = function(f, m, from, dir)
 	if m.statusId == "haste" then f.status.haste = clock() + m.statusDur end
 	movement(f)
 end
-ARCH.shield = function(f, m) f.shield = math.max(f.shield, m.amount) f.shieldEnds = clock() + m.arch.dur if m.statusId == "haste" then f.status.haste = clock() + m.statusDur movement(f) end end
+ARCH.shield = function(f, m)
+	f.shield = math.max(f.shield, m.amount)
+	f.shieldEnds = clock() + m.arch.dur
+	if m.statusId == "haste" then
+		f.status.haste = clock() + m.statusDur
+		movement(f)
+	end
+end
 ARCH.heal = function(f, m)
 	f.resolve = math.min(Combat.MaxResolve, f.resolve + m.amount)
-	if m.statusId == "haste" then f.status.haste = clock() + m.statusDur movement(f) end
+	if m.statusId == "haste" then
+		f.status.haste = clock() + m.statusDur
+		movement(f)
+	end
 end
 ARCH.wall = function(f, m, from, dir)
 	local flat = Vector3.new(dir.X, 0, dir.Z).Unit
@@ -328,7 +393,9 @@ ARCH.summon = function(f, m)
 			local best, bd = nil, m.arch.radius
 			for _, o in others(f) do
 				local d = (A.pos(o) - A.pos(f)).Magnitude
-				if d < bd then best, bd = o, d end
+				if d < bd then
+					best, bd = o, d
+				end
 			end
 			if best then
 				push("ArenaFx", { kind = "zap", from = A.pos(f), pos = A.pos(best), power = f.lastPower })
@@ -364,18 +431,51 @@ function A.perform(f: any, slot: number, index: number, point: Vector3, dir: Vec
 	f.lastPower = powerId
 	f.used[powerId] = true
 	f.protected = nil
-	push("ArenaFx", { kind = m.archId, status = m.statusId, power = powerId, id = f.id, from = from, dir = dir, pos = m.archId == "nova" and from or point, radius = m.radius, range = m.arch.range, name = m.ult and m.name or nil, speed = m.arch.speed, by = f.id })
+	push("ArenaFx", {
+		kind = m.archId,
+		status = m.statusId,
+		power = powerId,
+		id = f.id,
+		from = from,
+		dir = dir,
+		pos = m.archId == "nova" and from or point,
+		radius = m.radius,
+		range = m.arch.range,
+		name = m.ult and m.name or nil,
+		speed = m.arch.speed,
+		by = f.id,
+	})
 	ARCH[m.archId](f, m, from, dir, point)
 	publish(f)
 	return nil
 end
 
 local function makeFighter(id: string, name: string, powers: { string }): any
-	return { id = id, name = name, powers = powers, resolve = Combat.MaxResolve, shield = 0, ult = 0, status = {}, cds = {}, kos = 0, downs = 0, score = 0, dealt = 0, victims = {}, used = {}, lastPower = powers[1], joined = clock(), at = CENTER }
+	return {
+		id = id,
+		name = name,
+		powers = powers,
+		resolve = Combat.MaxResolve,
+		shield = 0,
+		ult = 0,
+		status = {},
+		cds = {},
+		kos = 0,
+		downs = 0,
+		score = 0,
+		dealt = 0,
+		victims = {},
+		used = {},
+		lastPower = powers[1],
+		joined = clock(),
+		at = CENTER,
+	}
 end
 local function board(): { any }
 	local out = {}
-	for _, f in fighters do table.insert(out, { id = f.id, name = f.name, score = f.score, kos = f.kos, downs = f.downs, bot = f.player == nil }) end
+	for _, f in fighters do
+		table.insert(out, { id = f.id, name = f.name, score = f.score, kos = f.kos, downs = f.downs, bot = f.player == nil })
+	end
 	table.sort(out, function(a, b) return a.score > b.score end)
 	return out
 end
@@ -385,11 +485,19 @@ local function cast() push("ArenaState", A.stateFor()) end
 
 local function addBot()
 	local n = 0
-	for _, f in fighters do if not f.player then n += 1 end end
+	for _, f in fighters do
+		if not f.player then
+			n += 1
+		end
+	end
 	local pool = {}
-	for _, p in Powers.list do if p.wild and #p.dims > 0 and p.rarity ~= "Origin" and p.rarity ~= "Secret" then table.insert(pool, p.id) end end
+	for _, p in Powers.list do
+		if p.wild and #p.dims > 0 and p.rarity ~= "Origin" and p.rarity ~= "Secret" then table.insert(pool, p.id) end
+	end
 	local picks = {}
-	for _ = 1, 3 do table.insert(picks, table.remove(pool, rng:NextInteger(1, #pool)) :: string) end
+	for _ = 1, 3 do
+		table.insert(picks, table.remove(pool, rng:NextInteger(1, #pool)) :: string)
+	end
 	local f = makeFighter("bot" .. rng:NextInteger(1, 1e8), BOT_NAMES[n % #BOT_NAMES + 1], picks)
 	f.think = clock() + rng:NextNumber(0.5, 1.5)
 	f.model = CharacterModels.echoFighter(Powers.byId[picks[1]].c1, Powers.byId[picks[1]].c2)
@@ -407,16 +515,24 @@ local function drop(f: any)
 end
 function A.humans(): number
 	local n = 0
-	for _ in byPlayer do n += 1 end
+	for _ in byPlayer do
+		n += 1
+	end
 	return n
 end
 local function balance()
 	local humans = A.humans()
 	local want = humans == 0 and 0 or math.max(0, A.MinFighters - humans)
 	local bots = {}
-	for _, f in fighters do if not f.player then table.insert(bots, f) end end
-	while #bots > want do drop(table.remove(bots)) end
-	for _ = #bots + 1, want do addBot() end
+	for _, f in fighters do
+		if not f.player then table.insert(bots, f) end
+	end
+	while #bots > want do
+		drop(table.remove(bots))
+	end
+	for _ = #bots + 1, want do
+		addBot()
+	end
 end
 
 function A.join(player: Player): any
@@ -437,7 +553,9 @@ function A.join(player: Player): any
 	local rifle = player.Character and player.Character:FindFirstChild("CaptureRifle")
 	if rifle then rifle:Destroy() end
 	player:SetAttribute("InArena", true)
-	if A.phase == "idle" then A.phase, A.phaseEnds = "intermission", workspace:GetServerTimeNow() + 5 end
+	if A.phase == "idle" then
+		A.phase, A.phaseEnds = "intermission", workspace:GetServerTimeNow() + 5
+	end
 	balance()
 	revive(f)
 	cast()
@@ -449,12 +567,16 @@ function A.leave(player: Player)
 	byPlayer[player] = nil
 	drop(f)
 	player:SetAttribute("InArena", false)
-	for _, k in { "Resolve", "Shield", "Ult", "Down", "Status" } do player:SetAttribute(k, nil) end
+	for _, k in { "Resolve", "Shield", "Ult", "Down", "Status" } do
+		player:SetAttribute(k, nil)
+	end
 	balance()
 	if A.humans() == 0 then A.phase = "idle" end
 	if player.Parent and Data.get(player) then
 		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-		if hum then hum.JumpPower, hum.JumpHeight = 50, 7.2 end
+		if hum then
+			hum.JumpPower, hum.JumpHeight = 50, 7.2
+		end
 		ctx.WeaponService.applySpeed(player)
 		ctx.WeaponService.equipModel(player)
 	end
@@ -465,7 +587,9 @@ function A.playerAdded(player: Player)
 	player:SetAttribute("InArena", false)
 	player.CharacterAdded:Connect(function() -- a character reset inside the ring simply re-enters it
 		local f = byPlayer[player]
-		if f then task.delay(0.6, function() if byPlayer[player] == f then revive(f) end end) end
+		if f then task.delay(0.6, function()
+			if byPlayer[player] == f then revive(f) end
+		end) end
 	end)
 end
 
@@ -479,8 +603,14 @@ function A.results()
 				if d and took then
 					local scale = 0.35 + Data.unique(d) / 40
 					local credits = (120 + math.min(f.score, 20) * 45 + math.max(0, 4 - place) * 60) * scale
-					ctx.EconomyService.grant(player, { credits = credits, shards = math.min(6, 1 + math.floor(f.score / 2)) }, place == 1 and "Round won!" or `Round finished: #{place}`)
-					for id in f.used do ctx.PowerService.addMastery(player, id, 14 + math.min(20, f.score * 2)) end
+					ctx.EconomyService.grant(
+						player,
+						{ credits = credits, shards = math.min(6, 1 + math.floor(f.score / 2)) },
+						place == 1 and "Round won!" or `Round finished: #{place}`
+					)
+					for id in f.used do
+						ctx.PowerService.addMastery(player, id, 14 + math.min(20, f.score * 2))
+					end
 					Data.stat(player, "arenaMatches")
 					if place == 1 then Data.stat(player, "arenaWins") end
 					ctx.QuestService.signal(player, "arenaMatch", { place = place })
@@ -504,7 +634,9 @@ function A.think(f: any, dt: number)
 	local best, bd = nil, math.huge
 	for _, o in others(f) do
 		local d = (A.pos(o) - f.at).Magnitude * (o.player and 0.8 or 1.2)
-		if d < bd then best, bd = o, d end
+		if d < bd then
+			best, bd = o, d
+		end
 	end
 	if not best then return end
 	local to = A.pos(best) - f.at
@@ -529,7 +661,9 @@ end
 function A.tick(dt: number)
 	local now = workspace:GetServerTimeNow()
 	if A.phase == "idle" then return end
-	if A.phase == "intermission" and now >= A.phaseEnds then balance() A.startRound()
+	if A.phase == "intermission" and now >= A.phaseEnds then
+		balance()
+		A.startRound()
 	elseif A.phase == "round" and now >= A.phaseEnds then
 		A.results()
 		A.phase, A.phaseEnds = "intermission", now + Combat.Intermission
@@ -540,9 +674,15 @@ function A.tick(dt: number)
 		if A.alive(f) then
 			if has(f, "burn") and f.burnBy and A.phase == "round" then
 				f.burnTick = (f.burnTick or 0) + dt
-				if f.burnTick >= 0.5 then f.burnTick = 0 A.damage(f.burnBy, f, Combat.status.burn.dps * 0.5) end
+				if f.burnTick >= 0.5 then
+					f.burnTick = 0
+					A.damage(f.burnBy, f, Combat.status.burn.dps * 0.5)
+				end
 			end
-			if f.shield > 0 and (f.shieldEnds or 0) <= clock() then f.shield = 0 publish(f) end
+			if f.shield > 0 and (f.shieldEnds or 0) <= clock() then
+				f.shield = 0
+				publish(f)
+			end
 			if f.player then
 				local r = ctx.DimensionService.root(f.player)
 				if r then -- keep the fight in the ring
@@ -579,7 +719,13 @@ function A.init(c: any)
 		local f = byPlayer[player]
 		if not f then return "You are not in the ring" end
 		local err = A.perform(f, math.floor(slot), math.floor(index), point, dir)
-		ctx.ValidationService.push(player, "ArenaFx", { kind = "self", slot = math.floor(slot), index = math.floor(index), err = err, cd = err == nil and Combat.move(f.powers[math.floor(slot)], math.floor(index)).cooldown or nil })
+		ctx.ValidationService.push(player, "ArenaFx", {
+			kind = "self",
+			slot = math.floor(slot),
+			index = math.floor(index),
+			err = err,
+			cd = err == nil and Combat.move(f.powers[math.floor(slot)], math.floor(index)).cooldown or nil,
+		})
 		return true
 	end)
 end

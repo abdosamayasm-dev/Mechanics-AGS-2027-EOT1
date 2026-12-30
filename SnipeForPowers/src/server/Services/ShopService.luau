@@ -21,7 +21,9 @@ function S.buy(player: Player, shopId: string, itemId: string): any
 		if owned >= 5 then return "You have enough of those" end
 	elseif item.kind == "consumable" then
 		if owned >= 20 then return "You can carry 20 at most" end
-	elseif item.kind ~= "bundle" and owned > 0 then return "Already owned" end
+	elseif item.kind ~= "bundle" and owned > 0 then
+		return "Already owned"
+	end
 	if not ctx.EconomyService.charge(player, S.price(d, item)) then return "Not enough resources" end
 	if item.kind == "bundle" then
 		ctx.EconomyService.grant(player, item.give)
@@ -29,7 +31,10 @@ function S.buy(player: Player, shopId: string, itemId: string): any
 		if item.kind == "research" then ctx.SanctuaryService.settle(player) end
 		d.owned[itemId] = owned + 1
 		Data.dirty(player, "owned")
-		if item.kind == "research" then ctx.SanctuaryService.refresh(player) ctx.QuestService.signal(player, "research", { id = itemId }) end
+		if item.kind == "research" then
+			ctx.SanctuaryService.refresh(player)
+			ctx.QuestService.signal(player, "research", { id = itemId })
+		end
 	end
 	return { ok = true, owned = d.owned[itemId] }
 end
@@ -44,7 +49,9 @@ function S.init(c: any)
 			local list = d.equipped.artifacts
 			local at = table.find(list, id)
 			c.SanctuaryService.settle(player)
-			if at then table.remove(list, at) else
+			if at then
+				table.remove(list, at)
+			else
 				if #list >= 2 + (d.ascension.perks.TwinRelic or 0) then return "Take one off first" end
 				table.insert(list, id)
 			end
@@ -57,7 +64,9 @@ function S.init(c: any)
 		elseif item.kind == "skin" or item.kind == "trail" or item.kind == "burst" then
 			d.equipped[item.kind] = if d.equipped[item.kind] == id and item.kind ~= "burst" then nil else id
 			if item.kind == "skin" then c.WeaponService.equipModel(player) end
-		else return "That can't be equipped" end
+		else
+			return "That can't be equipped"
+		end
 		Data.dirty(player, "equipped")
 		return true
 	end)
@@ -75,7 +84,9 @@ function S.init(c: any)
 			c.ValidationService.pushDim(dim, "Notify", `{player.DisplayName}'s lure called {power.name}!`, "good")
 		else
 			local unknown = {}
-			for _, r in Fusion.list do if not d.recipes[r.id] and not d.hints[r.id] then table.insert(unknown, r) end end
+			for _, r in Fusion.list do
+				if not d.recipes[r.id] and not d.hints[r.id] then table.insert(unknown, r) end
+			end
 			if #unknown == 0 then return "You already know every recipe" end
 			local r = unknown[c.SpawnService.rng:NextInteger(1, #unknown)]
 			d.hints[r.id] = true

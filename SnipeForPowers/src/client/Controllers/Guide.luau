@@ -14,14 +14,30 @@ local temp: any = nil
 local done: { [string]: boolean } = {}
 G.hint = nil :: any
 local function npc(id: string): Vector3?
-	for _, m in CollectionService:GetTagged("Npc") do if m:GetAttribute("Npc") == id and m.PrimaryPart and Dimensions.at(m.PrimaryPart.CFrame.Position) and Dimensions.at(m.PrimaryPart.CFrame.Position).id == S.dim() then return m.PrimaryPart.CFrame.Position + Vector3.new(0, 4, 0) end end
+	for _, m in CollectionService:GetTagged("Npc") do
+		if
+			m:GetAttribute("Npc") == id
+			and m.PrimaryPart
+			and Dimensions.at(m.PrimaryPart.CFrame.Position)
+			and Dimensions.at(m.PrimaryPart.CFrame.Position).id == S.dim()
+		then
+			return m.PrimaryPart.CFrame.Position + Vector3.new(0, 4, 0)
+		end
+	end
 	return nil
 end
 local function gate(id: string): Vector3?
-	for _, p in CollectionService:GetTagged("GatePane") do if p:GetAttribute("Gate") == id then return p.CFrame.Position end end
+	for _, p in CollectionService:GetTagged("GatePane") do
+		if p:GetAttribute("Gate") == id then return p.CFrame.Position end
+	end
 	return nil
 end
-function G.did(what: string) if not done[what] then done[what] = true G.update() end end
+function G.did(what: string)
+	if not done[what] then
+		done[what] = true
+		G.update()
+	end
+end
 function G.opened(id: string) done["open" .. id] = true end
 function G.point(pos: Vector3, text: string, dur: number, uid: string?) temp = { pos = pos, text = text, t1 = os.clock() + dur, uid = uid } end
 function G.questTarget(q: any): (Vector3?, string?)
@@ -48,13 +64,41 @@ function G.tutorial(): any
 	if not d or d.tutorial >= 3 then return nil end
 	if d.tutorial == 0 then
 		local target
-		for _, x in C.Renderer.ents do if x.e.owner then target = x end end
+		for _, x in C.Renderer.ents do
+			if x.e.owner then target = x end
+		end
 		local touch = C.App.touch()
-		if not done.scope then return { n = 1, text = touch and "Drag to look around. Tap the scope to aim at the Petal Wink." or C.App.gamepad() and "Look with the right stick. Hold L2 to use the scope." or "Move the mouse to look. Hold the right button to use the scope.", icon = "scope", ent = target } end
-		if not done.fire then return { n = 1, text = touch and "Line it up, then press the big button." or C.App.gamepad() and "Line it up, then press R2." or "Line it up, then click to shoot.", icon = "fire", ent = target } end
+		if not done.scope then
+			return {
+				n = 1,
+				text = touch and "Drag to look around. Tap the scope to aim at the Petal Wink."
+					or C.App.gamepad() and "Look with the right stick. Hold L2 to use the scope."
+					or "Move the mouse to look. Hold the right button to use the scope.",
+				icon = "scope",
+				ent = target,
+			}
+		end
+		if not done.fire then
+			return {
+				n = 1,
+				text = touch and "Line it up, then press the big button."
+					or C.App.gamepad() and "Line it up, then press R2."
+					or "Line it up, then click to shoot.",
+				icon = "fire",
+				ent = target,
+			}
+		end
 		return { n = 1, text = "Keep hitting it until the bar is full.", icon = "powers", ent = target }
-	elseif d.tutorial == 1 then return { n = 2, text = "You caught one! Give it a home: open Powers and place it in your Sanctuary.", icon = "sanctuary", go = "Powers" }
-	else return { n = 3, text = "Upgrade your rifle: visit Bolt at the Workshop.", icon = "workshop", pos = npc("Bolt"), go = "Workshop" } end
+	elseif d.tutorial == 1 then
+		return {
+			n = 2,
+			text = "You caught one! Give it a home: open Powers and place it in your Sanctuary.",
+			icon = "sanctuary",
+			go = "Powers",
+		}
+	else
+		return { n = 3, text = "Upgrade your rifle: visit Bolt at the Workshop.", icon = "workshop", pos = npc("Bolt"), go = "Workshop" }
+	end
 end
 function G.update() C.Hud.hint() end
 function G.build(layer: any)
@@ -67,12 +111,21 @@ local acc, pos, text = 0, nil :: Vector3?, nil :: string?
 local function choose()
 	pos, text = nil, nil
 	if temp then
-		if temp.t1 < os.clock() then temp = nil else pos, text = temp.uid and C.Renderer.positionOf(temp.uid) or temp.pos, temp.text return end
+		if temp.t1 < os.clock() then
+			temp = nil
+		else
+			pos, text = temp.uid and C.Renderer.positionOf(temp.uid) or temp.pos, temp.text
+			return
+		end
 	end
 	if C.State.setting("AutoGuide", true) == false or S.inArena() then return end
 	local t = G.tutorial()
 	if t then
-		if t.ent then pos, text = t.ent.pos, "Petal Wink" elseif t.pos then pos, text = t.pos, "Workshop" end
+		if t.ent then
+			pos, text = t.ent.pos, "Petal Wink"
+		elseif t.pos then
+			pos, text = t.pos, "Workshop"
+		end
 		return
 	end
 	local q = S.data.quests.track and Quests.byId[S.data.quests.track]
@@ -81,12 +134,25 @@ end
 function G.step(dt: number)
 	if not S.data or not marker or not marker.Parent then return end
 	acc += dt
-	if acc > 0.25 then acc = 0 choose() elseif pos and S.data.tutorial == 0 then choose() end
+	if acc > 0.25 then
+		acc = 0
+		choose()
+	elseif pos and S.data.tutorial == 0 then
+		choose()
+	end
 	local cam = workspace.CurrentCamera
 	local _, root = C.Hunt.character()
-	if not pos or not cam or not root or C.App.isOpen() or C.Dialogue.isOpen() then marker.Visible = false beacon.Transparency = 1 return end
+	if not pos or not cam or not root or C.App.isOpen() or C.Dialogue.isOpen() then
+		marker.Visible = false
+		beacon.Transparency = 1
+		return
+	end
 	local d = (pos - root.CFrame.Position).Magnitude
-	if d < 14 then marker.Visible = false beacon.Transparency = 1 return end
+	if d < 14 then
+		marker.Visible = false
+		beacon.Transparency = 1
+		return
+	end
 	local v = cam.CFrame:PointToObjectSpace(pos)
 	local view = C.App.design
 	local tan = math.tan(math.rad(cam.FieldOfView / 2))
@@ -109,9 +175,13 @@ end
 function G.init(c: any)
 	C, S = c, c.State
 	beacon = Instance.new("Part")
-	beacon.Shape, beacon.Size, beacon.Anchored, beacon.CanCollide, beacon.CanQuery, beacon.CanTouch, beacon.CastShadow = Enum.PartType.Cylinder, Vector3.new(80, 2, 2), true, false, false, false, false
-	beacon.Material, beacon.Color, beacon.Transparency, beacon.Name, beacon.Parent = Enum.Material.Neon, C.U.T.gold, 1, "GuideBeacon", C.Fx.folder
-	S.changed:Connect(function(k) if k.tutorial or k.quests or k.powers then G.update() end end)
+	beacon.Shape, beacon.Size, beacon.Anchored, beacon.CanCollide, beacon.CanQuery, beacon.CanTouch, beacon.CastShadow =
+		Enum.PartType.Cylinder, Vector3.new(80, 2, 2), true, false, false, false, false
+	beacon.Material, beacon.Color, beacon.Transparency, beacon.Name, beacon.Parent =
+		Enum.Material.Neon, C.U.T.gold, 1, "GuideBeacon", C.Fx.folder
+	S.changed:Connect(function(k)
+		if k.tutorial or k.quests or k.powers then G.update() end
+	end)
 	RunService.RenderStepped:Connect(G.step)
 end
 return G

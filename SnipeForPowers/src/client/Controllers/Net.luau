@@ -17,7 +17,10 @@ function N.act(name: string, ...: any): any
 	busy[name] = true
 	local res = N.call(name, ...)
 	busy[name] = nil
-	if not res.ok and res.err then C.Audio.play("deny") C.Toast.show(res.err, "warn") end
+	if not res.ok and res.err then
+		C.Audio.play("deny")
+		C.Toast.show(res.err, "warn")
+	end
 	return res
 end
 function N.send(name: string, ...: any) folder[name]:FireServer(...) end
@@ -26,6 +29,8 @@ function N.init(c: any)
 	C = c
 	folder = ReplicatedStorage:WaitForChild("Remotes")
 	local names = require(ReplicatedStorage.Shared.Util.NetworkDefinitions) :: any
-	for _, name in names.Push do folder:WaitForChild(name) end
+	for _, name in names.Push do
+		folder:WaitForChild(name)
+	end
 end
 return N

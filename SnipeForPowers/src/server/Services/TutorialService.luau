@@ -11,9 +11,19 @@ local Data: any
 function T.friend(player: Player)
 	local d = Data.get(player)
 	if not d or d.tutorial ~= 0 or not player.Parent then return end
-	for _, e in ctx.SpawnService.byDim.Nexus do if e.owner == player then return end end
+	for _, e in ctx.SpawnService.byDim.Nexus do
+		if e.owner == player then return end
+	end
 	local nexus = Dimensions.byId.Nexus
-	local e = ctx.SpawnService.spawn("Nexus", 1, Powers.byId.PetalWink, { owner = player, easy = true, origin = nexus.center + nexus.landing + Vector3.new(0, 14, -52), radius = 9, height = 5, behavior = "hover", capture = "body" })
+	local e = ctx.SpawnService.spawn("Nexus", 1, Powers.byId.PetalWink, {
+		owner = player,
+		easy = true,
+		origin = nexus.center + nexus.landing + Vector3.new(0, 14, -52),
+		radius = 9,
+		height = 5,
+		behavior = "hover",
+		capture = "body",
+	})
 	e.expires = math.huge
 	e.speed = 0.6
 end
@@ -30,7 +40,9 @@ function T.init(c: any)
 	ctx, Data = c, c.PlayerDataService
 	c.ValidationService.on("SkipTutorial", function(player)
 		T.advance(player, 99)
-		for _, e in ctx.SpawnService.byDim.Nexus do if e.owner == player then ctx.SpawnService.remove(e, "gone") end end
+		for _, e in ctx.SpawnService.byDim.Nexus do
+			if e.owner == player then ctx.SpawnService.remove(e, "gone") end
+		end
 		return true
 	end)
 	local base = c.QuestService.signal
@@ -38,9 +50,13 @@ function T.init(c: any)
 		base(player, type_, payload)
 		local d = Data.get(player)
 		if not d or d.tutorial >= 3 then return end
-		if d.tutorial == 0 and type_ == "capture" then T.advance(player, 1)
-		elseif d.tutorial <= 1 and type_ == "place" then T.advance(player, 2)
-		elseif d.tutorial <= 2 and type_ == "upgrade" then T.advance(player, 3) end
+		if d.tutorial == 0 and type_ == "capture" then
+			T.advance(player, 1)
+		elseif d.tutorial <= 1 and type_ == "place" then
+			T.advance(player, 2)
+		elseif d.tutorial <= 2 and type_ == "upgrade" then
+			T.advance(player, 3)
+		end
 	end
 end
 return T

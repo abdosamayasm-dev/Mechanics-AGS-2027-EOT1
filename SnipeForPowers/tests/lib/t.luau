@@ -3,7 +3,9 @@ local process = require("@lune/process")
 local T = { pass = 0, fail = 0, name = "", max = 40 }
 function T.suite(name: string) T.name = name end
 function T.ok(cond: any, label: string, detail: any?)
-	if cond then T.pass += 1 else
+	if cond then
+		T.pass += 1
+	else
 		T.fail += 1
 		if T.fail <= T.max then print(`  FAIL {label}{detail ~= nil and "  -> " .. tostring(detail) or ""}`) end
 	end

@@ -1,0 +1,5 @@
+syntax = "Luau"
+column_width = 140
+indent_type = "Tabs"
+quote_style = "AutoPreferDouble"
+collapse_simple_statement = "Always"

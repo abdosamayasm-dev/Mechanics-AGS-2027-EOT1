@@ -85,7 +85,10 @@ function F.disc(at: Vector3, color: Color3, r: number, dur: number, alpha: numbe
 end
 function F.pillar(at: Vector3, color: Color3, r: number, h: number, dur: number)
 	F.item("Cylinder", color, dur, function(p, f)
-		p.Size, p.CFrame, p.Transparency = V3(h, r * 2 * (1 - f * 0.6), r * 2 * (1 - f * 0.6)), CF(at + V3(0, h / 2, 0)) * CFrame.Angles(0, 0, math.rad(90)), 0.35 + f * 0.65
+		p.Size, p.CFrame, p.Transparency =
+			V3(h, r * 2 * (1 - f * 0.6), r * 2 * (1 - f * 0.6)),
+			CF(at + V3(0, h / 2, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+			0.35 + f * 0.65
 	end)
 end
 function F.bolt(from: Vector3, dir: Vector3, speed: number, range: number, color: Color3, size: number)
@@ -113,11 +116,17 @@ function F.home(from: Vector3, target: () -> Vector3, color: Color3, size: numbe
 end
 function F.text(at: Vector3, text: string, color: Color3, size: number?)
 	local it
-	for _, x in texts do if not x.on then it = x break end end
+	for _, x in texts do
+		if not x.on then
+			it = x
+			break
+		end
+	end
 	if not it then
 		if #texts >= 14 then return end
 		local p = Instance.new("Part")
-		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency, p.Size, p.CFrame = true, false, false, false, 1, V3(0.2, 0.2, 0.2), HIDDEN
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency, p.Size, p.CFrame =
+			true, false, false, false, 1, V3(0.2, 0.2, 0.2), HIDDEN
 		local g = Instance.new("BillboardGui")
 		g.Size, g.AlwaysOnTop, g.LightInfluence, g.MaxDistance = UDim2.fromOffset(180, 40), true, 0, 500
 		local l = C.U.text(g, "", { size = 22, weight = "heavy", w = UDim2.fromScale(1, 1), align = "Center", shadow = true })
@@ -138,7 +147,11 @@ function F.shakeOffset(): CFrame
 	local t = os.clock() * 34
 	return CFrame.Angles(math.sin(t) * 0.012 * shake, math.sin(t * 1.3 + 1) * 0.012 * shake, 0)
 end
-function F.clear() for _, it in live do it.t0 = -1e9 end end
+function F.clear()
+	for _, it in live do
+		it.t0 = -1e9
+	end
+end
 function F.init(c: any)
 	C = c
 	folder = Instance.new("Folder")
@@ -156,13 +169,22 @@ function F.init(c: any)
 				table.insert(free[it.shape], it.p)
 				live[i] = live[#live]
 				live[#live] = nil
-			else it.step(it.p, f) end
+			else
+				it.step(it.p, f)
+			end
 		end
 		for _, x in texts do
 			if x.on then
 				local f = (now - x.t0) / 1
-				if f >= 1 then x.on = false x.g.Enabled = false x.p.CFrame = HIDDEN
-				else x.p.CFrame = CF(x.at + V3(0, 2 + f * 4, 0)) x.l.TextTransparency = f > 0.6 and (f - 0.6) * 2.5 or 0 x.l.TextStrokeTransparency = 0.45 + f * 0.55 end
+				if f >= 1 then
+					x.on = false
+					x.g.Enabled = false
+					x.p.CFrame = HIDDEN
+				else
+					x.p.CFrame = CF(x.at + V3(0, 2 + f * 4, 0))
+					x.l.TextTransparency = f > 0.6 and (f - 0.6) * 2.5 or 0
+					x.l.TextStrokeTransparency = 0.45 + f * 0.55
+				end
 			end
 		end
 	end)

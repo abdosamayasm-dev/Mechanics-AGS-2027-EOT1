@@ -77,11 +77,14 @@ function B.tide(t, s, R, H)
 end
 local function legs(t: number, s: number, R: number, H: number, move: number, rest: number, arc: number): Vector3
 	local n = floor(t / (move + rest))
-	local f = smooth(((t % (move + rest))) / move)
+	local f = smooth((t % (move + rest)) / move)
 	local a, b = waypoint(s, n, R, H * 0.6), waypoint(s, n + 1, R, H * 0.6)
 	return a:Lerp(b, f) + V3(0, sin(f * math.pi) * arc, 0)
 end
-function B.hop(t, s, R, H) local p = legs(t, s, R * 0.8, 0, 1.1, 0.9, 9) return V3(p.X, p.Y - H * 0.25, p.Z) end
+function B.hop(t, s, R, H)
+	local p = legs(t, s, R * 0.8, 0, 1.1, 0.9, 9)
+	return V3(p.X, p.Y - H * 0.25, p.Z)
+end
 function B.dash(t, s, R, H) return legs(t, s, R, H, 0.9, 1.7, 0) + V3(0, sin(t * 3) * 0.8, 0) end
 function B.zigzag(t, s, R, H) return legs(t, s, R * 0.85, H, 1.25, 0.15, 0) end
 function B.stutter(t, s, R, H)
@@ -89,9 +92,7 @@ function B.stutter(t, s, R, H)
 	local f = smooth((t - q) * 1.6 / 0.45)
 	return B.orbit(q - 0.625, s, R, H):Lerp(B.orbit(q, s, R, H), f)
 end
-function B.blink(t, s, R, H)
-	return waypoint(s, floor(t / 2.8), R, H) + V3(0, sin(t * 2) * 1.2, 0)
-end
+function B.blink(t, s, R, H) return waypoint(s, floor(t / 2.8), R, H) + V3(0, sin(t * 2) * 1.2, 0) end
 function B.burrow(t, s, R, H)
 	local n = floor(t / 7)
 	local f = (t % 7) / 7
@@ -125,7 +126,13 @@ function Motion.localTime(e: any, t: number): number
 			local mid, rate = (a + b) / 2, 1
 			for _, m in mods do
 				if TIME[m.mod] and m.t0 <= mid and mid < m.t1 then
-					if m.mod == "slow" then rate *= 1 - m.pow elseif m.mod == "stop" then rate = 0 elseif rate ~= 0 then rate = -1.4 end
+					if m.mod == "slow" then
+						rate *= 1 - m.pow
+					elseif m.mod == "stop" then
+						rate = 0
+					elseif rate ~= 0 then
+						rate = -1.4
+					end
 				end
 			end
 			total += (b - a) * rate
@@ -141,9 +148,7 @@ function Motion.has(e: any, mod: string, t: number): any?
 	return nil
 end
 
-local function envelope(m: any, t: number): number
-	return smooth((t - m.t0) / 0.7) * smooth((m.t1 - t) / 0.7)
-end
+local function envelope(m: any, t: number): number return smooth((t - m.t0) / 0.7) * smooth((m.t1 - t) / 0.7) end
 
 -- decoy: nil or 0 = the real one, 1..n = an illusion
 function Motion.position(e: any, t: number, decoy: number?): Vector3
@@ -168,9 +173,7 @@ function Motion.position(e: any, t: number, decoy: number?): Vector3
 	return pos
 end
 
-function Motion.radius(e: any): number
-	return e.size
-end
+function Motion.radius(e: any): number return e.size end
 
 function Motion.weakPoint(e: any, t: number, which: number?): Vector3
 	local p = Motion.position(e, t)
@@ -186,11 +189,38 @@ function Motion.window(e: any, rule: any, t: number): (boolean, number)
 	return f < rule.open, f / rule.period
 end
 
-function Motion.build(uid: string, power: any, rarity: any, variant: string?, origin: Vector3, radius: number, height: number, t0: number, seed: number, life: number, opts: any?): any
+function Motion.build(
+	uid: string,
+	power: any,
+	rarity: any,
+	variant: string?,
+	origin: Vector3,
+	radius: number,
+	height: number,
+	t0: number,
+	seed: number,
+	life: number,
+	opts: any?
+): any
 	opts = opts or {}
-	return { uid = uid, power = power.id, variant = variant, origin = origin, radius = radius, height = height, t0 = t0, seed = seed,
-		behavior = (opts :: any).behavior or power.behavior, capture = (opts :: any).capture or power.capture,
-		speed = 0.85 + rarity.order * 0.045 + (variant == "Ancient" and -0.3 or 0), life = life, size = 2.7 * rarity.scale * (variant == "Ancient" and 1.25 or 1), mods = {},
-		freq = 1 + floor(hash(seed, 9) * 3), dim = (opts :: any).dim, zone = (opts :: any).zone }
+	return {
+		uid = uid,
+		power = power.id,
+		variant = variant,
+		origin = origin,
+		radius = radius,
+		height = height,
+		t0 = t0,
+		seed = seed,
+		behavior = (opts :: any).behavior or power.behavior,
+		capture = (opts :: any).capture or power.capture,
+		speed = 0.85 + rarity.order * 0.045 + (variant == "Ancient" and -0.3 or 0),
+		life = life,
+		size = 2.7 * rarity.scale * (variant == "Ancient" and 1.25 or 1),
+		mods = {},
+		freq = 1 + floor(hash(seed, 9) * 3),
+		dim = (opts :: any).dim,
+		zone = (opts :: any).zone,
+	}
 end
 return Motion

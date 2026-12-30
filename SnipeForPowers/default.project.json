@@ -21,6 +21,8 @@
         "CameraMaxZoomDistance": 24,
         "EnableMouseLockOption": false,
         "CharacterWalkSpeed": 20,
+        "CharacterUseJumpPower": true,
+        "CharacterJumpPower": 50,
         "LoadCharacterAppearance": true
       },
       "StarterPlayerScripts": {

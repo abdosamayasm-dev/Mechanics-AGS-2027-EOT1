@@ -14,7 +14,8 @@ local C: any
 local function frame(parent: any, eye: Vector3, at: Vector3, fov: number, light: Color3?): (any, any)
 	local v = Instance.new("ViewportFrame")
 	v.Name, v.Size, v.BackgroundTransparency, v.ZIndex = "Preview", UDim2.fromScale(1, 1), 1, 2
-	v.Ambient, v.LightColor, v.LightDirection = Color3.fromRGB(170, 170, 200), light or Color3.fromRGB(255, 250, 240), Vector3.new(0.5, -1, 0.8)
+	v.Ambient, v.LightColor, v.LightDirection =
+		Color3.fromRGB(170, 170, 200), light or Color3.fromRGB(255, 250, 240), Vector3.new(0.5, -1, 0.8)
 	local cam = Instance.new("Camera")
 	cam.CFrame, cam.FieldOfView = CFrame.lookAt(eye, at), fov
 	cam.Parent = v
@@ -31,7 +32,11 @@ local function fit(v: any, model: any, aspect: number)
 		if p:IsA("BasePart") and p.Transparency < 0.98 then
 			local cf, s = look:ToObjectSpace(p.CFrame), p.Size / 2
 			local r, u, b = cf.RightVector, cf.UpVector, cf.LookVector
-			local e = Vector3.new(math.abs(r.X) * s.X + math.abs(u.X) * s.Y + math.abs(b.X) * s.Z, math.abs(r.Y) * s.X + math.abs(u.Y) * s.Y + math.abs(b.Y) * s.Z, math.abs(r.Z) * s.X + math.abs(u.Z) * s.Y + math.abs(b.Z) * s.Z)
+			local e = Vector3.new(
+				math.abs(r.X) * s.X + math.abs(u.X) * s.Y + math.abs(b.X) * s.Z,
+				math.abs(r.Y) * s.X + math.abs(u.Y) * s.Y + math.abs(b.Y) * s.Z,
+				math.abs(r.Z) * s.X + math.abs(u.Z) * s.Y + math.abs(b.Z) * s.Z
+			)
 			lo, hi = lo:Min(cf.Position - e), hi:Max(cf.Position + e)
 		end
 	end
@@ -67,10 +72,19 @@ function P.power(parent: any, id: string, variant: string?, o: any?): any
 	local v = frame(parent, Vector3.new(0, 0.6, -7.4), Vector3.new(0, -0.05, 0), 38)
 	local view = PowerModels.build(id, variant, { scale = 1, light = false, aura = q.aura ~= false and not q.silhouette })
 	PowerModels.pose(view, CFrame.Angles(0, 0.35, 0), 1.3)
-	if q.silhouette then for _, n in view.nodes do n.part.Color, n.part.Material = Color3.fromRGB(14, 16, 44), Enum.Material.SmoothPlastic end end
+	if q.silhouette then
+		for _, n in view.nodes do
+			n.part.Color, n.part.Material = Color3.fromRGB(14, 16, 44), Enum.Material.SmoothPlastic
+		end
+	end
 	view.model.Parent = v
 	if key then v:SetAttribute("Key", key) end
-	if q.spin then table.insert(live, { frame = v, step = function(t) PowerModels.pose(view, CFrame.Angles(0, 0.35 + math.sin(t * 0.6) * 0.5, 0), t) end }) end
+	if q.spin then
+		table.insert(
+			live,
+			{ frame = v, step = function(t) PowerModels.pose(view, CFrame.Angles(0, 0.35 + math.sin(t * 0.6) * 0.5, 0), t) end }
+		)
+	end
 	return v
 end
 function P.weapon(parent: any, id: string, skin: string?, w: any?, o: any?): any
@@ -94,7 +108,9 @@ end
 function P.npc(parent: any, id: string): any
 	local v = frame(parent, Vector3.new(0.8, 4.3, -5.6), Vector3.new(0, 3.7, 0), 34)
 	local index = 1
-	for i, n in Npcs.list do if n.id == id then index = i end end
+	for i, n in Npcs.list do
+		if n.id == id then index = i end
+	end
 	local m = CharacterModels.npc(Npcs.byId[id], index)
 	m:PivotTo(CFrame.new(0, 2.5, 0))
 	m.Parent = v
@@ -107,7 +123,11 @@ function P.init(c: any)
 		local t = os.clock()
 		for i = #live, 1, -1 do
 			local l = live[i]
-			if l.frame.Parent == nil then table.remove(live, i) elseif not C.U.reduced() then l.step(t) end
+			if l.frame.Parent == nil then
+				table.remove(live, i)
+			elseif not C.U.reduced() then
+				l.step(t)
+			end
 		end
 	end)
 end

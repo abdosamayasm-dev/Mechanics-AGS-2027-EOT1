@@ -12,15 +12,38 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local K = req(Shared.Assets.Kit)
 local Dims = req(Shared.Data.DimensionDatabase)
 local only = args[5] and string.split(string.gsub(args[5], "only=", ""), ",")
-local env: any = { K = K, CF = R.CFrame.new, V3 = R.Vector3.new, ANG = R.CFrame.Angles, C = R.Color3.fromHex, Dims = Dims, pi = math.pi, sin = math.sin, cos = math.cos, rad = math.rad,
-	data = function(name: string): any return req(Shared.Data[name]) end, asset = function(name: string): any return req(Shared.Assets[name]) end, Random = E.Random }
-for _, n in { "Instance", "Enum", "Vector3", "CFrame", "Color3", "UDim2", "UDim", "Font", "Vector2" } do env[n] = R[n] end
-for _, n in { "math", "string", "table", "assert", "print", "type", "typeof", "tostring", "tonumber", "next", "error", "pcall", "select" } do env[n] = getfenv(0)[n] end
-local function module(name: string): any return luau.load(fs.readFile("build/world/" .. name .. ".luau"), { debugName = name, environment = env, injectGlobals = false })() end
+local env: any = {
+	K = K,
+	CF = R.CFrame.new,
+	V3 = R.Vector3.new,
+	ANG = R.CFrame.Angles,
+	C = R.Color3.fromHex,
+	Dims = Dims,
+	pi = math.pi,
+	sin = math.sin,
+	cos = math.cos,
+	rad = math.rad,
+	data = function(name: string): any return req(Shared.Data[name]) end,
+	asset = function(name: string): any return req(Shared.Assets[name]) end,
+	Random = E.Random,
+}
+for _, n in { "Instance", "Enum", "Vector3", "CFrame", "Color3", "UDim2", "UDim", "Font", "Vector2" } do
+	env[n] = R[n]
+end
+for _, n in { "math", "string", "table", "assert", "print", "type", "typeof", "tostring", "tonumber", "next", "error", "pcall", "select" } do
+	env[n] = getfenv(0)[n]
+end
+local function module(name: string): any
+	return luau.load(fs.readFile("build/world/" .. name .. ".luau"), { debugName = name, environment = env, injectGlobals = false })()
+end
 local L = module("Lib")
 local ws = game:GetService("Workspace")
-local world = R.Instance.new("Folder") world.Name = "World" world.Parent = ws
-local sanct = R.Instance.new("Folder") sanct.Name = "Sanctuaries" sanct.Parent = world
+local world = R.Instance.new("Folder")
+world.Name = "World"
+world.Parent = ws
+local sanct = R.Instance.new("Folder")
+sanct.Name = "Sanctuaries"
+sanct.Parent = world
 local scenes, shared, report = {}, {}, {}
 for _, def in Dims.list do
 	if not only or table.find(only, def.id) then
@@ -28,16 +51,38 @@ for _, def in Dims.list do
 		m.Name = def.id
 		local _, views, extra = module(def.id)(m, def, L)
 		local n = 0
-		for _, p in m:GetDescendants() do if p:IsA("BasePart") then p.CFrame = R.CFrame.new(def.center) * p.CFrame n += 1 if p.Size.Magnitude < 2.4 then p.CastShadow = false end end end
+		for _, p in m:GetDescendants() do
+			if p:IsA("BasePart") then
+				p.CFrame = R.CFrame.new(def.center) * p.CFrame
+				n += 1
+				if p.Size.Magnitude < 2.4 then p.CastShadow = false end
+			end
+		end
 		m.Parent = world
 		table.insert(report, `{def.id} {n}`)
 		if extra then -- templates such as the Wandering Island
-			for _, t in extra do for _, p in t:GetDescendants() do if p:IsA("BasePart") then p.CFrame = R.CFrame.new(def.center) * p.CFrame end end t.Parent = game:GetService("ServerStorage") end
+			for _, t in extra do
+				for _, p in t:GetDescendants() do
+					if p:IsA("BasePart") then p.CFrame = R.CFrame.new(def.center) * p.CFrame end
+				end
+				t.Parent = game:GetService("ServerStorage")
+			end
 		end
 		shared[def.id] = X.parts({ m })
 		for i, v in views or {} do
 			local c = def.center
-			table.insert(scenes, { name = def.id .. i, parts = def.id, eye = { c.X + v.eye[1], c.Y + v.eye[2], c.Z + v.eye[3] }, at = { c.X + v.at[1], c.Y + v.at[2], c.Z + v.at[3] }, look = X.look(def.look), shadow = 190, fov = v.fov })
+			table.insert(
+				scenes,
+				{
+					name = def.id .. i,
+					parts = def.id,
+					eye = { c.X + v.eye[1], c.Y + v.eye[2], c.Z + v.eye[3] },
+					at = { c.X + v.at[1], c.Y + v.at[2], c.Z + v.at[3] },
+					look = X.look(def.look),
+					shadow = 190,
+					fov = v.fov,
+				}
+			)
 		end
 	end
 end

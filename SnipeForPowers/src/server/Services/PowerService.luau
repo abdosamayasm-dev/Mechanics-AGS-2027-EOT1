@@ -18,15 +18,13 @@ local Data: any
 
 function P.count(d: any): number
 	local n = 0
-	for _ in d.powers do n += 1 end
+	for _ in d.powers do
+		n += 1
+	end
 	return n
 end
-function P.capacity(d: any): number
-	return GameConfig.InventoryCap + (d.owned.ResStorage or 0) * Items.byId.ResStorage.per
-end
-function P.abilitySlots(d: any): number
-	return GameConfig.AbilitySlots + (d.ascension.perks.FourthSlot or 0)
-end
+function P.capacity(d: any): number return GameConfig.InventoryCap + (d.owned.ResStorage or 0) * Items.byId.ResStorage.per end
+function P.abilitySlots(d: any): number return GameConfig.AbilitySlots + (d.ascension.perks.FourthSlot or 0) end
 
 function P.give(player: Player, powerId: string, variant: string?, meta: any?): string?
 	local d = Data.get(player)
@@ -38,7 +36,10 @@ function P.give(player: Player, powerId: string, variant: string?, meta: any?): 
 	d.powers[uid] = { id = powerId, v = variant, st = "storage", t = os.time(), d = meta and meta.dist and math.floor(meta.dist) or nil }
 	local a = d.atlas[powerId]
 	local isNew = a == nil
-	if not a then a = { n = 0, vs = {}, t = os.time(), best = 0 } d.atlas[powerId] = a end
+	if not a then
+		a = { n = 0, vs = {}, t = os.time(), best = 0 }
+		d.atlas[powerId] = a
+	end
 	a.n += 1
 	if variant then a.vs[variant] = (a.vs[variant] or 0) + 1 end
 	if meta and meta.dist then a.best = math.max(a.best, math.floor(meta.dist)) end
@@ -62,7 +63,11 @@ function P.detach(player: Player, uid: string)
 	local was = inst.st
 	inst.st, inst.sl, inst.w = "storage", nil, nil
 	Data.dirtyPower(player, uid)
-	if was == "sanctuary" then ctx.SanctuaryService.refresh(player) elseif was == "weapon" then ctx.WeaponService.refresh(player) end
+	if was == "sanctuary" then
+		ctx.SanctuaryService.refresh(player)
+	elseif was == "weapon" then
+		ctx.WeaponService.refresh(player)
+	end
 end
 function P.remove(player: Player, uid: string): boolean
 	local d = Data.get(player)
@@ -93,7 +98,9 @@ end
 -- { [slot] = { uid, inst } }
 function P.loadout(d: any): { [number]: any }
 	local out = {}
-	for uid, inst in d.powers do if inst.st == "ability" then out[inst.sl] = { uid = uid, inst = inst } end end
+	for uid, inst in d.powers do
+		if inst.st == "ability" then out[inst.sl] = { uid = uid, inst = inst } end
+	end
 	return out
 end
 
@@ -107,9 +114,16 @@ function P.init(c: any)
 		if not inst then return "You don't own that power" end
 		local pads = Rules.pads(d.sanctuary.level, d.ascension.perks.GrandGarden)
 		local taken = {}
-		for id, i in d.powers do if i.st == "sanctuary" then taken[i.sl] = id end end
+		for id, i in d.powers do
+			if i.st == "sanctuary" then taken[i.sl] = id end
+		end
 		if pad == nil then
-			for i = 1, pads do if not taken[i] then pad = i break end end
+			for i = 1, pads do
+				if not taken[i] then
+					pad = i
+					break
+				end
+			end
 			if pad == nil then return "Every pad is full. Expand your Sanctuary or store a power first." end
 		end
 		pad = math.floor(pad)
@@ -138,7 +152,12 @@ function P.init(c: any)
 		if ctx.ArenaService.inMatch(player) then return "Finish the arena round first" end
 		local max, load = P.abilitySlots(d), P.loadout(d)
 		if slot == nil then
-			for i = 1, max do if not load[i] then slot = i break end end
+			for i = 1, max do
+				if not load[i] then
+					slot = i
+					break
+				end
+			end
 			slot = slot or 1
 		end
 		slot = math.floor(slot)

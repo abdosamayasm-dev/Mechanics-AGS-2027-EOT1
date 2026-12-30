@@ -16,7 +16,9 @@ local current: { [Player]: string } = {}
 function D.of(player: Player): string return current[player] or "Nexus" end
 function D.players(dim: string): { Player }
 	local out = {}
-	for p, d in current do if d == dim then table.insert(out, p) end end
+	for p, d in current do
+		if d == dim then table.insert(out, p) end
+	end
 	return out
 end
 function D.root(player: Player): BasePart?
@@ -49,7 +51,9 @@ function D.teleport(player: Player, cf: CFrame?, dim: string): any
 	if not cf or not root then return "You need to be on your feet to travel" end
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if not hum or hum.Health <= 0 then return "You need to be on your feet to travel" end
-	task.spawn(function() pcall(function() player:RequestStreamAroundAsync(cf.Position, 4) end) end)
+	task.spawn(function()
+		pcall(function() player:RequestStreamAroundAsync(cf.Position, 4) end)
+	end)
 	root.AssemblyLinearVelocity = Vector3.zero
 	hum.Parent:PivotTo(cf)
 	ctx.runtime[player].safe = cf
@@ -103,12 +107,19 @@ function D.secretNode(player: Player, id: string, step: number)
 	local s = Secrets.byId[id]
 	local d = Data.get(player)
 	if not s or d.secrets[id] then return end
-	if s.kind == "node" then D.foundSecret(player, id) return end
+	if s.kind == "node" then
+		D.foundSecret(player, id)
+		return
+	end
 	if s.kind ~= "order" then return end
 	local at = d.trail[id] or 0
 	if step == at + 1 then
 		d.trail[id] = step
-		if step >= s.steps then D.foundSecret(player, id) else ctx.ValidationService.notify(player, `{s.name}: {step}/{s.steps}`, "good") end
+		if step >= s.steps then
+			D.foundSecret(player, id)
+		else
+			ctx.ValidationService.notify(player, `{s.name}: {step}/{s.steps}`, "good")
+		end
 	else
 		d.trail[id] = step == 1 and 1 or 0
 		ctx.ValidationService.notify(player, "It rings hollow. Start again.", "info")
@@ -133,7 +144,8 @@ function D.tick()
 					local id = part:GetAttribute("SecretId")
 					local s = Secrets.byId[id]
 					if s and not d.secrets[id] and (part.CFrame.Position - pos).Magnitude < (part:GetAttribute("Radius") or 10) then
-						if s.kind == "touch" then D.foundSecret(player, id)
+						if s.kind == "touch" then
+							D.foundSecret(player, id)
 						elseif s.kind == "trail" then
 							local step = part:GetAttribute("Step")
 							if step == (d.trail[id] or 0) + 1 then

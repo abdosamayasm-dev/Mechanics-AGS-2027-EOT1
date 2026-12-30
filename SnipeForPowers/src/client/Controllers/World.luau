@@ -66,22 +66,37 @@ local function add(inst: any, tag: string)
 			local pp = inst.PrimaryPart
 			if not pp then return end
 			x.model, x.base, x.parts = pp, pp.CFrame, {}
-			for _, p in inst:GetDescendants() do if p:IsA("BasePart") then table.insert(x.parts, { p = p, off = pp.CFrame:ToObjectSpace(p.CFrame) }) end end
-		else x.base = inst.CFrame end
+			for _, p in inst:GetDescendants() do
+				if p:IsA("BasePart") then table.insert(x.parts, { p = p, off = pp.CFrame:ToObjectSpace(p.CFrame) }) end
+			end
+		else
+			x.base = inst.CFrame
+		end
 		x.home = x.base.Position
 		items[inst] = x
 	end
-	local function n(k: string, d: any): any local v = inst:GetAttribute(k) if v == nil then return d end return v end
+	local function n(k: string, d: any): any
+		local v = inst:GetAttribute(k)
+		if v == nil then return d end
+		return v
+	end
 	local speed, amp, seed = n("Speed", 1), n("Amp", 0.3), x.seed
-	if tag == "Bob" then x.fns.a = function(cf, t) return cf + V3(0, sin(t * speed + seed) * amp, 0) end
-	elseif tag == "Sway" then x.fns.b = function(cf, t) return cf * ANG(0, 0, sin(t * speed + seed) * amp) end
-	elseif tag == "Spin" then x.fns.c = function(cf, t) return cf * ANG(0, t * speed, 0) end
+	if tag == "Bob" then
+		x.fns.a = function(cf, t) return cf + V3(0, sin(t * speed + seed) * amp, 0) end
+	elseif tag == "Sway" then
+		x.fns.b = function(cf, t) return cf * ANG(0, 0, sin(t * speed + seed) * amp) end
+	elseif tag == "Spin" then
+		x.fns.c = function(cf, t) return cf * ANG(0, t * speed, 0) end
 	elseif tag == "Hand" then
 		local hub, axis = n("Hub", Vector3.zero), n("Axis", V3(0, 1, 0))
 		x.fns.d = function(cf, t) return cf * CF(hub) * CFrame.fromAxisAngle(axis, t * speed) * CF(-hub) end
 	elseif tag == "Orbit" then
 		local pp = anchorOf(inst)
-		local center = pp and pp.CFrame * CF(n("Pivot", Vector3.zero) - (pp.Name == "Root" and V3(0, pp.Size.Y == 1 and -0.5 or 2.5, 0) or Vector3.zero)) or CF(n("Pivot", Vector3.zero))
+		local center = pp
+				and pp.CFrame * CF(
+					n("Pivot", Vector3.zero) - (pp.Name == "Root" and V3(0, pp.Size.Y == 1 and -0.5 or 2.5, 0) or Vector3.zero)
+				)
+			or CF(n("Pivot", Vector3.zero))
 		local rel = center:ToObjectSpace(x.base)
 		x.fns.e = function(_, t) return center * ANG(0, t * speed, 0) * rel end
 	elseif tag == "SpinModel" then
@@ -90,7 +105,9 @@ local function add(inst: any, tag: string)
 	elseif tag == "SwingModel" then
 		local phase = n("Phase", 0)
 		x.fns.g = function(cf, t) return cf * ANG(0, 0, sin(t * speed + phase) * amp) end
-	elseif tag == "Pulse" then x.pulse = { n("Low", 0.2), n("High", 0.7), speed } end
+	elseif tag == "Pulse" then
+		x.pulse = { n("Low", 0.2), n("High", 0.7), speed }
+	end
 end
 W.add = add
 W.items = items
@@ -108,20 +125,39 @@ local function ambient()
 		cursor = os.clock()
 		table.clear(near)
 		local eye, reach = cam.CFrame.Position, q >= 3 and 380 or q >= 2 and 260 or 140
-		for inst, x in items do if (x.home - eye).Magnitude < reach + (x.parts and 90 or 0) then x.inst = inst table.insert(near, x) end end
+		for inst, x in items do
+			if (x.home - eye).Magnitude < reach + (x.parts and 90 or 0) then
+				x.inst = inst
+				table.insert(near, x)
+			end
+		end
 	end
 	if still or (q < 2 and frame % 3 ~= 0) then return end
-	table.clear(parts) table.clear(cfs)
+	table.clear(parts)
+	table.clear(cfs)
 	local t = workspace:GetServerTimeNow() % 86400
 	for _, x in near do
 		if x.gone then continue end
 		if next(x.fns) then
 			local cf = x.base
-			for _, k in ORDER do local f = x.fns[k] if f then cf = f(cf, t) end end
-			if x.parts then for _, p in x.parts do table.insert(parts, p.p) table.insert(cfs, cf * p.off) end
-			else table.insert(parts, x.inst) table.insert(cfs, cf) end
+			for _, k in ORDER do
+				local f = x.fns[k]
+				if f then cf = f(cf, t) end
+			end
+			if x.parts then
+				for _, p in x.parts do
+					table.insert(parts, p.p)
+					table.insert(cfs, cf * p.off)
+				end
+			else
+				table.insert(parts, x.inst)
+				table.insert(cfs, cf)
+			end
 		end
-		if x.pulse and frame % 2 == 0 then local p = x.pulse x.inst.Transparency = p[1] + (p[2] - p[1]) * (0.5 + 0.5 * sin(t * p[3] + x.seed)) end
+		if x.pulse and frame % 2 == 0 then
+			local p = x.pulse
+			x.inst.Transparency = p[1] + (p[2] - p[1]) * (0.5 + 0.5 * sin(t * p[3] + x.seed))
+		end
 	end
 	if #parts > 0 then workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged) end
 end
@@ -132,8 +168,15 @@ local function watch(m: any)
 	local pp = m.PrimaryPart
 	if not pp then return end
 	local list = {}
-	for _, p in m:GetDescendants() do if p:IsA("BasePart") then table.insert(list, { p = p, off = pp.CFrame:ToObjectSpace(p.CFrame) }) end end
-	people[m] = { base = pp.CFrame, list = list, yaw = 0, float = Npcs.byId[m:GetAttribute("Npc")] and Npcs.byId[m:GetAttribute("Npc")].shape == "robot" }
+	for _, p in m:GetDescendants() do
+		if p:IsA("BasePart") then table.insert(list, { p = p, off = pp.CFrame:ToObjectSpace(p.CFrame) }) end
+	end
+	people[m] = {
+		base = pp.CFrame,
+		list = list,
+		yaw = 0,
+		float = Npcs.byId[m:GetAttribute("Npc")] and Npcs.byId[m:GetAttribute("Npc")].shape == "robot",
+	}
 	local x = people[m]
 	if m:GetAttribute("Npc") == "Blaze" and x.list[1] == nil then people[m] = nil end
 end
@@ -151,7 +194,9 @@ local function peopleStep(dt: number)
 			end
 			x.yaw += (want - x.yaw) * math.min(1, dt * 5)
 			local cf = x.base * CF(0, x.float and sin(t * 1.6) * 0.3 or math.abs(sin(t * 1.3)) * 0.05, 0) * ANG(0, x.yaw, 0)
-			for _, p in x.list do p.p.CFrame = cf * p.off end
+			for _, p in x.list do
+				p.p.CFrame = cf * p.off
+			end
 		end
 	end
 end
@@ -159,14 +204,20 @@ end
 ------------------------------------------------------------------ travel and prompts
 function W.travel(id: string)
 	local def = Dimensions.byId[id]
-	if not S.data.dims[id] then C.App.open("Travel", id) return end
+	if not S.data.dims[id] then
+		C.App.open("Travel", id)
+		return
+	end
 	C.App.close()
 	C.Hunt.unscope()
 	C.Hud.flash(def.name)
 	C.Net.act("Travel", id)
 end
 function W.home()
-	if S.inArena() then C.Arena.leave() return end
+	if S.inArena() then
+		C.Arena.leave()
+		return
+	end
 	C.App.close()
 	C.Hunt.unscope()
 	C.Hud.flash("Your Sanctuary")
@@ -175,11 +226,21 @@ end
 local function triggered(prompt: any)
 	if C.App.isOpen() or C.Dialogue.isOpen() then return end
 	local a = prompt:GetAttributes()
-	if a.Npc then C.Dialogue.talk(a.Npc)
-	elseif a.Gate then if a.Gate == "Home" then W.home() else W.travel(a.Gate) end
-	elseif a.Screen then C.App.open(a.Screen)
-	elseif a.Arena then C.App.open("Arena")
-	elseif a.Encounter then C.App.open("Events", a.Encounter) end
+	if a.Npc then
+		C.Dialogue.talk(a.Npc)
+	elseif a.Gate then
+		if a.Gate == "Home" then
+			W.home()
+		else
+			W.travel(a.Gate)
+		end
+	elseif a.Screen then
+		C.App.open(a.Screen)
+	elseif a.Arena then
+		C.App.open("Arena")
+	elseif a.Encounter then
+		C.App.open("Events", a.Encounter)
+	end
 end
 W.triggered = triggered
 local gates: { [any]: string } = {}
@@ -203,7 +264,9 @@ local function drawFragments(list: { any }?)
 			want[f.id] = true
 			if not fragments[f.id] then
 				local m = K.model("Fragment", fragmentFolder)
-				for _, p in K.gem(m, 1.8, 2, 1.4, CF(f.pos + V3(0, 2, 0)), Color3.fromHex("F6B6FF"), K.Neon) do p.CanCollide, p.CanQuery = false, false end
+				for _, p in K.gem(m, 1.8, 2, 1.4, CF(f.pos + V3(0, 2, 0)), Color3.fromHex("F6B6FF"), K.Neon) do
+					p.CanCollide, p.CanQuery = false, false
+				end
 				K.light(m:FindFirstChildWhichIsA("BasePart"), Color3.fromHex("F6B6FF"), 16, 1)
 				fragments[f.id] = { m = m, pos = f.pos }
 			end
@@ -211,7 +274,10 @@ local function drawFragments(list: { any }?)
 	end
 	for id, f in fragments do
 		if not want[id] then
-			if list then C.Fx.burst(f.pos + V3(0, 2, 0), Color3.fromHex("F6B6FF"), 8, 14, 0.5, 0.6) C.Audio.play("collect") end
+			if list then
+				C.Fx.burst(f.pos + V3(0, 2, 0), Color3.fromHex("F6B6FF"), 8, 14, 0.5, 0.6)
+				C.Audio.play("collect")
+			end
 			f.m:Destroy()
 			fragments[id] = nil
 		end
@@ -220,9 +286,17 @@ end
 
 function W.init(c: any)
 	C, S = c, c.State
-	air, grade, bloom, rays, sky = Instance.new("Atmosphere"), Instance.new("ColorCorrectionEffect"), Instance.new("BloomEffect"), Instance.new("SunRaysEffect"), Instance.new("Sky")
+	air, grade, bloom, rays, sky =
+		Instance.new("Atmosphere"),
+		Instance.new("ColorCorrectionEffect"),
+		Instance.new("BloomEffect"),
+		Instance.new("SunRaysEffect"),
+		Instance.new("Sky")
 	bloom.Size, bloom.Threshold, rays.Intensity, rays.Spread = 22, 1.35, 0.06, 0.7
-	for _, x in { air, grade, bloom, rays, sky } do x.Name = "SFP_" .. x.ClassName x.Parent = Lighting end
+	for _, x in { air, grade, bloom, rays, sky } do
+		x.Name = "SFP_" .. x.ClassName
+		x.Parent = Lighting
+	end
 	fragmentFolder = Instance.new("Folder")
 	fragmentFolder.Name, fragmentFolder.Parent = "ClientFragments", workspace
 	W.apply(true)
@@ -233,19 +307,47 @@ function W.init(c: any)
 		C.Hud.place(d)
 	end)
 	for _, tag in TAGS do
-		for _, inst in CollectionService:GetTagged(tag) do add(inst, tag) end
-		CollectionService:GetInstanceAddedSignal(tag):Connect(function(inst) task.defer(function() if inst.Parent then add(inst, tag) end end) end)
-		CollectionService:GetInstanceRemovedSignal(tag):Connect(function(inst) if items[inst] then items[inst].gone = true items[inst] = nil end end)
+		for _, inst in CollectionService:GetTagged(tag) do
+			add(inst, tag)
+		end
+		CollectionService:GetInstanceAddedSignal(tag):Connect(function(inst)
+			task.defer(function()
+				if inst.Parent then add(inst, tag) end
+			end)
+		end)
+		CollectionService:GetInstanceRemovedSignal(tag):Connect(function(inst)
+			if items[inst] then
+				items[inst].gone = true
+				items[inst] = nil
+			end
+		end)
 	end
-	for _, m in CollectionService:GetTagged("Npc") do watch(m) end
-	CollectionService:GetInstanceAddedSignal("Npc"):Connect(function(m) task.delay(0.3, function() if m.Parent then watch(m) end end) end)
+	for _, m in CollectionService:GetTagged("Npc") do
+		watch(m)
+	end
+	CollectionService:GetInstanceAddedSignal("Npc"):Connect(function(m)
+		task.delay(0.3, function()
+			if m.Parent then watch(m) end
+		end)
+	end)
 	CollectionService:GetInstanceRemovedSignal("Npc"):Connect(function(m) people[m] = nil end)
-	for _, p in CollectionService:GetTagged("GatePane") do gates[p] = p:GetAttribute("Gate") end
-	CollectionService:GetInstanceAddedSignal("GatePane"):Connect(function(p) gates[p] = p:GetAttribute("Gate") paintGates() end)
+	for _, p in CollectionService:GetTagged("GatePane") do
+		gates[p] = p:GetAttribute("Gate")
+	end
+	CollectionService:GetInstanceAddedSignal("GatePane"):Connect(function(p)
+		gates[p] = p:GetAttribute("Gate")
+		paintGates()
+	end)
 	CollectionService:GetInstanceRemovedSignal("GatePane"):Connect(function(p) gates[p] = nil end)
-	S.changed:Connect(function(k) if k.dims then paintGates() end if k.settings then W.apply(true) end end)
+	S.changed:Connect(function(k)
+		if k.dims then paintGates() end
+		if k.settings then W.apply(true) end
+	end)
 	Prompts.PromptTriggered:Connect(function(prompt) triggered(prompt) end)
-	RunService.RenderStepped:Connect(function(dt) ambient() peopleStep(dt) end)
+	RunService.RenderStepped:Connect(function(dt)
+		ambient()
+		peopleStep(dt)
+	end)
 	c.Net.on("EventState", function(e)
 		local was = W.event
 		W.event = e
@@ -269,5 +371,8 @@ function W.init(c: any)
 		if n.cooldown and n.cooldown > 1 then c.Fx.disc(n.pos, color, 4, math.min(n.cooldown, 9), 0.8) end
 	end)
 end
-function W.ready() paintGates() W.apply(true) end
+function W.ready()
+	paintGates()
+	W.apply(true)
+end
 return W

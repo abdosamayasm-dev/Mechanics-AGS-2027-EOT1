@@ -3,13 +3,12 @@
 -- cost credits + shards, and fusion-only powers recycle for less than their ingredients: no loops, no profit.
 local recipes: { any } = {}
 local byPair: { [string]: any } = {}
-local function key(a: string, b: string): string
-	return if a < b then a .. "+" .. b else b .. "+" .. a
-end
+local function key(a: string, b: string): string return if a < b then a .. "+" .. b else b .. "+" .. a end
 local function R(a, b, out, credits, shards, hint)
 	local r = { id = out, a = a, b = b, result = out, credits = credits, shards = shards, hint = hint }
 	assert(not byPair[key(a, b)], "duplicate recipe " .. key(a, b))
-	table.insert(recipes, r); byPair[key(a, b)] = r
+	table.insert(recipes, r)
+	byPair[key(a, b)] = r
 end
 R("DewSprite", "ColdSnap", "FrostFern", 120, 0, "Morning water, one cold second.") -- starter recipe
 R("PaperWren", "PetalWink", "PaperUniverse", 150, 0, "Fold something that blinks.") -- starter recipe

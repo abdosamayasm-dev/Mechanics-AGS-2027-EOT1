@@ -40,7 +40,9 @@ function C.nearest(player: Player, dim: string, from: Vector3, t: number, maxDis
 	for _, e in entities(player, dim) do
 		if e ~= skip then
 			local d = (Motion.position(e, t) - from).Magnitude
-			if d < bd then best, bd = e, d end
+			if d < bd then
+				best, bd = e, d
+			end
 		end
 	end
 	return best
@@ -56,7 +58,8 @@ local function takeMods(rt: any): any
 	local now, out = os.clock(), {}
 	for i = #rt.shots, 1, -1 do
 		local m = rt.shots[i]
-		if m.t1 <= now or m.n <= 0 then table.remove(rt.shots, i)
+		if m.t1 <= now or m.n <= 0 then
+			table.remove(rt.shots, i)
 		elseif m.mod ~= "bank" and m.mod ~= "double" and m.mod ~= "chain" then
 			out[m.mod] = math.max(out[m.mod] or 0, m.pow + 1e-6)
 			m.n -= 1
@@ -82,28 +85,59 @@ local function awardPower(player: Player, e: any, share: any, dist: number, info
 	local bonus = 1 + math.clamp((dist - 60) / 400, 0, 0.5) + (info.crit and 0.15 or 0) + (share.n == 1 and 0.15 or 0)
 	local stats = ctx.WeaponService.stats(player)
 	bonus += stats.bounty
-	if rt.bounty and rt.bounty.t1 > os.clock() then bonus += rt.bounty.pow rt.bounty = nil end
+	if rt.bounty and rt.bounty.t1 > os.clock() then
+		bonus += rt.bounty.pow
+		rt.bounty = nil
+	end
 	local credits = math.floor(value * 0.55 * def.tier * bonus) + 4
 	local uid, isNew = ctx.PowerService.give(player, e.power, e.variant, { dist = dist })
-	local reward: any = { credits = credits }
+	-- Rare and better powers shed a few shards, more in deeper places, so slow hunters are never stuck without them
+	local reward: any = { credits = credits, shards = rarity.order >= 3 and math.min(5, math.floor(def.tier)) or nil }
 	if not uid then -- storage full: never lose the catch silently
-		reward.shards = rarity.shards
+		reward.shards = (reward.shards or 0) + rarity.shards
 		reward.credits += math.floor(value * 0.25)
 		ctx.ValidationService.notify(player, "Storage is full: the power was recycled for shards", "warn")
 	end
 	ctx.EconomyService.grant(player, reward)
 	ctx.PowerService.addMastery(player, e.power, 8 + rarity.order * 2)
-	for _, l in ctx.PowerService.loadout(d) do ctx.PowerService.addMastery(player, l.inst.id, 3) end
+	for _, l in ctx.PowerService.loadout(d) do
+		ctx.PowerService.addMastery(player, l.inst.id, 3)
+	end
 	Data.stat(player, "captures")
 	Data.stat(player, "longest", nil, math.floor(dist))
 	if e.variant then Data.stat(player, "variants") end
 	if ctx.WeaponService.stats(player).passive.id == "refund" then ctx.WeaponService.refill(player, 0.5) end
 	local id = rt.trial or d.weapon
-	ctx.QuestService.signal(player, "capture", { id = e.power, family = p.family, rarity = p.rarity, rarityOrder = rarity.order, dim = e.dim, behavior = e.behavior, capture = e.capture,
-		variant = e.variant ~= nil, dist = dist, maxZoom = rt.scoped and rt.zoom >= #Weapons.byId[id].zoom, crit = info.crit == true, shots = share.n, weapon = id,
-		platform = ctx.DimensionService.onPlatform(player), redirected = info.redirected == true })
+	ctx.QuestService.signal(player, "capture", {
+		id = e.power,
+		family = p.family,
+		rarity = p.rarity,
+		rarityOrder = rarity.order,
+		dim = e.dim,
+		behavior = e.behavior,
+		capture = e.capture,
+		variant = e.variant ~= nil,
+		dist = dist,
+		maxZoom = rt.scoped and rt.zoom >= #Weapons.byId[id].zoom,
+		crit = info.crit == true,
+		shots = share.n,
+		weapon = id,
+		platform = ctx.DimensionService.onPlatform(player),
+		redirected = info.redirected == true,
+	})
 	ctx.EventService.onCapture(player, e)
-	ctx.ValidationService.push(player, "Captured", { uid = uid, power = e.power, variant = e.variant, credits = reward.credits, dist = math.floor(dist), isNew = isNew, entity = e.uid, crit = info.crit, oneShot = share.n == 1 })
+	ctx.ValidationService.push(player, "Captured", {
+		uid = uid,
+		power = e.power,
+		variant = e.variant,
+		credits = reward.credits,
+		shards = reward.shards,
+		dist = math.floor(dist),
+		isNew = isNew,
+		entity = e.uid,
+		crit = info.crit,
+		oneShot = share.n == 1,
+	})
 	if rarity.order >= 5 then
 		ctx.ValidationService.pushAll("Celebrate", { kind = "rare", who = player.DisplayName, power = e.power, variant = e.variant })
 	end
@@ -115,15 +149,22 @@ function C.hit(player: Player, e: any, info: any, energy: number)
 	e.energy = math.min(e.max, e.energy + energy)
 	e.lastHit = now
 	local h = e.hits[player]
-	if not h then h = { e = 0, n = 0 } e.hits[player] = h end
+	if not h then
+		h = { e = 0, n = 0 }
+		e.hits[player] = h
+	end
 	h.e += energy
 	h.t = now
 	h.dist = info.dist
-	if not info.echo then h.n += 1 end
+	if not info.echo then
+		h.n += 1
+	end
 	if e.energy >= e.max - 0.5 then
 		ctx.SpawnService.remove(e, "captured")
 		for pl, share in e.hits do -- everyone who did a fair part of the work keeps a copy
-			if pl == player or share.e >= e.max * 0.25 then awardPower(pl, e, share, pl == player and info.dist or share.dist or 0, info) end
+			if pl == player or share.e >= e.max * 0.25 then
+				awardPower(pl, e, share, pl == player and info.dist or share.dist or 0, info)
+			end
 		end
 	else
 		ctx.SpawnService.audience(e, "EntityHit", e.uid, e.energy, e.max, e.core)
@@ -138,8 +179,14 @@ end
 function C.shootNode(player: Player, node: any, dim: string, t: number)
 	local kind = node.kind
 	local now = workspace:GetServerTimeNow()
-	if kind == "secret" then ctx.DimensionService.secretNode(player, node.id, node.step) return end
-	if kind == "lamp" or kind == "engine" then ctx.EventService.nodeShot(player, node) return end
+	if kind == "secret" then
+		ctx.DimensionService.secretNode(player, node.id, node.step)
+		return
+	end
+	if kind == "lamp" or kind == "engine" then
+		ctx.EventService.nodeShot(player, node)
+		return
+	end
 	if kind == "target" then
 		Data.stat(player, "rangeHits")
 		ctx.ValidationService.push(player, "NodeFx", { kind = kind, pos = node.pos })
@@ -150,12 +197,18 @@ function C.shootNode(player: Player, node: any, dim: string, t: number)
 	nodeReady[node] = now + rest
 	ctx.QuestService.signal(player, "node", { kind = kind, dim = dim })
 	ctx.ValidationService.pushDim(dim, "NodeFx", { kind = kind, pos = node.pos, cooldown = rest, part = node.part })
-	if kind == "bell" then C.bellUntil[dim] = now + 6
-	elseif kind == "phase" then C.phaseUntil[dim] = now + 10
+	if kind == "bell" then
+		C.bellUntil[dim] = now + 6
+	elseif kind == "phase" then
+		C.phaseUntil[dim] = now + 10
 	elseif kind == "seal" then
 		C.seals[node.step] = now + 60
 		local lit = 0
-		for i = 1, 3 do if (C.seals[i] or 0) > now then lit += 1 end end
+		for i = 1, 3 do
+			if (C.seals[i] or 0) > now then
+				lit += 1
+			end
+		end
 		if lit == 3 then
 			C.seals = {}
 			local z = ctx.SpawnService.rng:NextInteger(1, 3)
@@ -165,12 +218,16 @@ function C.shootNode(player: Player, node: any, dim: string, t: number)
 		end
 		ctx.DimensionService.secretNode(player, "VaultSeals", node.step)
 	else
-		local map: any = { lure = { mod = "pull", pow = 0.7, dur = 8 }, lift = { mod = "lift", pow = 22, dur = 8 }, bubble = { mod = "open", dur = 8 } }
+		local map: any =
+			{ lure = { mod = "pull", pow = 0.7, dur = 8 }, lift = { mod = "lift", pow = 22, dur = 8 }, bubble = { mod = "open", dur = 8 } }
 		local m = map[kind]
 		if m then
 			for _, e in entities(player, dim) do
 				if (Motion.position(e, now) - node.pos).Magnitude < 75 then
-					ctx.SpawnService.addMod(e, { mod = m.mod, t0 = now, t1 = now + m.dur, pow = m.pow or 1, point = node.pos + Vector3.new(0, 6, 0) })
+					ctx.SpawnService.addMod(
+						e,
+						{ mod = m.mod, t0 = now, t1 = now + m.dur, pow = m.pow or 1, point = node.pos + Vector3.new(0, 6, 0) }
+					)
 				end
 			end
 		end
@@ -202,8 +259,16 @@ function C.fire(player: Player, origin: Vector3, dir: Vector3, t: number, charge
 	local dim = ctx.DimensionService.of(player)
 	local mods = takeMods(rt)
 	local full = charge >= 0.95 and stats.passive.id == "phase"
-	local sc: any = { stats = stats, freq = rt.freq, steady = steady, charge = stats.mode == "charge" and charge or 1, tuned = mods.tune ~= nil,
-		pierce = mods.pierce ~= nil or full, redirected = false, phaseHeld = (C.phaseUntil[dim] or 0) > now }
+	local sc: any = {
+		stats = stats,
+		freq = rt.freq,
+		steady = steady,
+		charge = stats.mode == "charge" and charge or 1,
+		tuned = mods.tune ~= nil,
+		pierce = mods.pierce ~= nil or full,
+		redirected = false,
+		phaseHeld = (C.phaseUntil[dim] or 0) > now,
+	}
 	if stats.mode ~= "charge" then sc.charge = 0 end
 	local reach = stats.range * 1.6
 	local fxFrom, segments = origin, {}
@@ -241,10 +306,15 @@ function C.fire(player: Player, origin: Vector3, dir: Vector3, t: number, charge
 		end
 		for _, e in entities(player, dim) do
 			local recent = false
-			for pl, h in e.hits do if pl ~= player and h.t and now - h.t < Rules.coop.window then recent = true end end
+			for pl, h in e.hits do
+				if pl ~= player and h.t and now - h.t < Rules.coop.window then recent = true end
+			end
 			sc.coopRecent = recent
 			local r = ShotMath.evaluate(e, t, from, way, sc)
-			if r then r.entity = e table.insert(found, r) end
+			if r then
+				r.entity = e
+				table.insert(found, r)
+			end
 		end
 		local boss = ctx.EncounterService.trace(dim, from, way, t, reach)
 		if boss then table.insert(found, boss) end
@@ -270,7 +340,9 @@ function C.fire(player: Player, origin: Vector3, dir: Vector3, t: number, charge
 			fxFrom, sc.redirected = node.pos, true
 			local way = rotateToward(node.pos, Motion.position(target, t))
 			found = collect(node.pos, way)
-			for i = #found, 1, -1 do if found[i].node == node then table.remove(found, i) end end
+			for i = #found, 1, -1 do
+				if found[i].node == node then table.remove(found, i) end
+			end
 			dir = way
 		end
 	end
@@ -297,7 +369,11 @@ function C.fire(player: Player, origin: Vector3, dir: Vector3, t: number, charge
 		if bank and (bank.stored or 0) < bank.n then
 			for _, e in entities(player, dim) do -- only honest near misses count
 				local along, miss = ShotMath.approach(origin, dir, Motion.position(e, t))
-				if along > 0 and along < stats.range and miss < 25 then bank.stored = (bank.stored or 0) + 1 result.banked = bank.stored break end
+				if along > 0 and along < stats.range and miss < 25 then
+					bank.stored = (bank.stored or 0) + 1
+					result.banked = bank.stored
+					break
+				end
 			end
 		end
 	end
@@ -327,8 +403,12 @@ function C.applyShot(player: Player, r: any, stats: any, sc: any, mods: any, t: 
 	if mult <= 0 then return { hit = true, uid = e.uid, energy = 0, reason = r.reason, dist = r.dist } end
 	rt.streak += 1
 	local p = stats.passive
-	if p.id == "third" and rt.streak % 3 == 0 then mult *= 2 end
-	if (C.bellUntil[dim] or 0) > now then mult *= 1.5 end
+	if p.id == "third" and rt.streak % 3 == 0 then
+		mult *= 2
+	end
+	if (C.bellUntil[dim] or 0) > now then
+		mult *= 1.5
+	end
 	local bank = onHitMod(rt, "bank")
 	if bank and (bank.stored or 0) > 0 then
 		mult *= 1 + bank.stored * bank.pow
@@ -350,17 +430,34 @@ function C.applyShot(player: Player, r: any, stats: any, sc: any, mods: any, t: 
 	if slow > 0 and not Motion.has(e, "slow", now) then ctx.SpawnService.addMod(e, { mod = "slow", t0 = now, t1 = now + 3, pow = slow }) end
 	if p.id == "pull" and sc.charge > 0.7 and not Motion.has(e, "pull", now) then
 		local root = ctx.DimensionService.root(player)
-		if root then ctx.SpawnService.addMod(e, { mod = "pull", t0 = now, t1 = now + 3, pow = 0.4, point = root.Position + (at - root.Position) * 0.45 }) end
+		if root then
+			ctx.SpawnService.addMod(
+				e,
+				{ mod = "pull", t0 = now, t1 = now + 3, pow = 0.4, point = root.Position + (at - root.Position) * 0.45 }
+			)
+		end
 	end
 	if stats.still then e.stillUntil = now + 4 end
 
 	local info = { dist = r.dist, crit = r.crit, redirected = sc.redirected }
-	local result = { hit = true, uid = e.uid, part = r.part, crit = r.crit, reason = r.reason, energy = math.floor(energy + 0.5), dist = math.floor(r.dist), redirected = sc.redirected, pos = at }
+	local result = {
+		hit = true,
+		uid = e.uid,
+		part = r.part,
+		crit = r.crit,
+		reason = r.reason,
+		energy = math.floor(energy + 0.5),
+		dist = math.floor(r.dist),
+		redirected = sc.redirected,
+		pos = at,
+	}
 	C.hit(player, e, info, energy)
 
 	local twin = onHitMod(rt, "double")
 	local twinPow = twin and twin.pow or 0
-	if twin then twin.n -= 1 end
+	if twin then
+		twin.n -= 1
+	end
 	if stats.double > 0 and rt.streak % 3 == 0 then twinPow = math.max(twinPow, stats.double) end
 	if twinPow > 0 then
 		task.delay(0.45, function()
@@ -369,7 +466,9 @@ function C.applyShot(player: Player, r: any, stats: any, sc: any, mods: any, t: 
 	end
 	local chain = onHitMod(rt, "chain")
 	local chainPow = chain and chain.pow or 0
-	if chain then chain.n -= 1 end
+	if chain then
+		chain.n -= 1
+	end
 	if stats.chain > 0 then chainPow = math.max(chainPow, stats.chain) end
 	if stats.chain5 and rt.streak % 5 == 0 then chainPow = math.max(chainPow, 0.6) end
 	local spread = p.id == "splash" and p.amount or 0
@@ -403,7 +502,12 @@ function C.quietTick()
 						if root then
 							local calm = math.clamp(ctx.WeaponService.stats(pl).calm, 0, 1)
 							local v = root.AssemblyLinearVelocity
-							if Vector3.new(v.X, 0, v.Z).Magnitude > Rules.quiet.speed and (root.Position - pos).Magnitude < Rules.quiet.radius * (1 - calm) then loud = true end
+							if
+								Vector3.new(v.X, 0, v.Z).Magnitude > Rules.quiet.speed
+								and (root.Position - pos).Magnitude < Rules.quiet.radius * (1 - calm)
+							then
+								loud = true
+							end
 						end
 					end
 					e.alert = loud and (e.alert or 0) + 1 or math.max(0, (e.alert or 0) - 1)
@@ -417,7 +521,14 @@ end
 function C.addNode(part: any)
 	local dim = part:GetAttribute("Dim")
 	nodes[dim] = nodes[dim] or {}
-	table.insert(nodes[dim], { part = part, pos = part.CFrame.Position, radius = part:GetAttribute("HitRadius") or 4, kind = part:GetAttribute("NodeKind"), id = part:GetAttribute("SecretId"), step = part:GetAttribute("Step") or 1 })
+	table.insert(nodes[dim], {
+		part = part,
+		pos = part.CFrame.Position,
+		radius = part:GetAttribute("HitRadius") or 4,
+		kind = part:GetAttribute("NodeKind"),
+		id = part:GetAttribute("SecretId"),
+		step = part:GetAttribute("Step") or 1,
+	})
 end
 function C.init(c: any)
 	ctx, Data = c, c.PlayerDataService
@@ -431,7 +542,9 @@ function C.start()
 	worldParams.FilterType = Enum.RaycastFilterType.Include
 	worldParams.FilterDescendantsInstances = { workspace:FindFirstChild("World") :: any }
 	worldParams.IgnoreWater = true
-	for _, part in CollectionService:GetTagged("ShootNode") do C.addNode(part) end
+	for _, part in CollectionService:GetTagged("ShootNode") do
+		C.addNode(part)
+	end
 	task.spawn(function()
 		while true do
 			task.wait(0.4)

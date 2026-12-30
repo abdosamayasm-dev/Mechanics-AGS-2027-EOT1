@@ -53,7 +53,10 @@ function H.muzzle(): Vector3
 	if H.scoped then return workspace.CurrentCamera.CFrame * V3(0.7, -0.7, -2.5) end
 	return handle and (handle.CFrame * V3(0, 0, -2.4)) or root.CFrame.Position + V3(0, 1, 0)
 end
-function H.eye(): Vector3 local _, root = character() return root and root.CFrame.Position + V3(0, 2, 0) or Vector3.zero end
+function H.eye(): Vector3
+	local _, root = character()
+	return root and root.CFrame.Position + V3(0, 2, 0) or Vector3.zero
+end
 function H.look(): Vector3 return (ANG(0, H.yaw, 0) * ANG(H.pitch, 0, 0)).LookVector end
 
 -- turns the crosshair into { origin near the hunter, direction, where it lands }
@@ -79,7 +82,9 @@ end
 local function hideBody(on: boolean)
 	local ch = character()
 	if not ch then return end
-	for _, p in ch:GetDescendants() do if p:IsA("BasePart") or p:IsA("Decal") then p.LocalTransparencyModifier = on and 1 or 0 end end
+	for _, p in ch:GetDescendants() do
+		if p:IsA("BasePart") or p:IsA("Decal") then p.LocalTransparencyModifier = on and 1 or 0 end
+	end
 end
 function H.scope()
 	if H.scoped or not H.canHunt() then return end
@@ -99,14 +104,25 @@ function H.unscope()
 	C.Audio.play("unscope")
 	C.Hud.mode()
 end
-function H.toggleScope() if H.scoped then H.unscope() else H.scope() end end
+function H.toggleScope()
+	if H.scoped then
+		H.unscope()
+	else
+		H.scope()
+	end
+end
 function H.cycleZoom(step: number?)
 	if not H.scoped then return end
 	local n = #S.stats().zooms
 	local z = H.zoom + (step or 1)
 	if step == nil and z > n then z = 1 end
 	z = math.clamp(z, 1, n)
-	if z ~= H.zoom then H.zoom = z C.Net.send("SetScope", true, z) C.Audio.play("tap") C.Hud.mode() end
+	if z ~= H.zoom then
+		H.zoom = z
+		C.Net.send("SetScope", true, z)
+		C.Audio.play("tap")
+		C.Hud.mode()
+	end
 end
 function H.zoomValue(): number
 	local st = S.stats()
@@ -140,10 +156,14 @@ local function shoot(charge: number)
 	C.Net.send("Fire", origin, dir, workspace:GetServerTimeNow(), charge, H.steady)
 	-- instant feedback; the server's answer adds the hit marker
 	local x, dist = C.Renderer.focus(origin, dir, 0.004)
-	local stop = x and dist <= st.range * 1.6 and origin + dir * dist or (point - origin).Magnitude < st.range * 1.6 and point or origin + dir * st.range * 1.6
+	local stop = x and dist <= st.range * 1.6 and origin + dir * dist
+		or (point - origin).Magnitude < st.range * 1.6 and point
+		or origin + dir * st.range * 1.6
 	local color = C.Cosmetics.trail() or Weapons.byId[S.weaponId()].c2
 	local n = st.mode == "burst" and 3 or 1
-	for i = 1, n do task.delay((i - 1) * 0.05, function() C.Fx.beam(from, stop, color, st.mode == "beam" and 0.9 or 0.35, 0.22) end) end
+	for i = 1, n do
+		task.delay((i - 1) * 0.05, function() C.Fx.beam(from, stop, color, st.mode == "beam" and 0.9 or 0.35, 0.22) end)
+	end
 	C.Fx.burst(from, color, 4, 10, 0.3, 0.2)
 	C.Audio.play("shot", st.mode == "beam" and 0.7 or st.mode == "charge" and 0.75 or st.mode == "lob" and 0.6 or 1)
 	C.Fx.shake(H.scoped and 0.22 or 0.12)
@@ -153,10 +173,19 @@ local function shoot(charge: number)
 	C.Guide.did("fire")
 end
 function H.press()
-	if S.inArena() then C.Arena.move(1) return end
+	if S.inArena() then
+		C.Arena.move(1)
+		return
+	end
 	if not H.canHunt() then return end
 	H.firing, triggerUsed = true, false
-	if S.stats().mode == "charge" then chargeAt = os.clock() C.Audio.play("charge") else shoot(0) triggerUsed = true end
+	if S.stats().mode == "charge" then
+		chargeAt = os.clock()
+		C.Audio.play("charge")
+	else
+		shoot(0)
+		triggerUsed = true
+	end
 end
 function H.release()
 	if not H.firing then return end
@@ -172,16 +201,28 @@ function H.cooldown(id: string): (number, number) -- seconds left, fraction
 	local c = H.cool[id]
 	if not c then return 0, 0 end
 	local left = c.t1 - os.clock()
-	if left <= 0 then H.cool[id] = nil return 0, 0 end
+	if left <= 0 then
+		H.cool[id] = nil
+		return 0, 0
+	end
 	return left, left / (c.t1 - c.t0)
 end
 function H.ability(slot: number)
-	if S.inArena() then C.Arena.pick(slot) return end
+	if S.inArena() then
+		C.Arena.pick(slot)
+		return
+	end
 	if not H.canHunt() then return end
 	local l = S.loadout()[slot]
-	if not l then C.Toast.show("Equip a power from your Sanctuary first", "info") return end
+	if not l then
+		C.Toast.show("Equip a power from your Sanctuary first", "info")
+		return
+	end
 	local p = l.power
-	if H.cooldown(p.id) > 0 then C.Audio.play("deny") return end
+	if H.cooldown(p.id) > 0 then
+		C.Audio.play("deny")
+		return
+	end
 	local origin, dir = H.aim()
 	H.cool[p.id] = { t0 = os.clock(), t1 = os.clock() + 1 }
 	local res = C.Net.act("UseAbility", slot, origin, dir)
@@ -191,22 +232,34 @@ function H.ability(slot: number)
 	end
 	H.cool[p.id] = { t0 = os.clock(), t1 = os.clock() + res.cooldown }
 	faceUntil = os.clock() + 1.2
-	if res.stage == 1 then C.Toast.show("First point set. Aim and use it again.", "info") return end
+	if res.stage == 1 then
+		C.Toast.show("First point set. Aim and use it again.", "info")
+		return
+	end
 	if res.style then C.Toast.show("It answers your style: " .. res.style, "good") end
 	local scale = 1 + 0.04 * Rules.masteryLevel(S.data.mastery[p.id] or 0)
 	for _, op in p.ability.ops do -- mirror the parts that change our own rifle
-		if op.op == "buff" then S.buff(op.stat, 1 + (op.mul - 1) * scale, op.dur)
-		elseif op.op == "debt" then S.buff(op.stat, op.mul, op.dur, op.after)
-		elseif op.op == "refill" then S.addCell(S.stats().cap * op.pow)
-		elseif op.op == "reveal" then C.Renderer.revealUntil = os.clock() + op.dur end
+		if op.op == "buff" then
+			S.buff(op.stat, 1 + (op.mul - 1) * scale, op.dur)
+		elseif op.op == "debt" then
+			S.buff(op.stat, op.mul, op.dur, op.after)
+		elseif op.op == "refill" then
+			S.addCell(S.stats().cap * op.pow)
+		elseif op.op == "reveal" then
+			C.Renderer.revealUntil = os.clock() + op.dur
+		end
 	end
 end
 
 ------------------------------------------------------------------ looking around
 local function turn(dx: number, dy: number, scale: number)
 	local s = scale * C.State.setting("Sensitivity", 5) / 5
-	if H.scoped then s *= 1.15 / H.zoomValue() ^ 0.92 end
-	if H.assist then s *= 1 - 0.45 * H.assist end
+	if H.scoped then
+		s *= 1.15 / H.zoomValue() ^ 0.92
+	end
+	if H.assist then
+		s *= 1 - 0.45 * H.assist
+	end
 	H.yaw -= dx * s
 	H.pitch = math.clamp(H.pitch - dy * s, -1.35, 1.35)
 	if H.scoped and math.abs(dx) + math.abs(dy) > 14 then H.steady = math.max(0, H.steady - 0.2) end
@@ -217,7 +270,12 @@ local function touchScale(): number return 5.2 / math.max(700, C.App.view.X) end
 function H.grab(input: any) dragInput = input end
 
 local stick: any = nil
-function H.stickBegin(input: any) if not stick then stick = { input = input, from = Vector2.new(input.Position.X, input.Position.Y) } C.Hud.stick(stick.from, Vector2.zero) end end
+function H.stickBegin(input: any)
+	if not stick then
+		stick = { input = input, from = Vector2.new(input.Position.X, input.Position.Y) }
+		C.Hud.stick(stick.from, Vector2.zero)
+	end
+end
 local function stickMove(input: any)
 	local r = 58 * C.App.scale
 	local v = Vector2.new(input.Position.X, input.Position.Y) - stick.from
@@ -231,7 +289,10 @@ local function stickEnd()
 	H.moved = true
 	C.Hud.stick(nil)
 end
-function H.jump() local _, _, hum = character() if hum then hum.Jump = true end end
+function H.jump()
+	local _, _, hum = character()
+	if hum then hum.Jump = true end
+end
 
 local function assist(dt: number)
 	H.assist = nil
@@ -265,7 +326,10 @@ function H.step(dt: number)
 	UIS.MouseBehavior = wantLock and Enum.MouseBehavior.LockCenter or Enum.MouseBehavior.Default
 	UIS.MouseIconEnabled = not wantLock
 	if not busy then
-		if wantLock then local d = UIS:GetMouseDelta() if d.Magnitude > 0 then turn(d.X, d.Y, 0.0042) end end
+		if wantLock then
+			local d = UIS:GetMouseDelta()
+			if d.Magnitude > 0 then turn(d.X, d.Y, 0.0042) end
+		end
 		if pad.Magnitude > 0.12 then turn(pad.X * math.abs(pad.X) * dt, -pad.Y * math.abs(pad.Y) * dt, 3.4) end
 	end
 	-- movement
@@ -323,29 +387,54 @@ function H.faceSoon() faceUntil = os.clock() + 1 end
 local KEYS: { [any]: () -> () } = {}
 local function bind()
 	local K = Enum.KeyCode
-	for i, k in { K.One, K.Two, K.Three, K.Four } do KEYS[k] = function() H.ability(i) end end
+	for i, k in { K.One, K.Two, K.Three, K.Four } do
+		KEYS[k] = function() H.ability(i) end
+	end
 	KEYS[K.ButtonX] = function() H.ability(1) end
 	KEYS[K.ButtonY] = function() H.ability(2) end
 	KEYS[K.ButtonB] = function() H.ability(3) end
 	KEYS[K.T] = H.tune
 	KEYS[K.DPadUp] = H.tune
-	KEYS[K.ButtonR1] = function() if S.inArena() then C.Arena.move(2) else H.cycleZoom() end end
-	KEYS[K.ButtonL1] = function() if S.inArena() then C.Arena.move(3) else H.ability(4) end end
+	KEYS[K.ButtonR1] = function()
+		if S.inArena() then
+			C.Arena.move(2)
+		else
+			H.cycleZoom()
+		end
+	end
+	KEYS[K.ButtonL1] = function()
+		if S.inArena() then
+			C.Arena.move(3)
+		else
+			H.ability(4)
+		end
+	end
 	KEYS[K.Z] = function() H.cycleZoom() end
-	KEYS[K.Q] = function() if S.inArena() then C.Arena.move(2) end end
-	KEYS[K.R] = function() if S.inArena() then C.Arena.move(3) end end
+	KEYS[K.Q] = function()
+		if S.inArena() then C.Arena.move(2) end
+	end
+	KEYS[K.R] = function()
+		if S.inArena() then C.Arena.move(3) end
+	end
 	KEYS[K.M] = function() C.App.open("Menu") end
 	KEYS[K.ButtonSelect] = function() C.App.open("Menu") end
-	KEYS[K.P] = function() if not S.inArena() then C.App.open("Powers") end end
-	KEYS[K.J] = function() if not S.inArena() then C.App.open("Quests") end end
-	KEYS[K.G] = function() if not S.inArena() then C.App.open("Travel") end end
+	KEYS[K.P] = function()
+		if not S.inArena() then C.App.open("Powers") end
+	end
+	KEYS[K.J] = function()
+		if not S.inArena() then C.App.open("Quests") end
+	end
+	KEYS[K.G] = function()
+		if not S.inArena() then C.App.open("Travel") end
+	end
 	KEYS[K.H] = function() C.World.home() end
 	KEYS[K.LeftAlt] = function() freeMouse = not freeMouse end
 end
 function H.init(c: any)
 	C, S = c, c.State
 	params = RaycastParams.new()
-	params.FilterType, params.FilterDescendantsInstances, params.RespectCanCollide = Enum.RaycastFilterType.Include, { workspace:WaitForChild("World") }, true
+	params.FilterType, params.FilterDescendantsInstances, params.RespectCanCollide =
+		Enum.RaycastFilterType.Include, { workspace:WaitForChild("World") }, true
 	H.params = params
 	pcall(function() GuiService.TouchControlsEnabled = false end) -- our own stick and buttons replace the defaults
 	bind()
@@ -356,10 +445,18 @@ function H.init(c: any)
 			return
 		end
 		local ty = input.UserInputType
-		if ty == Enum.UserInputType.MouseButton1 then if not C.App.touch() then H.press() end
-		elseif ty == Enum.UserInputType.MouseButton2 then H.scope()
-		elseif input.KeyCode == Enum.KeyCode.ButtonR2 then H.press()
-		elseif input.KeyCode == Enum.KeyCode.ButtonL2 then if S.inArena() then C.Arena.move(2) else H.scope() end
+		if ty == Enum.UserInputType.MouseButton1 then
+			if not C.App.touch() then H.press() end
+		elseif ty == Enum.UserInputType.MouseButton2 then
+			H.scope()
+		elseif input.KeyCode == Enum.KeyCode.ButtonR2 then
+			H.press()
+		elseif input.KeyCode == Enum.KeyCode.ButtonL2 then
+			if S.inArena() then
+				C.Arena.move(2)
+			else
+				H.scope()
+			end
 		else
 			local f = KEYS[input.KeyCode]
 			if f then f() end
@@ -367,14 +464,23 @@ function H.init(c: any)
 	end)
 	UIS.InputEnded:Connect(function(input)
 		local ty = input.UserInputType
-		if ty == Enum.UserInputType.MouseButton1 or input.KeyCode == Enum.KeyCode.ButtonR2 then H.release()
-		elseif ty == Enum.UserInputType.MouseButton2 or input.KeyCode == Enum.KeyCode.ButtonL2 then H.unscope()
-		elseif input.KeyCode == Enum.KeyCode.Thumbstick2 then pad = Vector2.zero end
+		if ty == Enum.UserInputType.MouseButton1 or input.KeyCode == Enum.KeyCode.ButtonR2 then
+			H.release()
+		elseif ty == Enum.UserInputType.MouseButton2 or input.KeyCode == Enum.KeyCode.ButtonL2 then
+			H.unscope()
+		elseif input.KeyCode == Enum.KeyCode.Thumbstick2 then
+			pad = Vector2.zero
+		end
 	end)
 	UIS.InputChanged:Connect(function(input, sunk)
-		if input.KeyCode == Enum.KeyCode.Thumbstick2 then pad = Vector2.new(input.Position.X, input.Position.Y)
+		if input.KeyCode == Enum.KeyCode.Thumbstick2 then
+			pad = Vector2.new(input.Position.X, input.Position.Y)
 		elseif input.UserInputType == Enum.UserInputType.MouseWheel and not sunk and not H.busy() then
-			if H.scoped then H.cycleZoom(input.Position.Z > 0 and 1 or -1) else distance = math.clamp(distance - input.Position.Z * 1.5, 7, 20) end
+			if H.scoped then
+				H.cycleZoom(input.Position.Z > 0 and 1 or -1)
+			else
+				distance = math.clamp(distance - input.Position.Z * 1.5, 7, 20)
+			end
 		end
 	end)
 	UIS.TouchStarted:Connect(function(input, sunk)
@@ -382,9 +488,15 @@ function H.init(c: any)
 		table.insert(cameraTouches, { input = input, at = Vector2.new(input.Position.X, input.Position.Y) })
 	end)
 	UIS.TouchMoved:Connect(function(input)
-		if stick and stick.input == input then stickMove(input) return end
+		if stick and stick.input == input then
+			stickMove(input)
+			return
+		end
 		local d = Vector2.new(input.Delta.X, input.Delta.Y)
-		if dragInput == input then if not H.busy() then turn(d.X, d.Y, touchScale()) end return end
+		if dragInput == input then
+			if not H.busy() then turn(d.X, d.Y, touchScale()) end
+			return
+		end
 		for _, t in cameraTouches do
 			if t.input == input then
 				local p = Vector2.new(input.Position.X, input.Position.Y)
@@ -404,7 +516,9 @@ function H.init(c: any)
 	UIS.TouchEnded:Connect(function(input)
 		if stick and stick.input == input then stickEnd() end
 		if dragInput == input then dragInput = nil end
-		for i = #cameraTouches, 1, -1 do if cameraTouches[i].input == input then table.remove(cameraTouches, i) end end
+		for i = #cameraTouches, 1, -1 do
+			if cameraTouches[i].input == input then table.remove(cameraTouches, i) end
+		end
 	end)
 	RunService:BindToRenderStep("SFP_Camera", Enum.RenderPriority.Camera.Value + 1, H.step)
 	S.me.CharacterAdded:Connect(function(ch)
@@ -414,20 +528,37 @@ function H.init(c: any)
 	end)
 
 	c.Net.on("ShotResult", function(r)
-		if r.empty then S.setCell(0) C.Hud.reason("Recharging") return end
+		if r.empty then
+			S.setCell(0)
+			C.Hud.reason("Recharging")
+			return
+		end
 		if r.segments and #r.segments > 1 then
-			for i = 2, #r.segments do C.Fx.beam(r.segments[i][1], r.segments[i][2], C.U.T.purple, 0.5, 0.35) end
+			for i = 2, #r.segments do
+				C.Fx.beam(r.segments[i][1], r.segments[i][2], C.U.T.purple, 0.5, 0.35)
+			end
 		end
 		if r.banked then C.Hud.reason(`Miss stored: {r.banked}`) end
-		if not r.hit then if r.reason then C.Hud.reason(r.reason) end return end
+		if not r.hit then
+			if r.reason then C.Hud.reason(r.reason) end
+			return
+		end
 		local at = r.pos or r.uid and C.Renderer.positionOf(r.uid)
-		if r.decoy then C.Audio.play("decoy") C.Hud.hit("miss") C.Hud.reason(r.reason or "Just a reflection")
-		elseif (r.energy or 0) <= 0 and not r.node then C.Audio.play("block") C.Hud.hit("block") C.Hud.reason(r.reason or "No effect")
+		if r.decoy then
+			C.Audio.play("decoy")
+			C.Hud.hit("miss")
+			C.Hud.reason(r.reason or "Just a reflection")
+		elseif (r.energy or 0) <= 0 and not r.node then
+			C.Audio.play("block")
+			C.Hud.hit("block")
+			C.Hud.reason(r.reason or "No effect")
 		else
 			C.Hud.hit(r.crit and "crit" or "hit")
 			C.Audio.play(r.crit and "crit" or r.node and "node" or "hit")
 			if r.reason then C.Hud.reason(r.reason) end
-			if at and r.energy then C.Fx.text(at, tostring(math.floor(r.energy)), r.crit and C.U.T.gold or C.U.T.white, r.crit and 28 or 22) end
+			if at and r.energy then
+				C.Fx.text(at, tostring(math.floor(r.energy)), r.crit and C.U.T.gold or C.U.T.white, r.crit and 28 or 22)
+			end
 			if at then C.Fx.burst(at, r.crit and C.U.T.gold or C.U.T.cyan, r.crit and 9 or 5, 16, 0.4, 0.4) end
 		end
 	end)
@@ -443,14 +574,19 @@ function H.init(c: any)
 	end)
 	c.Net.on("Impulse", function(v)
 		local _, root = character()
-		if root then root.AssemblyLinearVelocity += v end
+		if root then
+			root.AssemblyLinearVelocity += v
+		end
 	end)
 	c.Net.on("Teleported", function()
 		H.cool = H.cool
 		C.Audio.play("travel")
 		lastFocus = nil
 		local _, root = character()
-		if root then local l = root.CFrame.LookVector H.yaw, H.pitch = math.atan2(-l.X, -l.Z), -0.08 end
+		if root then
+			local l = root.CFrame.LookVector
+			H.yaw, H.pitch = math.atan2(-l.X, -l.Z), -0.08
+		end
 		C.Hud.flash()
 	end)
 end

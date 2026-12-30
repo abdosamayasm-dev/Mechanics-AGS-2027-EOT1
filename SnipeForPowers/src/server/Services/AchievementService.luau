@@ -54,7 +54,9 @@ function A.init(c: any)
 		-- resets ONLY credits and rifle tracks; everything collected stays
 		d.credits = 0
 		d.sanctuary.stored = 0
-		for _, w in d.weapons do w.up = { socket = w.up.socket } end -- socket track stays so no power is evicted
+		for _, w in d.weapons do
+			w.up = { socket = w.up.socket }
+		end -- socket track stays so no power is evicted
 		d.ascension.level += 1
 		d.ascension.points += Progress.ascension.pointsPer
 		Data.dirty(player, "credits", "weapons", "ascension", "sanctuary")

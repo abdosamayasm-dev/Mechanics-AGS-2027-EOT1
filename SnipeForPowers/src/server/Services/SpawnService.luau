@@ -21,7 +21,11 @@ local rng = Random.new()
 S.rng = rng
 local pools: { [string]: { [string]: { any } } } = {} -- dim -> rarity -> powers
 
-for _, dim in Dimensions.list do byDim[dim.id] = {} pools[dim.id] = {} S.traces[dim.id] = {} end
+for _, dim in Dimensions.list do
+	byDim[dim.id] = {}
+	pools[dim.id] = {}
+	S.traces[dim.id] = {}
+end
 for _, p in Powers.list do
 	if not p.spawn.secret then
 		for _, dim in p.dims do
@@ -46,7 +50,12 @@ function S.luck(dim: string): number
 		local d = Data.get(pl)
 		if d then
 			local l = (d.owned.ResLuck or 0) * Items.byId.ResLuck.per
-			for _, id in d.equipped.artifacts do local r = Items.byId[id] if r and r.stat == "luck" then l += r.amount end end
+			for _, id in d.equipped.artifacts do
+				local r = Items.byId[id]
+				if r and r.stat == "luck" then
+					l += r.amount
+				end
+			end
 			best = math.max(best, l)
 		end
 	end
@@ -62,7 +71,9 @@ function S.roll(dim: string, luck: number, event: any?, minOrder: number?, famil
 			local list = powers
 			if family then
 				list = {}
-				for _, p in powers do if p.family == family then table.insert(list, p) end end
+				for _, p in powers do
+					if p.family == family then table.insert(list, p) end
+				end
 			end
 			if #list > 0 then
 				local w = r.weight * (r.order >= 3 and luck * (event and event.luck or 1) or 1)
@@ -80,7 +91,9 @@ function S.roll(dim: string, luck: number, event: any?, minOrder: number?, famil
 			end
 		end
 		local sum = 0
-		for _, p in picks do sum += Rarity.byId[p.rarity].weight * (Rarity.byId[p.rarity].order >= 3 and luck * event.luck or 1) end
+		for _, p in picks do
+			sum += Rarity.byId[p.rarity].weight * (Rarity.byId[p.rarity].order >= 3 and luck * event.luck or 1)
+		end
 		local x = rng:NextNumber() * sum
 		for _, p in picks do
 			x -= Rarity.byId[p.rarity].weight * (Rarity.byId[p.rarity].order >= 3 and luck * event.luck or 1)
@@ -98,7 +111,10 @@ function S.rollVariant(dim: string): string?
 	local bonus = 1
 	for _, pl in ctx.DimensionService.players(dim) do
 		local d = Data.get(pl)
-		if d then bonus = math.max(bonus, 1 + (d.owned.ResVariant or 0) * Items.byId.ResVariant.per + (d.ascension.perks.SecondSunrise or 0) * 0.25) end
+		if d then
+			bonus =
+				math.max(bonus, 1 + (d.owned.ResVariant or 0) * Items.byId.ResVariant.per + (d.ascension.perks.SecondSunrise or 0) * 0.25)
+		end
 	end
 	for i = #Variants.list, 1, -1 do -- rarest first
 		if rng:NextNumber() < Variants.list[i].chance * bonus then return Variants.list[i].id end
@@ -107,14 +123,37 @@ function S.rollVariant(dim: string): string?
 end
 
 local function pack(e: any): any
-	return { uid = e.uid, power = e.power, variant = e.variant, origin = e.origin, radius = e.radius, height = e.height, t0 = e.t0, seed = e.seed, behavior = e.behavior,
-		capture = e.capture, speed = e.speed, size = e.size, freq = e.freq, dim = e.dim, zone = e.zone, mods = e.mods, max = e.max, energy = e.energy, core = e.core, expires = e.expires, owner = e.owner }
+	return {
+		uid = e.uid,
+		power = e.power,
+		variant = e.variant,
+		origin = e.origin,
+		radius = e.radius,
+		height = e.height,
+		t0 = e.t0,
+		seed = e.seed,
+		behavior = e.behavior,
+		capture = e.capture,
+		speed = e.speed,
+		size = e.size,
+		freq = e.freq,
+		dim = e.dim,
+		zone = e.zone,
+		mods = e.mods,
+		max = e.max,
+		energy = e.energy,
+		core = e.core,
+		expires = e.expires,
+		owner = e.owner,
+	}
 end
 S.pack = pack
 local function audience(e: any, name: string, ...: any)
 	if e.owner then
 		if e.owner.Parent then ctx.ValidationService.push(e.owner, name, ...) end
-	else ctx.ValidationService.pushDim(e.dim, name, ...) end
+	else
+		ctx.ValidationService.pushDim(e.dim, name, ...)
+	end
 end
 S.audience = audience
 
@@ -130,9 +169,24 @@ function S.spawn(dim: string, zoneIndex: number, power: any, opts: any?): any
 	local life = rng:NextNumber(GameConfig.EntityLifetime[1], GameConfig.EntityLifetime[2]) + rarity.order * 12
 	for _, pl in ctx.DimensionService.players(dim) do
 		local d = Data.get(pl)
-		if d and (d.ascension.perks.GentleHands or 0) > 0 then life *= 1 + 0.15 * d.ascension.perks.GentleHands break end
+		if d and (d.ascension.perks.GentleHands or 0) > 0 then
+			life *= 1 + 0.15 * d.ascension.perks.GentleHands
+			break
+		end
 	end
-	local e = Motion.build("e" .. seq, power, rarity, o.variant, origin, o.radius or zone.radius, o.height or zone.height, now - rng:NextNumber(0, 4), rng:NextNumber(0, 1000), life, { behavior = o.behavior, capture = o.capture, dim = dim, zone = zoneIndex })
+	local e = Motion.build(
+		"e" .. seq,
+		power,
+		rarity,
+		o.variant,
+		origin,
+		o.radius or zone.radius,
+		o.height or zone.height,
+		now - rng:NextNumber(0, 4),
+		rng:NextNumber(0, 1000),
+		life,
+		{ behavior = o.behavior, capture = o.capture, dim = dim, zone = zoneIndex }
+	)
 	e.max = rarity.stability * (o.easy and 0.5 or 1)
 	e.energy = 0
 	e.core = 1
@@ -144,7 +198,16 @@ function S.spawn(dim: string, zoneIndex: number, power: any, opts: any?): any
 	byDim[dim][e.uid] = e
 	if rarity.order >= 4 and not e.owner then
 		local list = S.traces[dim]
-		table.insert(list, { power = power.id, origin = origin, seed = e.seed, behavior = e.behavior, radius = e.radius, height = e.height, t = now, speed = e.speed })
+		table.insert(list, {
+			power = power.id,
+			origin = origin,
+			seed = e.seed,
+			behavior = e.behavior,
+			radius = e.radius,
+			height = e.height,
+			t = now,
+			speed = e.speed,
+		})
 		if #list > 6 then table.remove(list, 1) end
 	end
 	audience(e, "EntitySpawn", { pack(e) })
@@ -166,9 +229,13 @@ function S.addMod(e: any, mod: any)
 		local lt = Motion.localTime(e, now) / e.speed
 		e.t0 = now - lt
 		local keep = {}
-		for _, m in e.mods do if m.t1 > now and m.mod ~= "slow" and m.mod ~= "stop" and m.mod ~= "rewind" then table.insert(keep, m) end end
+		for _, m in e.mods do
+			if m.t1 > now and m.mod ~= "slow" and m.mod ~= "stop" and m.mod ~= "rewind" then table.insert(keep, m) end
+		end
 		e.mods = keep
-		while #e.mods >= 7 do table.remove(e.mods, 1) end
+		while #e.mods >= 7 do
+			table.remove(e.mods, 1)
+		end
 	end
 	table.insert(e.mods, mod)
 	audience(e, "EntityMod", e.uid, e.mods, e.t0, e.expires)
@@ -179,17 +246,25 @@ function S.nearestZone(player: Player): (string, number)
 	local best, bd = 1, math.huge
 	for i, z in def.zones do
 		local m = root and ((def.center + z.offset) - root.Position).Magnitude or 0
-		if m < bd then best, bd = i, m end
+		if m < bd then
+			best, bd = i, m
+		end
 	end
 	return dim, best
 end
 function S.entered(player: Player, dim: string)
 	local out = {}
-	for _, e in byDim[dim] do if not e.owner or e.owner == player then table.insert(out, pack(e)) end end
+	for _, e in byDim[dim] do
+		if not e.owner or e.owner == player then table.insert(out, pack(e)) end
+	end
 	ctx.ValidationService.push(player, "EntitySpawn", out, true)
 end
 function S.playerRemoving(player: Player)
-	for _, list in byDim do for _, e in list do if e.owner == player then S.remove(e, "gone") end end end
+	for _, list in byDim do
+		for _, e in list do
+			if e.owner == player then S.remove(e, "gone") end
+		end
+	end
 end
 
 function S.populate(def: any)
@@ -209,25 +284,37 @@ function S.populate(def: any)
 	local luck = S.luck(def.id)
 	for z = 1, #def.zones do
 		local n = 0
-		for _, e in list do if e.zone == z and not e.owner then n += 1 end end
+		for _, e in list do
+			if e.zone == z and not e.owner then
+				n += 1
+			end
+		end
 		for _ = 1, math.min(2, want - n) do
 			local power
 			for _, pl in players do -- puzzle-gated secrets: 1.5% per spawn once somebody present has solved the puzzle
 				local d = Data.get(pl)
 				for _, p in Powers.list do
-					if p.spawn.secret and d and d.secrets[p.spawn.secret] and p.dims[1] == def.id and rng:NextNumber() < 0.015 then power = p end
+					if p.spawn.secret and d and d.secrets[p.spawn.secret] and p.dims[1] == def.id and rng:NextNumber() < 0.015 then
+						power = p
+					end
 				end
 			end
 			power = power or S.roll(def.id, luck, event)
 			if power then
 				local isEvent = event ~= nil and rng:NextNumber() < 0.6
-				S.spawn(def.id, z, power, { variant = S.rollVariant(def.id), event = isEvent and event.id or nil,
-					capture = isEvent and event.capture or nil, behavior = isEvent and event.behavior or nil })
+				S.spawn(def.id, z, power, {
+					variant = S.rollVariant(def.id),
+					event = isEvent and event.id or nil,
+					capture = isEvent and event.capture or nil,
+					behavior = isEvent and event.behavior or nil,
+				})
 			end
 		end
 	end
 end
-function S.init(c: any) ctx, Data = c, c.PlayerDataService end
+function S.init(c: any)
+	ctx, Data = c, c.PlayerDataService
+end
 function S.start()
 	task.spawn(function()
 		while true do

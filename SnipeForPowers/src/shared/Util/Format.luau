@@ -7,8 +7,14 @@ function Format.num(n: number): string
 	n = math.abs(n)
 	if n < 10 and n ~= math.floor(n) then return (neg and "-" or "") .. string.format("%.1f", n) end
 	local i = 1
-	while n >= 1000 and i < #SUFFIX do n /= 1000; i += 1 end
-	local s = if i == 1 then tostring(math.floor(n + 1e-6)) elseif n >= 100 then string.format("%d", math.floor(n)) else string.format("%.1f", math.floor(n * 10) / 10)
+	while n >= 1000 and i < #SUFFIX do
+		n /= 1000
+		i += 1
+	end
+	local s = if i == 1
+		then tostring(math.floor(n + 1e-6))
+		elseif n >= 100 then string.format("%d", math.floor(n))
+		else string.format("%.1f", math.floor(n * 10) / 10)
 	return (neg and "-" or "") .. s .. SUFFIX[i]
 end
 function Format.time(s: number): string

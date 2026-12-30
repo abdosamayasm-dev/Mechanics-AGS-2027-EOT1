@@ -1,12 +1,31 @@
 --!strict
 -- Ten rarities. Each has a colour AND an icon AND an aura so nobody has to rely on colour.
 export type Rarity = {
-	id: string, order: number, color: Color3, icon: string, aura: string,
-	weight: number, stability: number, value: number, sockets: number, shards: number, scale: number,
+	id: string,
+	order: number,
+	color: Color3,
+	icon: string,
+	aura: string,
+	weight: number,
+	stability: number,
+	value: number,
+	sockets: number,
+	shards: number,
+	scale: number,
 }
 local function r(order, id, hex, icon, aura, weight, stability, value, shards, scale)
-	return { id = id, order = order, color = Color3.fromHex(hex), icon = icon, aura = aura,
-		weight = weight, stability = stability, value = value, shards = shards, scale = scale }
+	return {
+		id = id,
+		order = order,
+		color = Color3.fromHex(hex),
+		icon = icon,
+		aura = aura,
+		weight = weight,
+		stability = stability,
+		value = value,
+		shards = shards,
+		scale = scale,
+	}
 end
 local list = {
 	r(1, "Common", "B8C7D9", "●", "none", 1000, 26, 12, 1, 1),
@@ -21,5 +40,7 @@ local list = {
 	r(10, "Origin", "FFF3C4", "◎", "engine", 0.25, 1700, 36000, 700, 1.8),
 }
 local byId: { [string]: any } = {}
-for _, v in list do byId[v.id] = v end
+for _, v in list do
+	byId[v.id] = v
+end
 return { list = list, byId = byId }

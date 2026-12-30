@@ -17,7 +17,16 @@ function S.init(ctx: any)
 		local target = Players:GetPlayerByUserId(math.floor(userId))
 		local d = target and Data.get(target)
 		if not d then return "That hunter is not here" end
-		return { ok = true, name = target.DisplayName, unique = Data.unique(d), stats = table.clone(d.stats), ascension = d.ascension.level, weapon = d.weapon, visit = d.sanctuary.visit, level = d.sanctuary.level }
+		return {
+			ok = true,
+			name = target.DisplayName,
+			unique = Data.unique(d),
+			stats = table.clone(d.stats),
+			ascension = d.ascension.level,
+			weapon = d.weapon,
+			visit = d.sanctuary.visit,
+			level = d.sanctuary.level,
+		}
 	end)
 end
 return S

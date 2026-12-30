@@ -33,16 +33,26 @@ function N.show(text: string, kind: string?)
 	order += 1
 	local kids = stack:GetChildren()
 	local rows = {}
-	for _, k in kids do if k:IsA("Frame") then table.insert(rows, k) end end
+	for _, k in kids do
+		if k:IsA("Frame") then table.insert(rows, k) end
+	end
 	table.sort(rows, function(a, b) return a.LayoutOrder < b.LayoutOrder end)
-	while #rows >= 3 do table.remove(rows, 1):Destroy() end
+	while #rows >= 3 do
+		table.remove(rows, 1):Destroy()
+	end
 	local c = COLOR[kind or "info"] or T.cyan
 	local f = U.box(stack, { size = O(0, 0), auto = "XY", color = T.panel, corner = 16, order = order, name = "Toast" })
 	U.make("UISizeConstraint", { MaxSize = Vector2.new(math.min(520, C.App.design.X - 60), 200) }, f)
 	U.stroke(f, c, 1.5, 0.2)
 	U.pad(f, 16, 9)
 	U.list(f, "x", 9)
-	U.icon(f, kind == "good" and "check" or kind == "warn" and "info" or kind == "event" and "events" or "info", 20, c, { cut = T.panel, order = 1 })
+	U.icon(
+		f,
+		kind == "good" and "check" or kind == "warn" and "info" or kind == "event" and "events" or "info",
+		20,
+		c,
+		{ cut = T.panel, order = 1 }
+	)
 	U.text(f, text, { size = 16, weight = "bold", w = O(0, 20), auto = "XY", wrap = false, order = 2 })
 	fadeOut(f, 2.2 + #text * 0.035)
 end
@@ -58,15 +68,23 @@ local function next_()
 	end
 	local time_ = #queue > 2 and 1.3 or item.time or 2.6
 	fadeOut(f, time_)
-	task.delay(time_ + 0.25, function() showing = false next_() end)
+	task.delay(time_ + 0.25, function()
+		showing = false
+		next_()
+	end)
 end
 local function push(build: () -> any, time_: number?, sound: string?)
 	table.insert(queue, { build = build, time = time_, sound = sound })
-	while #queue > 5 do table.remove(queue, 1) end
+	while #queue > 5 do
+		table.remove(queue, 1)
+	end
 	next_()
 end
 local function banner(icon: string, over: string, title: string, color: Color3, sub: string?, reward: any?): any
-	local f = U.box(center, { size = O(0, 0), auto = "XY", color = T.panel, corner = 20, name = "Banner", pos = S(0.5, 0), anchor = Vector2.new(0.5, 0) })
+	local f = U.box(
+		center,
+		{ size = O(0, 0), auto = "XY", color = T.panel, corner = 20, name = "Banner", pos = S(0.5, 0), anchor = Vector2.new(0.5, 0) }
+	)
 	U.stroke(f, color, 2)
 	U.pad(f, 22, 12)
 	U.list(f, "x", 14)
@@ -83,19 +101,28 @@ function N.capture(e: any)
 	push(function()
 		local p = Powers.byId[e.power]
 		local r = Rarity.byId[p.rarity]
-		local f = U.box(center, { size = O(392, 112), color = T.panel, corner = 20, name = "Capture", pos = S(0.5, 0), anchor = Vector2.new(0.5, 0) })
+		local f = U.box(
+			center,
+			{ size = O(392, 112), color = T.panel, corner = 20, name = "Capture", pos = S(0.5, 0), anchor = Vector2.new(0.5, 0) }
+		)
 		U.stroke(f, r.color, 2)
 		local pic = U.box(f, { size = O(92, 92), pos = O(10, 10), color = r.color:Lerp(T.panel, 0.75), corner = 14 })
 		C.Preview.power(pic, e.power, e.variant, {})
-		U.text(f, e.isNew and "New discovery!" or e.oneShot and "One shot!" or "Captured", { size = 14, weight = "bold", color = e.isNew and T.gold or T.cyan, pos = O(116, 10), w = O(262, 18) })
+		U.text(
+			f,
+			e.isNew and "New discovery!" or e.oneShot and "One shot!" or "Captured",
+			{ size = 14, weight = "bold", color = e.isNew and T.gold or T.cyan, pos = O(116, 10), w = O(262, 18) }
+		)
 		U.text(f, p.name, { size = 21, weight = "heavy", pos = O(116, 28), w = O(262, 28) })
 		local row = U.box(f, { size = O(262, 24), pos = O(116, 56) })
 		U.list(row, "x", 12)
 		U.rarity(row, p.rarity, { order = 1, cut = T.panel })
-		if e.variant then U.text(row, Variants.byId[e.variant].id, { size = 14, weight = "bold", color = T.gold, w = O(0, 20), auto = "X", order = 2 }) end
+		if e.variant then
+			U.text(row, Variants.byId[e.variant].id, { size = 14, weight = "bold", color = T.gold, w = O(0, 20), auto = "X", order = 2 })
+		end
 		local row2 = U.box(f, { size = O(262, 24), pos = O(116, 80) })
 		U.list(row2, "x", 14)
-		U.cost(row2, { credits = e.credits }, { plus = true, order = 1, cut = T.panel })
+		U.cost(row2, { credits = e.credits, shards = e.shards }, { plus = true, order = 1, cut = T.panel })
 		U.text(row2, `{e.dist} studs`, { size = 15, color = T.soft, w = O(0, 20), auto = "X", order = 2 })
 		return f
 	end, 2.3, e.isNew and "discover" or "capture")
@@ -104,12 +131,31 @@ function N.celebrate(e: any)
 	if e.kind == "rare" then
 		if e.who == C.State.me.DisplayName then return end
 		N.show(`{e.who} captured {Powers.byId[e.power].name} ({Powers.byId[e.power].rarity})`, "event")
-	elseif e.kind == "quest" then push(function() return banner("quests", "Quest finished", e.title, T.gold, "Open Quests to claim your reward") end)
-	elseif e.kind == "reward" then push(function() return banner("gift", "Reward", e.title, T.cyan, nil, e.reward) end)
-	elseif e.kind == "secret" then push(function() return banner("eye", "Secret found", e.title, T.purple, e.unlocks and `Something new can appear: {Powers.byId[e.unlocks].name}` or nil, e.reward) end, 3.4)
-	elseif e.kind == "dimension" then push(function() return banner("travel", "New dimension", e.title, T.cyan, e.sub) end, 3.2)
-	elseif e.kind == "ascension" then push(function() return banner("mastery", "Ascended", e.title, T.gold, "New perks are ready to choose") end, 3.2)
-	elseif e.kind == "fusion" then push(function() return banner("fusion", e.fresh and "New recipe" or "Fusion", e.title, T.purple) end) end
+	elseif e.kind == "quest" then
+		push(function() return banner("quests", "Quest finished", e.title, T.gold, "Open Quests to claim your reward") end)
+	elseif e.kind == "reward" then
+		push(function() return banner("gift", "Reward", e.title, T.cyan, nil, e.reward) end)
+	elseif e.kind == "secret" then
+		push(
+			function()
+				return banner(
+					"eye",
+					"Secret found",
+					e.title,
+					T.purple,
+					e.unlocks and `Something new can appear: {Powers.byId[e.unlocks].name}` or nil,
+					e.reward
+				)
+			end,
+			3.4
+		)
+	elseif e.kind == "dimension" then
+		push(function() return banner("travel", "New dimension", e.title, T.cyan, e.sub) end, 3.2)
+	elseif e.kind == "ascension" then
+		push(function() return banner("mastery", "Ascended", e.title, T.gold, "New perks are ready to choose") end, 3.2)
+	elseif e.kind == "fusion" then
+		push(function() return banner("fusion", e.fresh and "New recipe" or "Fusion", e.title, T.purple) end)
+	end
 end
 N.items = Items
 function N.init(c: any)

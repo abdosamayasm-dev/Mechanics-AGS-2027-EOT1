@@ -60,9 +60,20 @@ function C.move(powerId: string, slot: number, masteryLevel: number?): any
 	local mast = (masteryLevel or 0) >= 7 and 1.05 or 1
 	local mul = tune.mul * rarity * mast
 	local strike = slot == 1
-	return { name = m.name, archId = m.arch, statusId = m.status, arch = a, status = s, slot = slot, ult = tune.ult == true,
-		damage = a.dmg * mul, amount = (a.amount or 0) * mul, cooldown = tune.cd * (strike and a.dmg == 0 and 6 or 1),
-		statusDur = s.dur * (strike and 0.55 or slot == 3 and 1.35 or 1), radius = (a.radius or 0) * (slot == 3 and 1.3 or 1),
-		text = a.text .. (m.status ~= "none" and (" and " .. s.text .. (s.self and "" or " rivals")) or "") .. "." }
+	return {
+		name = m.name,
+		archId = m.arch,
+		statusId = m.status,
+		arch = a,
+		status = s,
+		slot = slot,
+		ult = tune.ult == true,
+		damage = a.dmg * mul,
+		amount = (a.amount or 0) * mul,
+		cooldown = tune.cd * (strike and a.dmg == 0 and 6 or 1),
+		statusDur = s.dur * (strike and 0.55 or slot == 3 and 1.35 or 1),
+		radius = (a.radius or 0) * (slot == 3 and 1.3 or 1),
+		text = a.text .. (m.status ~= "none" and (" and " .. s.text .. (s.self and "" or " rivals")) or "") .. ".",
+	}
 end
 return C

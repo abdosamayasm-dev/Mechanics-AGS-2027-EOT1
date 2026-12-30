@@ -18,5 +18,7 @@ local list = {
 	f("Frost", "❄", "CFF4FF", "Holds everything still.", "still"),
 }
 local byId: { [string]: any } = {}
-for _, x in list do byId[x.id] = x end
+for _, x in list do
+	byId[x.id] = x
+end
 return { list = list, byId = byId }

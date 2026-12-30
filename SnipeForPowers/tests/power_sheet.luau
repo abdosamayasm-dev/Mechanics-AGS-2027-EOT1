@@ -12,12 +12,21 @@ local C, Powers = h.C, S.shared("Data/Powers")
 local shots = {}
 for page = 0, 2 do
 	E.run(h.ctx, function()
-		for _, g in h.gui:GetChildren() do if g:IsA("ScreenGui") then g.Enabled = g.Name == "Sheet" end end
-		local g = R.Instance.new("ScreenGui") g.Name = "Sheet" g.Parent = h.gui
+		for _, g in h.gui:GetChildren() do
+			if g:IsA("ScreenGui") then g.Enabled = g.Name == "Sheet" end
+		end
+		local g = R.Instance.new("ScreenGui")
+		g.Name = "Sheet"
+		g.Parent = h.gui
 		for i = 1, 30 do
 			local p = Powers.list[page * 30 + i]
 			if p then
-				local box = C.U.box(g, { size = R.UDim2.fromOffset(255, 190), pos = R.UDim2.fromOffset(5 + (i - 1) % 6 * 265, 5 + math.floor((i - 1) / 6) * 198), color = C.U.T.card, corner = 10 })
+				local box = C.U.box(g, {
+					size = R.UDim2.fromOffset(255, 190),
+					pos = R.UDim2.fromOffset(5 + (i - 1) % 6 * 265, 5 + math.floor((i - 1) / 6) * 198),
+					color = C.U.T.card,
+					corner = 10,
+				})
 				C.Preview.power(box, p.id, process.args[3], { spin = false })
 				C.U.text(box, p.name, { size = 14, pos = R.UDim2.fromOffset(8, 4) })
 			end

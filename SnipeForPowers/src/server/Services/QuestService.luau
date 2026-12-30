@@ -11,7 +11,9 @@ local Data: any
 
 function Q.unlocked(d: any, q: any): boolean
 	if d.quests.done[q.id] then return false end
-	for _, r in q.requires do if not d.quests.done[r] then return false end end
+	for _, r in q.requires do
+		if not d.quests.done[r] then return false end
+	end
 	return true
 end
 -- Progress counts as soon as the previous quests are finished, even before their rewards are picked up.
@@ -28,11 +30,18 @@ function Q.matches(filter: any, payload: any): boolean
 			if (payload[string.sub(k, 5)] or 0) < want then return false end
 		elseif string.sub(k, 1, 4) == "any_" then
 			if not table.find(want, payload[string.sub(k, 5)]) then return false end
-		elseif k ~= "key" and payload[k] ~= want then return false end
+		elseif k ~= "key" and payload[k] ~= want then
+			return false
+		end
 	end
 	return true
 end
-local KIND: { [string]: { string } } = { captureKinds = { "capture", "" }, arenaKinds = { "arenaKO", "" }, visitKinds = { "visit", "dim" }, encounterKinds = { "encounter", "id" } }
+local KIND: { [string]: { string } } = {
+	captureKinds = { "capture", "" },
+	arenaKinds = { "arenaKO", "" },
+	visitKinds = { "visit", "dim" },
+	encounterKinds = { "encounter", "id" },
+}
 
 -- progress = { [i] = n, k = { [i] = { [key] = true } } }; returns changed
 local function advance(objs: { any }, progress: any, type_: string, payload: any): boolean
@@ -64,7 +73,9 @@ end
 Q.advance = advance
 function Q.complete(objs: { any }, progress: any?): boolean
 	if not progress then return false end
-	for i, o in objs do if (progress[tostring(i)] or 0) < o.n then return false end end
+	for i, o in objs do
+		if (progress[tostring(i)] or 0) < o.n then return false end
+	end
 	return true
 end
 
@@ -72,19 +83,44 @@ end
 local PAST: { [string]: (any, any) -> number } = {
 	secret = function(d, f)
 		local n = 0
-		for id in d.secrets do if (f.id == nil or f.id == id) and (f.dim == nil or Secrets.byId[id] and Secrets.byId[id].dim == f.dim) then n += 1 end end
+		for id in d.secrets do
+			if (f.id == nil or f.id == id) and (f.dim == nil or Secrets.byId[id] and Secrets.byId[id].dim == f.dim) then
+				n += 1
+			end
+		end
 		return n
 	end,
 	auto = function(d) return d.sanctuary.auto and 1 or 0 end,
 	expand = function(d) return d.sanctuary.level - 1 end,
-	recipe = function(d) local n = 0 for _ in d.recipes do n += 1 end return n end,
-	buyWeapon = function(d) local n = -1 for _ in d.weapons do n += 1 end return n end,
+	recipe = function(d)
+		local n = 0
+		for _ in d.recipes do
+			n += 1
+		end
+		return n
+	end,
+	buyWeapon = function(d)
+		local n = -1
+		for _ in d.weapons do
+			n += 1
+		end
+		return n
+	end,
 	upgrade = function(d, f)
 		if not f.min_level then return 0 end
-		for _, w in d.weapons do for _, l in w.up do if l >= f.min_level then return 1 end end end
+		for _, w in d.weapons do
+			for _, l in w.up do
+				if l >= f.min_level then return 1 end
+			end
+		end
 		return 0
 	end,
-	path = function(d) for _, w in d.weapons do if w.path then return 1 end end return 0 end,
+	path = function(d)
+		for _, w in d.weapons do
+			if w.path then return 1 end
+		end
+		return 0
+	end,
 }
 function Q.catchUp(player: Player)
 	local d = Data.get(player)
@@ -118,7 +154,10 @@ function Q.signal(player: Player, type_: string, payload: any)
 				if advance(q.objectives, p, type_, payload) then
 					d.quests.p[q.id] = p
 					touched = true
-					if Q.complete(q.objectives, p) then finished = true ctx.ValidationService.push(player, "Celebrate", { kind = "quest", title = q.name, id = q.id }) end
+					if Q.complete(q.objectives, p) then
+						finished = true
+						ctx.ValidationService.push(player, "Celebrate", { kind = "quest", title = q.name, id = q.id })
+					end
 				end
 			end
 		end
@@ -131,7 +170,9 @@ function Q.signal(player: Player, type_: string, payload: any)
 			local t = Quests.templates[entry.id]
 			if t and not entry.claimed and advance({ t.objective }, entry.p, type_, payload) then
 				any_ = true
-				if Q.complete({ t.objective }, entry.p) then ctx.ValidationService.push(player, "Celebrate", { kind = "quest", title = t.name, id = entry.id }) end
+				if Q.complete({ t.objective }, entry.p) then
+					ctx.ValidationService.push(player, "Celebrate", { kind = "quest", title = t.name, id = entry.id })
+				end
 			end
 		end
 		if any_ then Data.dirty(player, field) end
@@ -154,14 +195,30 @@ function Q.rollPeriodic(player: Player)
 		end
 		return out
 	end
-	if d.daily.day ~= day then d.daily = { day = day, list = pick(Quests.daily, 3, day * 31 + player.UserId % 100000) } Data.dirty(player, "daily") end
-	if d.weekly.week ~= week then d.weekly = { week = week, list = pick(Quests.weekly, 2, week * 77 + player.UserId % 100000) } Data.dirty(player, "weekly") end
+	if d.daily.day ~= day then
+		d.daily = { day = day, list = pick(Quests.daily, 3, day * 31 + player.UserId % 100000) }
+		Data.dirty(player, "daily")
+	end
+	if d.weekly.week ~= week then
+		d.weekly = { week = week, list = pick(Quests.weekly, 2, week * 77 + player.UserId % 100000) }
+		Data.dirty(player, "weekly")
+	end
 end
-function Q.playerAdded(player: Player) Q.rollPeriodic(player) Q.catchUp(player) end
+function Q.playerAdded(player: Player)
+	Q.rollPeriodic(player)
+	Q.catchUp(player)
+end
 
 function Q.nextTrack(d: any)
-	for _, cat in { "Beginner", "Story", "Exploration", "Discovery", "Precision", "Sanctuary", "Fusion", "Weapons", "Cooperative", "Arena", "Secret" } do
-		for _, q in Quests.list do if q.category == cat and Q.unlocked(d, q) then d.quests.track = q.id return end end
+	for _, cat in
+		{ "Beginner", "Story", "Exploration", "Discovery", "Precision", "Sanctuary", "Fusion", "Weapons", "Cooperative", "Arena", "Secret" }
+	do
+		for _, q in Quests.list do
+			if q.category == cat and Q.unlocked(d, q) then
+				d.quests.track = q.id
+				return
+			end
+		end
 	end
 	d.quests.track = nil
 end
@@ -218,7 +275,9 @@ function Q.start()
 	task.spawn(function()
 		while true do
 			task.wait(60)
-			for player in Data.profiles do Q.rollPeriodic(player) end
+			for player in Data.profiles do
+				Q.rollPeriodic(player)
+			end
 		end
 	end)
 end

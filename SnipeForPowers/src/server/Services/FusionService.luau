@@ -27,8 +27,17 @@ function F.init(c: any)
 		if err then return err end
 		if not recipe then return { ok = true, match = false } end
 		local known = Data.get(player).recipes[recipe.id] ~= nil
-		return { ok = true, match = true, known = known, credits = recipe.credits, shards = recipe.shards, hint = recipe.hint, result = known and recipe.result or nil, rarity = Powers.byId[recipe.result].rarity,
-			variantChance = (ia.v or ib.v) and 0.35 or 0 }
+		return {
+			ok = true,
+			match = true,
+			known = known,
+			credits = recipe.credits,
+			shards = recipe.shards,
+			hint = recipe.hint,
+			result = known and recipe.result or nil,
+			rarity = Powers.byId[recipe.result].rarity,
+			variantChance = (ia.v or ib.v) and 0.35 or 0,
+		}
 	end)
 	c.ValidationService.on("Fuse", function(player, a, b, confirm)
 		if confirm ~= true then return "Please confirm the fusion" end
