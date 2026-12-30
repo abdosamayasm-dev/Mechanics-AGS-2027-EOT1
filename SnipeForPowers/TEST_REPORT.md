@@ -42,7 +42,7 @@ spacing was checked but not Roblox's own text rendering. A pass means the rules 
 
 ## Automatic suite
 
-Last full run, on the delivered `SnipeForPowers.rbxl`: **40 of 40 test runs passed**, 2,879 behaviour checks and 133,683 data checks, 0 failed. Run it with `tests/run.sh`.
+Last full run, on the delivered `SnipeForPowers.rbxl`: **40 of 40 test runs passed**, 2,879 behaviour checks and 133,596 data checks, 0 failed. Run it with `tests/run.sh`.
 
 | Test | What it proves |
 |---|---|
