@@ -15,7 +15,7 @@ local ctx: any
 local Data: any
 local byDim: { [string]: { [string]: any } } = {}
 S.byDim = byDim
-S.traces = {} :: { [string]: { any } } -- recent rare passages, for Memory Glass
+S.traces = {} :: { [string]: { any } } -- recent rare passages, for Camera
 local seq = 0
 local rng = Random.new()
 S.rng = rng

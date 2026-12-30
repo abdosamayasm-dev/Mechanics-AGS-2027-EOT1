@@ -495,7 +495,7 @@ local function arenaControls()
 				weight = "heavy",
 				align = "Center",
 				shadow = true,
-				pos = UDim2.new(0.5, 0, 0, -11),
+				pos = i == 1 and touch and UDim2.new(0.5, 0, 1, -20) or UDim2.new(0.5, 0, 0, -11),
 				anchor = HALF,
 				w = O(130, 18),
 				z = 5,

@@ -84,20 +84,23 @@ return function(C: any): any
 	end
 	local function detail(f: any, ui: any, x: any)
 		local i, p, r = x.i, x.p, Rarity.byId[x.p.rarity]
+		local small = ui.dw < 290
+		local pw = small and 104 or 148
+		local tx = pw + 14
 		local head = U.box(f, { size = UDim2.new(1, 0, 0, 148), order = 1 })
-		local pic = U.box(head, { size = O(148, 148), color = r.color:Lerp(T.panel, 0.8), corner = 16 })
+		local pic = U.box(head, { size = O(pw, pw), color = r.color:Lerp(T.panel, 0.8), corner = 16 })
 		C.Preview.power(pic, p.id, i.v, { spin = true })
-		U.text(head, p.name, { size = 21, fit = ui.dw - 180, weight = "heavy", pos = O(162, 0), w = UDim2.new(1, -162, 0, 28) })
-		U.rarity(head, p.rarity, { pos = O(162, 30), cut = T.panel })
-		U.family(head, p.family, { pos = O(162, 54), cut = T.panel })
-		if i.v then U.text(head, spaced(i.v), { size = 15, weight = "bold", color = T.gold, pos = O(162, 78), w = O(200, 20) }) end
-		U.icon(head, STATE[i.st][1], 17, T.soft, { pos = O(162, i.v and 101 or 80), cut = T.panel })
-		U.text(head, STATE[i.st][2], { size = 14, color = T.soft, pos = O(185, i.v and 100 or 79), w = UDim2.new(1, -185, 0, 19) })
-		local fl = U.box(head, { size = O(110, 40), pos = UDim2.new(0, 162, 1, 0), anchor = Vector2.new(0, 1) })
-		U.list(fl, "x", 8)
+		U.text(head, p.name, { size = 21, fit = ui.dw - tx - 4, weight = "heavy", pos = O(tx, 0), w = UDim2.new(1, -tx, 0, 28) })
+		U.rarity(head, p.rarity, { pos = O(tx, 30), cut = T.panel })
+		U.family(head, p.family, { pos = O(tx, 54), cut = T.panel })
+		if i.v then U.text(head, spaced(i.v), { size = 15, weight = "bold", color = T.gold, pos = O(tx, 78), w = O(200, 20) }) end
+		U.icon(head, STATE[i.st][1], 17, T.soft, { pos = O(tx, i.v and 101 or 80), cut = T.panel })
+		U.text(head, STATE[i.st][2], { size = 14, color = T.soft, pos = O(tx + 23, i.v and 100 or 79), w = UDim2.new(1, -tx - 23, 0, 19) })
+		local fl = U.box(head, { size = O(110, 40), pos = UDim2.new(0, tx, 1, 0), anchor = Vector2.new(0, 1) })
+		U.list(fl, "x", small and 4 or 8)
 		U.button(fl, {
 			icon = "heart",
-			size = O(48, 38),
+			size = O(small and 44 or 48, 38),
 			iconSize = 22,
 			style = i.fav and "gold" or "ghost",
 			name = "Favorite",
@@ -106,7 +109,7 @@ return function(C: any): any
 		})
 		U.button(fl, {
 			icon = "lock",
-			size = O(48, 38),
+			size = O(small and 44 or 48, 38),
 			iconSize = 22,
 			style = i.lock and "gold" or "ghost",
 			name = "Lock",
@@ -172,7 +175,7 @@ return function(C: any): any
 			4,
 			"sanctuary",
 			"Sanctuary",
-			`Earns {string.format("%.2f", Rules.rate(i, S.data.mastery[p.id]))} Credits each second. {p.family} powers strengthen each other.`,
+			`Earns {string.format("%.2f", Rules.rate(i, S.data.mastery[p.id]))} Credits each second. {Families.byId[p.family].name} powers strengthen each other.`,
 			T.good
 		)
 		info(5, "ability", `{p.ability.name}  ({p.ability.cooldown}s)`, p.ability.text, T.cyan)

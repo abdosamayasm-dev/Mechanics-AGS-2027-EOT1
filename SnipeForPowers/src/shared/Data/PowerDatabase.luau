@@ -59,7 +59,7 @@ end
 ---------------------------------------------------------------- COMMON
 W(
 	"PetalWink",
-	"Petal Wink",
+	"Flower",
 	"Bloom",
 	"Common",
 	"M",
@@ -68,19 +68,19 @@ W(
 	"FFE58A",
 	"hover",
 	"body",
-	"A blossom that blinks when you look at it for too long.",
+	"A happy flower. The first power most hunters catch.",
 	{
-		"Pollen Pause",
+		"Sleepy Pollen",
 		18,
-		"Pollen settles on one power and slows it for 5s.",
+		"Pollen slows one power for 5s.",
 		{ op = "mod", on = "target", mod = "slow", pow = 0.45, dur = 5 },
 	},
 	{ "stability", 0.10 },
-	"Petal Dart|bolt:slow;Pollen Cloud|field:slow;Full Bloom|nova:root"
+	"Petal Shot|bolt:slow;Pollen Cloud|field:slow;Flower Burst|nova:root"
 )
 W(
 	"Pebblehum",
-	"Pebblehum",
+	"Rock",
 	"Gravity",
 	"Common",
 	"MF",
@@ -89,42 +89,57 @@ W(
 	"A98BFF",
 	"hop",
 	"body",
-	"Three stones that decided they were one animal.",
-	{ "Heavy Hum", 18, "Your next 3 shots land 30% heavier.", { op = "shots", mod = "heavy", n = 3, pow = 0.3, dur = 15 } },
+	"Three stones that hop around like one animal.",
+	{ "Heavy Shots", 18, "Your next 3 shots land 30% heavier.", { op = "shots", mod = "heavy", n = 3, pow = 0.3, dur = 15 } },
 	{ "energy", 0.06 },
-	"Stone Toss|bolt:none;Ground Hum|nova:slow;Rockfall|blast:root"
+	"Rock Throw|bolt:none;Ground Shake|nova:slow;Rockfall|blast:root"
 )
-W("LanternMoth", "Lantern Moth", "Radiant", "Common", "M", "moth", "FFD777", "FFF6D8", "drift", "body", "It carries its own evening.", {
-	"Porch Light",
-	20,
-	"Light-sensitive powers drift toward your aim point for 6s.",
-	{ op = "mod", on = "area", mod = "pull", r = 45, pow = 0.6, dur = 6, family = "Radiant" },
-}, { "zoom", 1 }, "Moth Spark|bolt:none;Blinding Dust|cone:blind;Lamp Burst|nova:blind")
-W("PaperWren", "Paper Wren", "Fold", "Common", "M", "origami", "FFF4E3", "FF8E72", "zigzag", "body", "Folded from a letter nobody sent.", {
-	"Paper Weight",
+W(
+	"LanternMoth",
+	"Light Bulb",
+	"Radiant",
+	"Common",
+	"M",
+	"bulb",
+	"FFE27A",
+	"FFF6D8",
+	"drift",
+	"body",
+	"It lights up when it has a good idea.",
+	{
+		"Night Light",
+		20,
+		"Light powers fly toward your aim point for 6s.",
+		{ op = "mod", on = "area", mod = "pull", r = 45, pow = 0.6, dur = 6, family = "Radiant" },
+	},
+	{ "zoom", 1 },
+	"Spark|bolt:none;Bright Light|cone:blind;Big Flash|nova:blind"
+)
+W("PaperWren", "Paper", "Fold", "Common", "M", "paper", "FFF4E3", "FF8E72", "zigzag", "body", "One sheet of paper with a lot to say.", {
+	"Paperweight",
 	18,
 	"Flattens one power, making it 40% easier to hit for 5s.",
 	{ op = "mod", on = "target", mod = "flat", pow = 0.4, dur = 5 },
-}, { "handling", 0.12 }, "Paper Cut|volley:none;Crease|dash:none;Thousand Wrens|volley:silence")
+}, { "handling", 0.12 }, "Paper Cut|volley:none;Paper Slide|dash:none;Paper Storm|volley:silence")
 W(
 	"DewSprite",
-	"Dew Sprite",
+	"Water",
 	"Tide",
 	"Common",
 	"MF",
 	"droplet",
-	"8FE3FF",
+	"5CC8FF",
 	"DFFBFF",
 	"hop",
 	"body",
-	"The morning, slightly alive.",
-	{ "Fresh Start", 25, "Refills 40% of your rifle's energy.", { op = "refill", pow = 0.4 } },
+	"A drop of clean, cool water.",
+	{ "Refill", 25, "Refills 40% of your rifle's energy.", { op = "refill", pow = 0.4 } },
 	{ "capacity", 1 },
-	"Splash|bolt:none;Dew Shield|shield:none;Morning Wave|cone:push"
+	"Splash|bolt:none;Water Shield|shield:none;Water Blast|cone:push"
 )
 W(
 	"TickTot",
-	"Tick-Tot",
+	"Gear",
 	"Clockwork",
 	"Common",
 	"MK",
@@ -133,14 +148,14 @@ W(
 	"FFE2A8",
 	"stutter",
 	"rhythm",
-	"Keeps perfect time and tells no one.",
+	"It turns and turns and never gets tired.",
 	{ "Wind Up", 20, "Rifle recharges 40% faster for 6s.", { op = "buff", stat = "recharge", mul = 1.4, dur = 6 } },
 	{ "recharge", 0.06 },
-	"Cog Flick|bolt:none;Overwind|heal:haste;Alarm|nova:silence"
+	"Gear Shot|bolt:none;Speed Up|heal:haste;Alarm|nova:silence"
 )
 W(
 	"RootWhisper",
-	"Root Whisper",
+	"Plant",
 	"Bloom",
 	"Common",
 	"F",
@@ -149,405 +164,330 @@ W(
 	"C9F29B",
 	"rise",
 	"body",
-	"Grows upward because nobody told it otherwise.",
-	{ "Quiet Roots", 20, "Calms powers near your aim point for 8s.", { op = "mod", on = "area", mod = "calm", r = 35, dur = 8 } },
+	"Give it water and it will be your friend.",
+	{ "Calm Down", 20, "Calms powers near your aim point for 8s.", { op = "mod", on = "area", mod = "calm", r = 35, dur = 8 } },
 	{ "calm", 0.2 },
-	"Thorn|bolt:slow;Snare|trap:root;Uproot|blast:lift"
+	"Thorn|bolt:slow;Root Trap|trap:root;Pull Up|blast:lift"
 )
 W(
 	"GlassGnat",
-	"Glass Gnat",
+	"Magnifier",
 	"Mirror",
 	"Common",
 	"C",
-	"shard",
-	"D5F6FF",
-	"8FC9FF",
+	"magnifier",
+	"BFEFFF",
+	"FFCF6B",
 	"zigzag",
 	"body",
-	"You see it best in something else.",
-	{ "Glint", 18, "Reveals weak points in view for 8s.", { op = "reveal", what = "weak", r = 160, dur = 8 } },
+	"It makes small secrets look big.",
+	{ "Find Weak Points", 18, "Shows weak points in view for 8s.", { op = "reveal", what = "weak", r = 160, dur = 8 } },
 	{ "crit", 0.12 },
-	"Sliver|volley:none;Glint|cone:blind;Shatter|nova:burn"
+	"Glass Shot|volley:none;Shine|cone:blind;Hot Light|nova:burn"
 )
 W(
 	"BubbleBuddy",
-	"Bubble Buddy",
+	"Bubble",
 	"Tide",
 	"Common",
 	"O",
-	"jelly",
+	"bubble",
 	"7FE8F2",
 	"FFC7F0",
 	"swim",
 	"shield",
-	"Its shell opens whenever it wants to say something.",
+	"Round, shiny and easy to pop.",
 	{ "Pop", 18, "Opens one power's shield for 4s.", { op = "mod", on = "target", mod = "open", dur = 4 } },
 	{ "energy", 0.08 },
-	"Bubble|bolt:lift;Foam Wall|wall:none;Big Pop|blast:push"
+	"Bubble Shot|bolt:lift;Bubble Wall|wall:none;Big Pop|blast:push"
 )
 W(
 	"StaticMote",
-	"Static Mote",
+	"Lightning",
 	"Echo",
 	"Common",
 	"Y",
-	"wisp",
-	"8CF0D2",
-	"FFFFFF",
+	"bolt",
+	"FFE14D",
+	"FF9A3D",
 	"stutter",
 	"body",
-	"The hiss between stations, wandering.",
-	{ "Tune In", 16, "Matches your rifle to the target's frequency.", { op = "shots", mod = "tune", n = 4, pow = 0, dur = 20 } },
+	"Fast, bright and very loud.",
+	{ "Auto Tune", 16, "Matches your rifle to the target's frequency.", { op = "shots", mod = "tune", n = 4, pow = 0, dur = 20 } },
 	{ "tune", 1 },
-	"Static|bolt:none;White Noise|field:silence;Feedback|nova:silence"
+	"Lightning Shot|bolt:none;Electric Zone|field:silence;Thunder|nova:silence"
 )
 W(
 	"ColdSnap",
-	"Cold Snap",
+	"Ice",
 	"Frost",
 	"Common",
 	"MF",
-	"snowheart",
-	"D9F7FF",
-	"8ECBFF",
+	"icecube",
+	"8FE0FF",
+	"DDF7FF",
 	"hover",
 	"body",
-	"A single frozen second, still deciding what to be.",
-	{ "Flash Freeze", 22, "Freezes one power solid for 2.5s.", { op = "mod", on = "target", mod = "stop", dur = 2.5 } },
+	"A cold cube that can freeze anything.",
+	{ "Freeze", 22, "Freezes one power solid for 2.5s.", { op = "mod", on = "target", mod = "stop", dur = 2.5 } },
 	{ "chill", 0.12 },
-	"Ice Chip|bolt:slow;Freeze Ring|nova:freeze;Winter's Grip|blast:freeze"
+	"Ice Shot|bolt:slow;Freeze Ring|nova:freeze;Deep Freeze|blast:freeze"
 )
 W(
 	"CogCricket",
-	"Cog Cricket",
+	"Spring",
 	"Clockwork",
 	"Common",
 	"K",
-	"gear",
-	"B9804A",
-	"8CF0D2",
+	"spring",
+	"FF8A5C",
+	"7FE0C0",
 	"hop",
 	"rhythm",
-	"Its song is exactly 120 beats per minute.",
-	{ "Metronome", 18, "Rhythm windows stay open 60% longer for 10s.", { op = "mod", on = "area", mod = "open", r = 60, dur = 3 } },
+	"Boing! It never sits still.",
+	{ "Slow Beat", 18, "Rhythm windows stay open 60% longer for 10s.", { op = "mod", on = "area", mod = "open", r = 60, dur = 3 } },
 	{ "recharge", 0.07 },
-	"Spring Shot|bolt:push;Cricket Leap|leap:none;Clockburst|blast:silence"
+	"Spring Shot|bolt:push;Big Jump|leap:none;Bounce Bomb|blast:silence"
 )
 
 ---------------------------------------------------------------- UNCOMMON
 W(
 	"SilenceGarden",
-	"Silence Garden",
+	"Mushroom",
 	"Bloom",
 	"Uncommon",
 	"MF",
-	"flower",
+	"mushroom",
+	"E9566B",
 	"B7F5C8",
-	"F2FFE9",
 	"hover",
 	"quiet",
-	"Where it grows, even footsteps apologise.",
+	"Sleepy and quiet. Do not wake it up.",
 	{
-		"Hush",
+		"Sleep Dust",
 		26,
-		"A quiet bubble: sound-sensitive powers calm down and stop fleeing for 9s.",
+		"A quiet bubble: sound-sensitive powers calm down and stop running for 9s.",
 		{ op = "mod", on = "area", mod = "calm", r = 55, dur = 9 },
 		{ op = "mod", on = "area", mod = "slow", r = 55, dur = 9, pow = 0.25 },
 	},
 	{ "calm", 0.4 },
-	"Hush Petal|bolt:silence;Quiet Circle|field:silence;Perfect Silence|nova:silence"
+	"Spore Shot|bolt:silence;Spore Cloud|field:silence;Mushroom Burst|nova:silence"
 )
-W(
-	"ReverseRain",
-	"Reverse Rain",
-	"Tide",
-	"Uncommon",
-	"FO",
-	"droplet",
-	"7FB8FF",
-	"E3F4FF",
-	"rise",
-	"body",
-	"It fell from the ground this morning.",
-	{
-		"Upfall",
-		24,
-		"Lifts everything near your aim point into the open for 7s.",
-		{ op = "mod", on = "area", mod = "lift", r = 40, pow = 26, dur = 7 },
-	},
-	{ "range", 0.08 },
-	"Rising Drop|bolt:lift;Upfall|field:lift;Sky Flood|blast:lift"
-)
-W(
-	"SecondShadow",
-	"Second Shadow",
-	"Echo",
-	"Uncommon",
-	"FY",
-	"shade",
-	"4A4F7E",
-	"8CF0D2",
-	"drift",
-	"body",
-	"It arrives a moment after itself.",
-	{
-		"Afterpulse",
-		24,
-		"Your next 3 hits repeat at 50% strength half a second later.",
-		{ op = "shots", mod = "double", n = 3, pow = 0.5, dur = 18 },
-	},
-	{ "double", 0.18 },
-	"Shadow Jab|bolt:none;Late Arrival|mark:none;Twice Over|volley:weaken"
-)
+W("ReverseRain", "Rain", "Tide", "Uncommon", "FO", "droplet", "7FB8FF", "E3F4FF", "rise", "body", "This rain falls up.", {
+	"Rain Lift",
+	24,
+	"Lifts everything near your aim point into the open for 7s.",
+	{ op = "mod", on = "area", mod = "lift", r = 40, pow = 26, dur = 7 },
+}, { "range", 0.08 }, "Raindrop|bolt:lift;Rising Rain|field:lift;Sky Flood|blast:lift")
+W("SecondShadow", "Double", "Echo", "Uncommon", "FY", "pair", "7C8CFF", "FF9ED0", "drift", "body", "Two are better than one.", {
+	"Double Hit",
+	24,
+	"Your next 3 hits repeat at 50% strength half a second later.",
+	{ op = "shots", mod = "double", n = 3, pow = 0.5, dur = 18 },
+}, { "double", 0.18 }, "Double Punch|bolt:none;Late Hit|mark:none;Double Strike|volley:weaken")
 W(
 	"LuckCompass",
-	"Luck Compass",
+	"Lucky Clover",
 	"Radiant",
 	"Uncommon",
 	"MK",
-	"compass",
-	"FFD166",
-	"FF6B6B",
+	"clover",
+	"54C878",
+	"FFE27A",
 	"orbit",
 	"body",
-	"Points at whatever is currently strange.",
-	{ "Odd North", 30, "Points to the most unusual thing nearby. It promises nothing.", { op = "compass", dur = 12 } },
+	"Four leaves. Lots of luck.",
+	{ "Lucky Find", 30, "Points to the most unusual thing nearby.", { op = "compass", dur = 12 } },
 	{ "bounty", 0.05 },
-	"Needle|bolt:none;Fortune Step|blink:haste;Wild North|summon:none"
+	"Lucky Shot|bolt:none;Lucky Step|blink:haste;Lucky Friends|summon:none"
 )
 W(
 	"OrbitMaker",
-	"Orbit Maker",
+	"Telekinesis",
 	"Gravity",
 	"Uncommon",
 	"FO",
-	"galaxy",
-	"A98BFF",
-	"FFD1FF",
+	"brain",
+	"FF9EC0",
+	"9C7BFF",
 	"orbit",
 	"body",
-	"Two moons looking for a planet.",
+	"Moves things using only the mind.",
 	{
-		"Small System",
+		"Mind Move",
 		26,
-		"Nearby powers orbit your aim point, then hang still.",
+		"Nearby powers circle your aim point, then hang still.",
 		{ op = "mod", on = "area", mod = "orbit", r = 45, pow = 14, dur = 6 },
 		{ op = "mod", on = "area", mod = "stop", r = 45, dur = 2, delay = 6 },
 	},
 	{ "radius", 0.10 },
-	"Moonlet|bolt:none;Ring Guard|shield:none;Collapse|pull:slow"
+	"Mind Throw|bolt:none;Mind Shield|shield:none;Mind Pull|pull:slow"
 )
 W(
 	"MemoryGlass",
-	"Memory Glass",
+	"Camera",
 	"Mirror",
 	"Uncommon",
 	"CF",
-	"mirror",
-	"BFEFFF",
-	"FFE9B8",
+	"camera",
+	"5B6BD6",
+	"9FE8FF",
 	"drift",
 	"weakpoint",
-	"It remembers who walked past.",
+	"It remembers everything it has seen.",
 	{
-		"Afterimage",
+		"Old Photos",
 		28,
 		"Shows glowing traces of rare powers that crossed this area recently.",
 		{ op = "reveal", what = "traces", r = 260, dur = 12 },
 	},
 	{ "crit", 0.16 },
-	"Recall|bolt:none;Old Reflection|blink:none;Total Recall|heal:haste"
+	"Photo Flash|bolt:none;Step Back|blink:none;Good Memory|heal:haste"
 )
 W(
 	"PocketHorizon",
-	"Pocket Horizon",
+	"Zoom",
 	"Rift",
 	"Uncommon",
 	"KY",
-	"portal",
-	"7C9BFF",
-	"FFB27A",
+	"telescope",
+	"4B7BE0",
+	"FFD08A",
 	"dash",
 	"body",
-	"Someone folded the distance and kept it.",
-	{ "Near Enough", 26, "+45% effective range for 10s.", { op = "buff", stat = "range", mul = 1.45, dur = 10 } },
+	"It makes far things feel close.",
+	{ "Long Shot", 26, "+45% effective range for 10s.", { op = "buff", stat = "range", mul = 1.45, dur = 10 } },
 	{ "range", 0.12 },
-	"Closer|bolt:pull;Skip|blink:none;No Distance|pull:root"
+	"Pull Shot|bolt:pull;Quick Step|blink:none;Zoom Pull|pull:root"
 )
-W(
-	"PaperUniverse",
-	"Paper Universe",
-	"Fold",
-	"Uncommon",
-	"MY",
-	"origami",
-	"FFF1DE",
-	"7C9BFF",
-	"spiral",
-	"body",
-	"A cosmos you could lose in a book.",
-	{
-		"Flatten",
-		26,
-		"Every power near your aim point becomes a wide paper silhouette for 7s.",
-		{ op = "mod", on = "area", mod = "flat", r = 45, pow = 0.8, dur = 7 },
-	},
-	{ "radius", 0.14 },
-	"Page Slice|beam:none;Paper Screen|wall:none;Flatland|field:weaken"
-)
-W(
-	"FrostFern",
-	"Frost Fern",
-	"Frost",
-	"Uncommon",
-	"FC",
-	"sprout",
-	"CFF4FF",
-	"7FE0C9",
-	"hover",
-	"weakpoint",
-	"Grows only on windows, and only when watched.",
-	{
-		"Creeping Frost",
-		25,
-		"A frost patch slows everything inside by 55% for 7s.",
-		{ op = "mod", on = "area", mod = "slow", r = 38, pow = 0.55, dur = 7 },
-	},
-	{ "chill", 0.18 },
-	"Frond|bolt:slow;Frost Patch|field:slow;Deep Winter|nova:freeze"
-)
+W("PaperUniverse", "Cards", "Fold", "Uncommon", "MY", "cards", "FF5C6E", "3D4C9C", "spiral", "body", "Pick a card. Any card.", {
+	"Flat As A Card",
+	26,
+	"Every power near your aim point becomes flat and wide for 7s.",
+	{ op = "mod", on = "area", mod = "flat", r = 45, pow = 0.8, dur = 7 },
+}, { "radius", 0.14 }, "Card Throw|beam:none;Card Wall|wall:none;Card Trick|field:weaken")
+W("FrostFern", "Snow", "Frost", "Uncommon", "FC", "snowheart", "CFF4FF", "7FE0C9", "hover", "weakpoint", "No two flakes are the same.", {
+	"Snow Patch",
+	25,
+	"Snow slows everything inside by 55% for 7s.",
+	{ op = "mod", on = "area", mod = "slow", r = 38, pow = 0.55, dur = 7 },
+}, { "chill", 0.18 }, "Snow Shot|bolt:slow;Snow Zone|field:slow;Snowstorm|nova:freeze")
 W(
 	"GearHeron",
-	"Gear Heron",
+	"Robot",
 	"Clockwork",
 	"Uncommon",
 	"K",
-	"heron",
-	"E0A45E",
-	"FFF1DE",
+	"robot",
+	"7FA6D9",
+	"6BFFD0",
 	"pendulum",
 	"rhythm",
-	"Stands on one leg because the other is a pendulum.",
-	{ "Steady Pose", 24, "+50% stability and no scope sway for 10s.", { op = "buff", stat = "stability", mul = 1.5, dur = 10 } },
+	"Beep boop. Ready to help.",
+	{ "Steady Aim", 24, "+50% stability and no scope shake for 10s.", { op = "buff", stat = "stability", mul = 1.5, dur = 10 } },
 	{ "stability", 0.18 },
-	"Beak Strike|beam:none;Pendulum|dash:push;Hour Strike|blast:silence"
+	"Robot Laser|beam:none;Rocket Dash|dash:push;Power Punch|blast:silence"
 )
-W("TideLark", "Tide Lark", "Tide", "Uncommon", "O", "ribbon", "5FD6E8", "FFF6D8", "swim", "body", "Sings bubbles; the bubbles sing back.", {
-	"Undertow",
+W("TideLark", "Whirlpool", "Tide", "Uncommon", "O", "whirl", "2F9FE8", "8FE3FF", "swim", "body", "Round and round and down.", {
+	"Pull In",
 	24,
 	"Pulls nearby powers toward your aim point for 6s.",
 	{ op = "mod", on = "area", mod = "pull", r = 45, pow = 0.75, dur = 6 },
-}, { "capacity", 1 }, "Song Bubble|bolt:lift;Undertow|pull:none;Spring Tide|cone:push")
+}, { "capacity", 1 }, "Water Spin|bolt:lift;Whirlpool Pull|pull:none;Giant Splash|cone:push")
 
 ---------------------------------------------------------------- RARE
-W(
-	"TimeDebt",
-	"Time Debt",
-	"Chrono",
-	"Rare",
-	"KM",
-	"hourglass",
-	"FFC98A",
-	"7A5CFF",
-	"stutter",
-	"rhythm",
-	"Lends seconds. Always collects.",
-	{
-		"Borrow",
-		34,
-		"6s of double recharge and +50% speed, then 4s of slowdown.",
-		{ op = "buff", stat = "recharge", mul = 2, dur = 6 },
-		{ op = "buff", stat = "speed", mul = 1.5, dur = 6 },
-		{ op = "debt", stat = "recharge", mul = 0.6, dur = 4, after = 6 },
-		{ op = "debt", stat = "speed", mul = 0.6, dur = 4, after = 6 },
-	},
-	{ "recharge", 0.12 },
-	"Second Hand|bolt:slow;Borrowed Time|heal:haste;Foreclosure|field:slow"
-)
+W("TimeDebt", "Speed", "Chrono", "Rare", "KM", "shoe", "FF5C5C", "7FE0FF", "stutter", "rhythm", "So fast that time gets tired.", {
+	"Super Speed",
+	34,
+	"6s of double recharge and +50% speed, then 4s of slowdown.",
+	{ op = "buff", stat = "recharge", mul = 2, dur = 6 },
+	{ op = "buff", stat = "speed", mul = 1.5, dur = 6 },
+	{ op = "debt", stat = "recharge", mul = 0.6, dur = 4, after = 6 },
+	{ op = "debt", stat = "speed", mul = 0.6, dur = 4, after = 6 },
+}, { "recharge", 0.12 }, "Slow Shot|bolt:slow;Run Fast|heal:haste;Slow Zone|field:slow")
 W(
 	"GravityInk",
-	"Gravity Ink",
+	"Black Hole",
 	"Gravity",
 	"Rare",
 	"FO",
-	"liquid",
-	"3B2A73",
-	"C39BFF",
+	"blackhole",
+	"8A5CFF",
+	"FFB35C",
 	"drift",
 	"body",
-	"Drips upward if you hold the bottle wrong.",
+	"Everything falls in. Nothing comes out.",
 	{
-		"Ink Trail",
+		"Dark Pull",
 		28,
-		"Paints a gravity well that drags living powers in for 8s.",
+		"A small black hole drags powers in for 8s.",
 		{ op = "mod", on = "area", mod = "pull", r = 60, pow = 1, dur = 8 },
 	},
 	{ "energy", 0.12 },
-	"Ink Blot|bolt:blind;Heavy Ink|field:pull;Black Well|pull:silence"
+	"Dark Shot|bolt:blind;Strong Pull|field:pull;Swallow|pull:silence"
 )
 W(
 	"ForgottenSeconds",
-	"Forgotten Seconds",
+	"Rewind",
 	"Chrono",
 	"Rare",
 	"KC",
-	"hourglass",
-	"D9C7FF",
-	"FFE3B3",
+	"rewind",
+	"7FD8FF",
+	"C9A9FF",
 	"blink",
 	"body",
-	"It keeps misplacing the last few moments.",
-	{ "Take It Back", 26, "Sends one power back along its own path for 4s.", { op = "mod", on = "target", mod = "rewind", dur = 4 } },
+	"Made a mistake? Go back.",
+	{ "Go Back", 26, "Sends one power back along its own path for 4s.", { op = "mod", on = "target", mod = "rewind", dur = 4 } },
 	{ "stability", 0.2 },
-	"Lost Moment|bolt:none;Undo|heal:none;Never Happened|blast:reverse"
+	"Time Shot|bolt:none;Undo|heal:none;Big Rewind|blast:reverse"
 )
 W(
 	"ProbabilityBloom",
-	"Probability Bloom",
-	"Bloom",
+	"Future",
+	"Dream",
 	"Rare",
 	"MY",
-	"flower",
-	"FF9EDB",
-	"9FF3FF",
+	"crystalball",
+	"B79CFF",
+	"FF9ED0",
 	"eight",
 	"body",
-	"Every petal is a different tomorrow.",
+	"It shows what will happen next.",
 	{
-		"Likely Futures",
+		"See The Future",
 		28,
-		"Draws three possible paths and marks the likeliest for 8s.",
+		"Shows three possible paths and marks the likeliest for 8s.",
 		{ op = "reveal", what = "path", r = 220, dur = 8 },
 	},
 	{ "radius", 0.16 },
-	"Maybe|volley:none;Best Odds|shield:haste;All Outcomes|volley:slow"
+	"Guess Shots|volley:none;Lucky Shield|shield:haste;All At Once|volley:slow"
 )
 W(
 	"LivingShadow",
-	"Living Shadow",
+	"Shadow",
 	"Echo",
 	"Rare",
 	"FY",
 	"shade",
-	"2B2D52",
-	"FF9EC4",
+	"6A5FC0",
+	"FF9ED0",
 	"dash",
 	"body",
-	"Mostly friendly. Entirely underfoot.",
+	"It follows you everywhere. It is friendly.",
 	{
-		"Good Boy",
+		"Shadow Hold",
 		32,
-		"A shadow companion holds onto one power, slowing it and stopping recovery for 9s.",
+		"A shadow friend holds one power, slowing it and stopping recovery for 9s.",
 		{ op = "mod", on = "target", mod = "slow", pow = 0.5, dur = 9 },
 		{ op = "mod", on = "target", mod = "still", dur = 9 },
 	},
 	{ "still", 1 },
-	"Shadow Paw|bolt:none;Fetch|pull:none;The Pack|summon:slow"
+	"Shadow Punch|bolt:none;Shadow Grab|pull:none;Shadow Friends|summon:slow"
 )
 W(
 	"CloudWeaver",
-	"Cloud Weaver",
+	"Cloud",
 	"Dream",
 	"Rare",
 	"MO",
@@ -556,36 +496,21 @@ W(
 	"BFD9FF",
 	"drift",
 	"body",
-	"Knits weather out of nothing in particular.",
-	{ "Lookout", 30, "Weaves a cloud platform under your aim point for 25s.", { op = "platform", dur = 25, size = 16 } },
+	"Soft, white and good to stand on.",
+	{ "Cloud Step", 30, "Makes a cloud platform under your aim point for 25s.", { op = "platform", dur = 25, size = 16 } },
 	{ "range", 0.14 },
-	"Puff|bolt:push;Cloud Step|leap:none;Overcast|field:blind"
+	"Puff|bolt:push;Cloud Jump|leap:none;Thick Fog|field:blind"
 )
-W(
-	"SecretFrequency",
-	"Secret Frequency",
-	"Echo",
-	"Rare",
-	"YC",
-	"wisp",
-	"FF8AD8",
-	"8CF0D2",
-	"eight",
-	"frequency",
-	"Broadcasts on a channel you haven't found yet.",
-	{
-		"Sweep",
-		28,
-		"Reveals hidden powers and tunes your next 5 shots.",
-		{ op = "reveal", what = "hidden", r = 220, dur = 10 },
-		{ op = "shots", mod = "tune", n = 5, pow = 0, dur = 20 },
-	},
-	{ "tune", 1 },
-	"Ping|bolt:none;Jammer|field:silence;Dead Air|nova:silence"
-)
+W("SecretFrequency", "Radar", "Echo", "Rare", "YC", "radar", "5FA8FF", "FF7FB0", "eight", "frequency", "Beep. Beep. It found something.", {
+	"Scan",
+	28,
+	"Reveals hidden powers and tunes your next 5 shots.",
+	{ op = "reveal", what = "hidden", r = 220, dur = 10 },
+	{ op = "shots", mod = "tune", n = 5, pow = 0, dur = 20 },
+}, { "tune", 1 }, "Ping|bolt:none;Jam Signal|field:silence;Signal Off|nova:silence")
 W(
 	"MirrorHunger",
-	"Mirror Hunger",
+	"Mirror",
 	"Mirror",
 	"Rare",
 	"C",
@@ -594,430 +519,295 @@ W(
 	"FF7FA8",
 	"zigzag",
 	"weakpoint",
-	"Eats what you didn't mean to give it.",
+	"What you throw at it comes back.",
 	{
-		"Feed on Failure",
+		"Save Misses",
 		36,
-		"For 20s, near misses are banked. Your next hit releases them (5 at most).",
+		"For 20s, near misses are saved. Your next hit uses them all (5 at most).",
 		{ op = "shots", mod = "bank", n = 5, pow = 0.28, dur = 20 },
 	},
 	{ "crit", 0.22 },
-	"Bite|bolt:drain;Swallow|shield:none;Feeding Glass|beam:drain"
+	"Mirror Bite|bolt:drain;Mirror Shield|shield:none;Mirror Beam|beam:drain"
 )
 W(
 	"ClockworkKoi",
-	"Clockwork Koi",
+	"Battery",
 	"Clockwork",
 	"Rare",
 	"KO",
-	"fish",
-	"FF9E5E",
-	"FFE2A8",
+	"battery",
+	"3FD07A",
+	"FFF3A0",
 	"swim",
 	"rhythm",
-	"Its scales click over at midnight.",
-	{ "Gear Shift", 28, "+35% capture energy for 8s.", { op = "buff", stat = "energy", mul = 1.35, dur = 8 } },
+	"Fully charged and ready to go.",
+	{ "Power Up", 28, "+35% capture energy for 8s.", { op = "buff", stat = "energy", mul = 1.35, dur = 8 } },
 	{ "energy", 0.14 },
-	"Scale Shot|volley:none;Whirlpool|field:pull;Golden Hour|beam:burn"
+	"Spark Shots|volley:none;Power Pull|field:pull;Hot Beam|beam:burn"
 )
 W(
 	"GlacierHeart",
-	"Glacier Heart",
+	"Iceberg",
 	"Frost",
 	"Rare",
 	"CO",
-	"snowheart",
-	"9FE3FF",
-	"FFFFFF",
+	"iceberg",
+	"A6E6FF",
+	"3C9BE8",
 	"hover",
 	"charge",
-	"Beats once a year. You can feel it from here.",
-	{ "Deep Freeze", 30, "Freezes every power near your aim point for 3.5s.", { op = "mod", on = "area", mod = "stop", r = 34, dur = 3.5 } },
+	"What you see is only the top.",
+	{ "Freeze All", 30, "Freezes every power near your aim point for 3.5s.", { op = "mod", on = "area", mod = "stop", r = 34, dur = 3.5 } },
 	{ "chill", 0.26 },
-	"Ice Lance|beam:freeze;Ice Wall|wall:none;Absolute Zero|blast:freeze"
+	"Ice Beam|beam:freeze;Ice Wall|wall:none;Iceberg Crash|blast:freeze"
 )
-W("LostKite", "Lost Kite", "Fold", "Rare", "MF", "kite", "FF8E72", "FFF1DE", "comet", "body", "Still looking for the hand that let go.", {
-	"Tail Wind",
+W("LostKite", "Kite", "Fold", "Rare", "MF", "kite", "FF8E72", "FFF1DE", "comet", "body", "It loves windy days.", {
+	"Strong Wind",
 	26,
 	"+60% movement speed for 8s and your shots reach further.",
 	{ op = "buff", stat = "speed", mul = 1.6, dur = 8 },
 	{ op = "buff", stat = "range", mul = 1.2, dur = 8 },
-}, { "handling", 0.22 }, "String Snap|bolt:slow;Tail Wind|dash:haste;Updraft|blast:lift")
-W(
-	"MossGolem",
-	"Moss Idol",
-	"Bloom",
-	"Rare",
-	"F",
-	"mask",
-	"8FBF7A",
-	"E8D9A8",
-	"burrow",
-	"body",
-	"The forest wears it on formal occasions.",
-	{
-		"Old Growth",
-		30,
-		"Lifts buried powers out of the ground and holds them for 4s.",
-		{ op = "mod", on = "area", mod = "lift", r = 50, pow = 20, dur = 6 },
-		{ op = "mod", on = "area", mod = "slow", r = 50, pow = 0.6, dur = 6 },
-	},
-	{ "still", 1 },
-	"Moss Fist|cone:push;Bark Skin|shield:none;Overgrowth|field:root"
-)
+}, { "handling", 0.22 }, "String Shot|bolt:slow;Wind Dash|dash:haste;Wind Lift|blast:lift")
+W("MossGolem", "Tree", "Bloom", "Rare", "F", "tree", "5FC46A", "FF6B6B", "burrow", "body", "Old, strong and full of apples.", {
+	"Dig Up",
+	30,
+	"Lifts buried powers out of the ground and holds them for 4s.",
+	{ op = "mod", on = "area", mod = "lift", r = 50, pow = 20, dur = 6 },
+	{ op = "mod", on = "area", mod = "slow", r = 50, pow = 0.6, dur = 6 },
+}, { "still", 1 }, "Branch Punch|cone:push;Bark Shield|shield:none;Root Field|field:root")
 
 ---------------------------------------------------------------- EPIC
-W(
-	"RealityStitch",
-	"Reality Stitch",
-	"Rift",
-	"Epic",
-	"YC",
-	"stitch",
-	"7C9BFF",
-	"FF7FA8",
-	"blink",
-	"body",
-	"A single thread holding two places together.",
-	{
-		"Two Points",
-		34,
-		"Marks two points. For 14s your shots can enter one and leave the other.",
-		{ op = "portal", kind = "pair", dur = 14 },
-	},
-	{ "redirect", 0.4 },
-	"Needle|beam:none;Pull Thread|pull:root;Sew Shut|field:root"
-)
+W("RealityStitch", "Portal", "Rift", "Epic", "YC", "portal", "7C9BFF", "FF7FA8", "blink", "body", "One step here, one step there.", {
+	"Two Portals",
+	34,
+	"Marks two points. For 14s your shots can enter one and leave the other.",
+	{ op = "portal", kind = "pair", dur = 14 },
+}, { "redirect", 0.4 }, "Portal Shot|beam:none;Portal Pull|pull:root;Portal Trap|field:root")
 W(
 	"EchoThief",
-	"Echo Thief",
+	"Copycat",
 	"Echo",
 	"Epic",
 	"YF",
-	"mask",
-	"8CF0D2",
-	"2B2D52",
+	"cat",
+	"FFB35C",
+	"4A3F8C",
 	"dash",
 	"illusion",
-	"Wears your last idea a little too well.",
-	{ "Stolen Echo", 30, "Repeats your last ability at 65% strength.", { op = "echo", pow = 0.65 } },
+	"It copies everything you do.",
+	{ "Copy Ability", 30, "Repeats your last ability at 65% strength.", { op = "echo", pow = 0.65 } },
 	{ "double", 0.28 },
-	"Copycat|bolt:none;Pickpocket|dash:drain;Stolen Finale|nova:weaken"
+	"Copy Shot|bolt:none;Steal|dash:drain;Big Copy|nova:weaken"
 )
 W(
 	"FrozenEcho",
-	"Frozen Echo",
+	"Snowman",
 	"Frost",
 	"Epic",
 	"CK",
-	"snowheart",
-	"CFF4FF",
-	"8CF0D2",
+	"snowman",
+	"BFF0FF",
+	"FF5C6E",
 	"comet",
 	"weakpoint",
-	"A sound that stopped halfway.",
+	"Made of three snowballs and one carrot.",
 	{
-		"Held Note",
+		"Build A Snowman",
 		32,
-		"Leaves a frozen copy of the target for 6s. Hitting the copy counts.",
+		"A snowman copy of the target stays for 6s. Hitting it counts.",
 		{ op = "mod", on = "target", mod = "ghost", dur = 6, pow = 0.7 },
 	},
 	{ "chill", 0.32 },
-	"Frozen Note|bolt:freeze;Icy Double|summon:slow;Final Chord|nova:freeze"
+	"Snowball|bolt:freeze;Snowman Friend|summon:slow;Snow Bomb|nova:freeze"
 )
 W(
 	"PhantomAnchor",
-	"Phantom Anchor",
+	"Magnet",
 	"Gravity",
 	"Epic",
 	"OF",
-	"anchor",
-	"A98BFF",
-	"5FD6E8",
+	"magnet",
+	"FF4D5E",
+	"EEF2FF",
 	"orbit",
 	"body",
-	"Holds down ships that never existed.",
+	"It pulls you close and does not let go.",
 	{
-		"Drop Anchor",
+		"Magnet Lock",
 		30,
-		"Pins one power to a point; it can only circle for 8s.",
+		"Holds one power near a point; it can only circle for 8s.",
 		{ op = "mod", on = "target", mod = "anchor", pow = 9, dur = 8 },
 	},
 	{ "still", 1 },
-	"Chain Hook|bolt:pull;Moor|trap:root;Abyssal Drop|blast:slow"
+	"Magnet Pull|bolt:pull;Magnet Trap|trap:root;Metal Crash|blast:slow"
 )
-W(
-	"ColorEater",
-	"Color Eater",
-	"Mirror",
-	"Epic",
-	"CY",
-	"mask",
-	"EDEDED",
-	"FF5C8A",
-	"drift",
-	"glimmer",
-	"The world is grey because it is hungry.",
-	{
-		"Drain the Palette",
-		30,
-		"Colour leaves the world for 9s. Everything hidden doesn't.",
-		{ op = "reveal", what = "hidden", r = 260, dur = 9 },
-		{ op = "reveal", what = "weak", r = 260, dur = 9 },
-	},
-	{ "reveal", 1 },
-	"Bleach|bolt:blind;Greyscale|field:blind;Hungry Canvas|beam:drain"
-)
-W(
-	"LastLight",
-	"Last Light",
-	"Radiant",
-	"Epic",
-	"KO",
-	"lantern",
-	"FFB45C",
-	"FFF1C9",
-	"drift",
-	"body",
-	"Stays on for whoever is still out there.",
-	{
-		"One More Chance",
-		34,
-		"Powers about to escape stay 12s longer and stop recovering.",
-		{ op = "mod", on = "area", mod = "extend", r = 120, dur = 12 },
-		{ op = "mod", on = "area", mod = "still", r = 120, dur = 12 },
-	},
-	{ "energy", 0.18 },
-	"Ember|bolt:burn;Keep Going|heal:haste;Last Stand|nova:burn"
-)
-W(
-	"GravityBlossom",
-	"Gravity Blossom",
-	"Bloom",
-	"Epic",
-	"FO",
-	"flower",
-	"C39BFF",
-	"9BE870",
-	"spiral",
-	"shield",
-	"Opens downward, toward everything.",
-	{
-		"Unfurl",
-		32,
-		"A growing field bends all movement around your aim point for 9s.",
-		{ op = "mod", on = "area", mod = "orbit", r = 60, pow = 20, dur = 9 },
-		{ op = "mod", on = "area", mod = "open", r = 60, dur = 5 },
-	},
-	{ "radius", 0.24 },
-	"Seed Orbit|bolt:pull;Petal Guard|shield:none;Gravity Garden|field:lift"
-)
-W("WanderingDoor", "Wandering Door", "Rift", "Epic", "YK", "portal", "FF9E5E", "7C9BFF", "comet", "body", "Knocks before you do.", {
-	"Ajar",
+W("ColorEater", "Paint", "Mirror", "Epic", "CY", "palette", "FF5C8A", "7FE0FF", "drift", "glimmer", "Every color you can think of.", {
+	"No Color",
+	30,
+	"The world turns grey for 9s. Hidden things keep their color.",
+	{ op = "reveal", what = "hidden", r = 260, dur = 9 },
+	{ op = "reveal", what = "weak", r = 260, dur = 9 },
+}, { "reveal", 1 }, "Paint Shot|bolt:blind;Grey Zone|field:blind;Color Drain|beam:drain")
+W("LastLight", "Fire", "Radiant", "Epic", "KO", "flame", "FF6A2A", "FFD84A", "drift", "body", "Hot, bright and always hungry.", {
+	"Keep Burning",
+	34,
+	"Powers about to escape stay 12s longer and stop recovering.",
+	{ op = "mod", on = "area", mod = "extend", r = 120, dur = 12 },
+	{ op = "mod", on = "area", mod = "still", r = 120, dur = 12 },
+}, { "energy", 0.18 }, "Fireball|bolt:burn;Warm Up|heal:haste;Fire Burst|nova:burn")
+W("GravityBlossom", "Gravity", "Gravity", "Epic", "FO", "moon", "A98BFF", "FFB35C", "spiral", "shield", "What goes up may stay up.", {
+	"Gravity Field",
 	32,
-	"A drifting door bends shots that enter it toward the nearest power for 14s.",
+	"A growing field bends all movement around your aim point for 9s.",
+	{ op = "mod", on = "area", mod = "orbit", r = 60, pow = 20, dur = 9 },
+	{ op = "mod", on = "area", mod = "open", r = 60, dur = 5 },
+}, { "radius", 0.24 }, "Gravity Shot|bolt:pull;Gravity Shield|shield:none;Float Zone|field:lift")
+W("WanderingDoor", "Magic Door", "Rift", "Epic", "YK", "door", "5B6BD6", "FFD98A", "comet", "body", "Knock knock. Where will it open?", {
+	"Open Door",
+	32,
+	"A floating door bends shots toward the nearest power for 14s.",
 	{ op = "portal", kind = "wander", dur = 14 },
-}, { "redirect", 0.55 }, "Doorstop|bolt:push;Slip Through|blink:none;Slam|cone:silence")
-W(
-	"NebulaRay",
-	"Nebula Ray",
-	"Tide",
-	"Epic",
-	"O",
-	"ray",
-	"5B7CFF",
-	"FF9EDB",
-	"swim",
-	"weakpoint",
-	"Glides through the dark between two waves.",
-	{
-		"Slipstream",
-		28,
-		"Your next 4 shots pass through scenery and hit 15% harder.",
-		{ op = "shots", mod = "pierce", n = 4, pow = 0.15, dur = 16 },
-	},
-	{ "pierce", 1 },
-	"Sting|beam:slow;Glide|dash:none;Star Current|cone:lift"
-)
+}, { "redirect", 0.55 }, "Door Knock|bolt:push;Door Step|blink:none;Door Slam|cone:silence")
+W("NebulaRay", "Shark", "Tide", "Epic", "O", "shark", "4C7FC4", "2C5AA0", "swim", "weakpoint", "The fastest swimmer in the sky.", {
+	"Shark Speed",
+	28,
+	"Your next 4 shots pass through scenery and hit 15% harder.",
+	{ op = "shots", mod = "pierce", n = 4, pow = 0.15, dur = 16 },
+}, { "pierce", 1 }, "Shark Bite|beam:slow;Shark Dash|dash:none;Big Splash|cone:lift")
 
 ---------------------------------------------------------------- LEGENDARY
 W(
 	"DimensionNeedle",
-	"Dimension Needle",
+	"Laser",
 	"Rift",
 	"Legendary",
 	"YV",
-	"needle",
-	"9FB6FF",
-	"FFFFFF",
+	"laser",
+	"FF3B5C",
+	"5A6488",
 	"dash",
 	"charge",
-	"Thin enough to pass between two ideas.",
+	"A red beam that goes through anything.",
 	{
-		"Thread the World",
+		"Super Laser",
 		34,
 		"Your next 3 charged shots ignore walls, shields and phases.",
 		{ op = "shots", mod = "pierce", n = 3, pow = 0.45, dur = 20 },
 		{ op = "mod", on = "target", mod = "open", dur = 6 },
 	},
 	{ "pierce", 1 },
-	"Pinprick|beam:none;Pass Through|dash:none;Thread the World|beam:silence"
+	"Laser Beam|beam:none;Laser Dash|dash:none;Giant Laser|beam:silence"
 )
 W(
 	"InfiniteFold",
-	"Infinite Fold",
-	"Fold",
+	"Teleport",
+	"Rift",
 	"Legendary",
 	"YV",
-	"impossible",
-	"FFF1DE",
-	"B98CFF",
+	"swirl",
+	"6BE8FF",
+	"B07BFF",
 	"blink",
 	"body",
-	"The corridor is shorter on the inside.",
-	{ "Shortcut", 20, "Folds the distance: step to the ground you are aiming at (160 studs).", { op = "fold", range = 160 } },
+	"Here. No, there!",
+	{ "Blink", 20, "Teleport to the ground you are aiming at (160 studs).", { op = "fold", range = 160 } },
 	{ "range", 0.24 },
-	"Fold Edge|bolt:none;Shortcut|blink:haste;Endless Corridor|field:reverse"
+	"Teleport Shot|bolt:none;Teleport Step|blink:haste;Turn Around|field:reverse"
 )
-W(
-	"HollowSun",
-	"Hollow Sun",
-	"Radiant",
-	"Legendary",
-	"KV",
-	"sun",
-	"FFB93B",
-	"3A1F5C",
-	"hover",
-	"weakpoint",
-	"Warm on the outside. Ask about the inside.",
-	{
-		"False Dawn",
-		36,
-		"A miniature sun pulls light-lovers in and invites one to appear.",
-		{ op = "mod", on = "area", mod = "pull", r = 80, pow = 0.9, dur = 9, family = "Radiant" },
-		{ op = "lure", family = "Radiant" },
-	},
-	{ "energy", 0.24 },
-	"Solar Flick|bolt:burn;Corona|nova:burn;Sunfall|blast:burn"
-)
+W("HollowSun", "Sun", "Radiant", "Legendary", "KV", "sun", "FFB52E", "FFE27A", "hover", "weakpoint", "Big, warm and smiling.", {
+	"Small Sun",
+	36,
+	"A small sun pulls light powers in and calls one to appear.",
+	{ op = "mod", on = "area", mod = "pull", r = 80, pow = 0.9, dur = 9, family = "Radiant" },
+	{ op = "lure", family = "Radiant" },
+}, { "energy", 0.24 }, "Sun Shot|bolt:burn;Sun Ring|nova:burn;Sun Drop|blast:burn")
 W(
 	"DreamLeak",
-	"Dream Leak",
+	"Dream",
 	"Dream",
 	"Legendary",
 	"OM",
-	"cloud",
-	"F6B6FF",
-	"9FF3FF",
+	"rainbow",
+	"FFD6F2",
+	"FFE27A",
 	"drift",
 	"glimmer",
-	"Someone, somewhere, is about to wake up.",
+	"A rainbow from last night's dream.",
 	{
-		"Seep",
+		"Call A Dream",
 		45,
-		"Invites one dream-touched power into this place.",
+		"Calls one dream power into this place.",
 		{ op = "lure", family = "Dream" },
 		{ op = "reveal", what = "hidden", r = 200, dur = 8 },
 	},
 	{ "bounty", 0.12 },
-	"Drowse|bolt:slow;Sleepwalk|field:reverse;Waking Dream|nova:lift",
+	"Sleepy Shot|bolt:slow;Dream Walk|field:reverse;Dream Lift|nova:lift",
 	{ nightBias = true }
 )
-W(
-	"FracturedVoice",
-	"Fractured Voice",
-	"Echo",
-	"Legendary",
-	"YV",
-	"shardchoir",
-	"8CF0D2",
-	"E9E4FF",
-	"stutter",
-	"frequency",
-	"Says everything at once, in the wrong order.",
-	{
-		"Call and Answer",
-		32,
-		"Three echoes sweep outward, revealing the hidden and chaining your next 2 hits.",
-		{ op = "reveal", what = "hidden", r = 300, dur = 10 },
-		{ op = "shots", mod = "chain", n = 2, pow = 0.6, dur = 15 },
-	},
-	{ "chain", 0.3 },
-	"Shard Note|volley:none;Broken Chorus|cone:silence;Every Word|nova:silence"
-)
-W(
-	"AuroraStag",
-	"Aurora Stag",
-	"Frost",
-	"Legendary",
-	"FC",
-	"stag",
-	"9FF3FF",
-	"9BE870",
-	"comet",
-	"quiet",
-	"Winter follows it at a respectful distance.",
-	{
-		"Northern Hush",
-		34,
-		"Freezes a wide area for 3s and calms everything in it.",
-		{ op = "mod", on = "area", mod = "stop", r = 55, dur = 3 },
-		{ op = "mod", on = "area", mod = "calm", r = 90, dur = 12 },
-	},
-	{ "chill", 0.4 },
-	"Antler Frost|cone:freeze;Winter Charge|dash:freeze;Northern Lights|field:freeze"
-)
+W("FracturedVoice", "Scream", "Echo", "Legendary", "YV", "megaphone", "FF7B4D", "FFE27A", "stutter", "frequency", "AAAAAAAH!", {
+	"Loud Call",
+	32,
+	"Three echoes sweep outward, revealing the hidden and chaining your next 2 hits.",
+	{ op = "reveal", what = "hidden", r = 300, dur = 10 },
+	{ op = "shots", mod = "chain", n = 2, pow = 0.6, dur = 15 },
+}, { "chain", 0.3 }, "Sound Shots|volley:none;Scream|cone:silence;Super Scream|nova:silence")
+W("AuroraStag", "Snow Deer", "Frost", "Legendary", "FC", "stag", "9FF3FF", "9BE870", "comet", "quiet", "Where it walks, winter follows.", {
+	"Winter Calm",
+	34,
+	"Freezes a wide area for 3s and calms everything in it.",
+	{ op = "mod", on = "area", mod = "stop", r = 55, dur = 3 },
+	{ op = "mod", on = "area", mod = "calm", r = 90, dur = 12 },
+}, { "chill", 0.4 }, "Snow Blast|cone:freeze;Snow Charge|dash:freeze;Northern Lights|field:freeze")
 W(
 	"MidnightCarousel",
-	"Midnight Carousel",
+	"Spinner",
 	"Clockwork",
 	"Legendary",
 	"KV",
-	"carousel",
-	"FF7FA8",
-	"FFD777",
+	"top",
+	"FF5C8A",
+	"FFD24A",
 	"orbit",
 	"rhythm",
-	"The music stops when you stop looking.",
+	"It spins and spins and never falls.",
 	{
-		"Go Around",
+		"Spin Around",
 		34,
 		"Powers nearby circle in time; +40% energy while they do.",
 		{ op = "mod", on = "area", mod = "orbit", r = 60, pow = 18, dur = 8 },
 		{ op = "buff", stat = "energy", mul = 1.4, dur = 8 },
 	},
 	{ "recharge", 0.24 },
-	"Brass Ring|bolt:push;Merry-Go|dash:none;Last Waltz|field:pull"
+	"Spin Shot|bolt:push;Spin Dash|dash:none;Spin Pull|field:pull"
 )
 
 ---------------------------------------------------------------- MYTHICAL
 W(
 	"TheUnwritten",
-	"The Unwritten",
+	"Magic",
 	"Fold",
 	"Mythical",
 	"MFCKOYV",
-	"book",
-	"FFF9EC",
-	"B98CFF",
+	"magichat",
+	"5A4DC0",
+	"FF7FC8",
 	"drift",
 	"body",
-	"It is waiting to see what you do next.",
-	{ "Your Next Line", 32, "Becomes whatever your hunting style needs most right now.", { op = "adaptive" } },
+	"Nobody knows what comes out of the hat.",
+	{ "Magic Trick", 32, "Becomes whatever your hunting style needs most right now.", { op = "adaptive" } },
 	{ "adaptive", 0.2 },
-	"First Draft|bolt:none;Rewrite|heal:haste;The End|blast:silence"
+	"Magic Shot|bolt:none;Magic Heal|heal:haste;Magic Bomb|blast:silence"
 )
-W("LeviathanSeed", "Leviathan Seed", "Tide", "Mythical", "O", "serpent", "2E7FBF", "9FF3FF", "swim", "weakpoint", "Small now.", {
-	"Pressure",
+W("LeviathanSeed", "Octopus", "Tide", "Mythical", "O", "octopus", "8A4DDB", "FFA3C4", "swim", "weakpoint", "Eight arms, one big hug.", {
+	"Deep Water",
 	36,
 	"Drags the whole area under: heavy pull and 50% slow for 8s.",
 	{ op = "mod", on = "area", mod = "pull", r = 90, pow = 0.8, dur = 8 },
 	{ op = "mod", on = "area", mod = "slow", r = 90, pow = 0.5, dur = 8 },
-}, { "energy", 0.32 }, "Tail Whip|cone:push;Riptide|pull:slow;Deep Pressure|field:drain")
+}, { "energy", 0.32 }, "Arm Slap|cone:push;Eight Arms|pull:slow;Ink Cloud|field:drain")
 W(
 	"ParadoxCrown",
-	"Paradox Crown",
+	"Time King",
 	"Chrono",
 	"Mythical",
 	"KV",
@@ -1026,112 +816,82 @@ W(
 	"7A5CFF",
 	"blink",
 	"illusion",
-	"Inherited by its own ancestor.",
+	"He rules yesterday and tomorrow.",
 	{
-		"Before and After",
+		"Rewind All",
 		38,
 		"Rewinds every power near your aim point, then holds it.",
 		{ op = "mod", on = "area", mod = "rewind", r = 60, dur = 4 },
 		{ op = "mod", on = "area", mod = "stop", r = 60, dur = 2.5, delay = 4 },
 	},
 	{ "crit", 0.4 },
-	"Royal Second|bolt:slow;Abdicate|blink:haste;Paradox|blast:reverse"
+	"King Shot|bolt:slow;King Step|blink:haste;Time Flip|blast:reverse"
 )
 W(
 	"GlassCathedral",
-	"Glass Cathedral",
+	"Diamond",
 	"Mirror",
 	"Mythical",
 	"CV",
-	"cathedral",
-	"BFEFFF",
-	"FFB6E1",
+	"diamond",
+	"6FE3FF",
+	"FFFFFF",
 	"hover",
 	"mirror",
-	"You cannot hit it. Its reflection is another matter.",
+	"The hardest and shiniest of them all.",
 	{
-		"Stained Light",
+		"Split Shots",
 		36,
 		"Your next 4 hits split toward two more powers.",
 		{ op = "shots", mod = "chain", n = 4, pow = 0.75, dur = 18 },
 		{ op = "reveal", what = "weak", r = 200, dur = 12 },
 	},
 	{ "redirect", 0.8 },
-	"Pane|volley:none;Mirror Nave|shield:none;Shatterlight|nova:blind"
+	"Diamond Shots|volley:none;Diamond Shield|shield:none;Diamond Flash|nova:blind"
 )
 
 ---------------------------------------------------------------- CELESTIAL
 W(
 	"SleepingGalaxy",
-	"Sleeping Galaxy",
+	"Galaxy",
 	"Dream",
 	"Celestial",
 	"OV",
 	"galaxy",
-	"5B4BBF",
-	"FFD1FF",
+	"8A6BFF",
+	"FFD9F2",
 	"spiral",
 	"glimmer",
-	"A hundred billion stars, snoring.",
+	"A hundred billion stars in one power.",
 	{
-		"Shared Dream",
+		"Star Sleep",
 		40,
 		"All powers in a huge area slow by 60% and reveal themselves for 9s.",
 		{ op = "mod", on = "area", mod = "slow", r = 140, pow = 0.6, dur = 9 },
 		{ op = "reveal", what = "hidden", r = 260, dur = 9 },
 	},
 	{ "radius", 0.4 },
-	"Star Drift|summon:none;Lullaby|field:slow;Heat Death|nova:freeze"
+	"Star Friends|summon:none;Sleep Zone|field:slow;Galaxy Freeze|nova:freeze"
 )
-W(
-	"WhiteDwarf",
-	"White Dwarf",
-	"Gravity",
-	"Celestial",
-	"V",
-	"star",
-	"FFFFFF",
-	"9FF3FF",
-	"orbit",
-	"charge",
-	"A teaspoon of it would ruin the table.",
-	{
-		"Event Horizon",
-		40,
-		"Nothing nearby can leave: powers are pinned around one point for 9s.",
-		{ op = "mod", on = "area", mod = "anchor", r = 70, pow = 10, dur = 9 },
-	},
-	{ "energy", 0.42 },
-	"Dense Shot|bolt:push;Collapse|pull:root;Supernova|blast:push"
-)
-W(
-	"TheLongNote",
-	"The Long Note",
-	"Echo",
-	"Celestial",
-	"YV",
-	"ribbon",
-	"8CF0D2",
-	"FFF3C4",
-	"eight",
-	"frequency",
-	"It started before you were born. It is nearly done.",
-	{
-		"Sustain",
-		40,
-		"+60% energy and +60% recharge for 9s, then the song breathes.",
-		{ op = "buff", stat = "energy", mul = 1.6, dur = 9 },
-		{ op = "buff", stat = "recharge", mul = 1.6, dur = 9 },
-		{ op = "debt", stat = "recharge", mul = 0.7, dur = 4, after = 9 },
-	},
-	{ "double", 0.45 },
-	"Hum|beam:none;Resonate|field:weaken;Final Cadence|nova:silence"
-)
+W("WhiteDwarf", "Star", "Gravity", "Celestial", "V", "star", "FFE27A", "FFF6D8", "orbit", "charge", "A real star, small enough to catch.", {
+	"No Escape",
+	40,
+	"Nothing nearby can leave: powers are pinned around one point for 9s.",
+	{ op = "mod", on = "area", mod = "anchor", r = 70, pow = 10, dur = 9 },
+}, { "energy", 0.42 }, "Star Shot|bolt:push;Star Pull|pull:root;Star Explosion|blast:push")
+W("TheLongNote", "Music", "Echo", "Celestial", "YV", "note", "5FD6A8", "FF9ED0", "eight", "frequency", "The song that never ends.", {
+	"Long Song",
+	40,
+	"+60% energy and +60% recharge for 9s, then a short rest.",
+	{ op = "buff", stat = "energy", mul = 1.6, dur = 9 },
+	{ op = "buff", stat = "recharge", mul = 1.6, dur = 9 },
+	{ op = "debt", stat = "recharge", mul = 0.7, dur = 4, after = 9 },
+}, { "double", 0.45 }, "Sound Beam|beam:none;Music Zone|field:weaken;Last Song|nova:silence")
 
 ---------------------------------------------------------------- ANOMALY
 W(
 	"ErrorChild",
-	"Error Child",
+	"Glitch",
 	"Rift",
 	"Anomaly",
 	"YV",
@@ -1140,125 +900,94 @@ W(
 	"3BE8FF",
 	"blink",
 	"phase",
-	"Two of its sides are on the inside of a different room.",
+	"Oops. This was not supposed to be here.",
 	{
-		"Undefined",
+		"Break The Rules",
 		42,
 		"Your next 5 shots ignore every rule a power has.",
 		{ op = "shots", mod = "pierce", n = 5, pow = 0.5, dur = 16 },
 		{ op = "mod", on = "area", mod = "open", r = 80, dur = 8 },
 	},
 	{ "pierce", 1 },
-	"Null Shot|bolt:reverse;Clip|blink:none;Overflow|volley:reverse"
+	"Glitch Shot|bolt:reverse;Glitch Step|blink:none;Glitch Storm|volley:reverse"
 )
-W(
-	"UpsideMoon",
-	"Upside Moon",
-	"Gravity",
-	"Anomaly",
-	"FV",
-	"moon",
-	"CFC4FF",
-	"FF6B4A",
-	"tide",
-	"coop",
-	"Tides go out when it looks at you.",
-	{
-		"Low Tide",
-		42,
-		"Raises everything in a vast area and leaves it hanging for 8s.",
-		{ op = "mod", on = "area", mod = "lift", r = 130, pow = 30, dur = 8 },
-		{ op = "mod", on = "area", mod = "slow", r = 130, pow = 0.5, dur = 8 },
-	},
-	{ "energy", 0.45 },
-	"Moonrock|blast:none;Low Gravity|field:lift;Moonfall|blast:root"
-)
+W("UpsideMoon", "Moon", "Gravity", "Anomaly", "FV", "crescent", "FFF0B8", "9FB8FF", "tide", "coop", "It lights up the night.", {
+	"Zero Gravity",
+	42,
+	"Raises everything in a vast area and leaves it hanging for 8s.",
+	{ op = "mod", on = "area", mod = "lift", r = 130, pow = 30, dur = 8 },
+	{ op = "mod", on = "area", mod = "slow", r = 130, pow = 0.5, dur = 8 },
+}, { "energy", 0.45 }, "Moon Rock|blast:none;Low Gravity|field:lift;Moon Drop|blast:root")
 
 ---------------------------------------------------------------- SECRET (puzzle or event gated)
 W(
 	"ReflectedOne",
-	"The Reflected One",
+	"Invisible",
 	"Mirror",
 	"Secret",
 	"C",
-	"shade",
-	"E9F9FF",
-	"7FD9FF",
+	"invisible",
+	"DDEBFF",
+	"8C6BD6",
 	"drift",
 	"mirror",
-	"There is nobody standing next to you.",
+	"You can only see its clothes.",
 	{
-		"Behind You",
+		"Sneak Behind",
 		38,
 		"Steps through the nearest reflection: +80% crit energy for 10s.",
 		{ op = "buff", stat = "crit", mul = 1.8, dur = 10 },
 		{ op = "reveal", what = "real", r = 260, dur = 12 },
 	},
 	{ "crit", 0.6 },
-	"Not Me|blink:none;Copy|summon:none;Which One|field:blind",
+	"Disappear|blink:none;Fake Copies|summon:none;Can't See Me|field:blind",
 	{ secret = "CoastMirrorAlign" }
 )
-W(
-	"GardenersKey",
-	"The Gardener's Key",
-	"Bloom",
-	"Secret",
-	"M",
-	"key",
-	"FFE58A",
-	"7DBE6A",
-	"hover",
-	"quiet",
-	"Somebody planted a door here once.",
-	{
-		"Unlock",
-		36,
-		"Opens every shield nearby for 8s and calms the area.",
-		{ op = "mod", on = "area", mod = "open", r = 140, dur = 8 },
-		{ op = "mod", on = "area", mod = "calm", r = 140, dur = 12 },
-	},
-	{ "bounty", 0.25 },
-	"Turn|beam:root;Locked|trap:root;Every Door|nova:silence",
-	{ secret = "MeadowTrail" }
-)
+W("GardenersKey", "Golden Key", "Bloom", "Secret", "M", "key", "FFE58A", "7DBE6A", "hover", "quiet", "It opens every lock there is.", {
+	"Unlock",
+	36,
+	"Opens every shield nearby for 8s and calms the area.",
+	{ op = "mod", on = "area", mod = "open", r = 140, dur = 8 },
+	{ op = "mod", on = "area", mod = "calm", r = 140, dur = 12 },
+}, { "bounty", 0.25 }, "Key Beam|beam:root;Lock|trap:root;Open All|nova:silence", { secret = "MeadowTrail" })
 W(
 	"ThirteenthHour",
-	"The Thirteenth Hour",
+	"Time Stop",
 	"Chrono",
 	"Secret",
 	"K",
 	"clockface",
-	"FFE2A8",
-	"2B2D52",
+	"FFF1DA",
+	"FF5C6E",
 	"stutter",
 	"rhythm",
-	"Between twelve and one there is a small room.",
+	"Everybody freezes. Except you.",
 	{
-		"Overtime",
+		"Stop Time",
 		40,
 		"Time stops for powers around you for 4s. You keep going.",
 		{ op = "mod", on = "area", mod = "stop", r = 140, dur = 4 },
 	},
 	{ "recharge", 0.45 },
-	"Minute Hand|beam:slow;Overtime|field:slow;Thirteen|nova:freeze",
+	"Clock Beam|beam:slow;Slow Time|field:slow;Time Stop|nova:freeze",
 	{ secret = "CanyonBells" }
 )
 
 ---------------------------------------------------------------- ORIGIN
 W(
 	"FirstLight",
-	"First Light",
+	"Light",
 	"Radiant",
 	"Origin",
 	"V",
-	"engineheart",
-	"FFF3C4",
-	"9FF3FF",
+	"radiance",
+	"FFE27A",
+	"FFF6D8",
 	"orbit",
 	"frequency",
-	"The Engine's opening word.",
+	"The very first light in the world.",
 	{
-		"Let There Be",
+		"Full Light",
 		48,
 		"Everything is revealed, slowed and open for 10s.",
 		{ op = "reveal", what = "hidden", r = 320, dur = 10 },
@@ -1266,30 +995,15 @@ W(
 		{ op = "mod", on = "area", mod = "open", r = 160, dur = 10 },
 	},
 	{ "energy", 0.7 },
-	"Ray|beam:blind;Dawn|heal:haste;Let There Be|nova:burn"
+	"Light Beam|beam:blind;Sunrise|heal:haste;Light Explosion|nova:burn"
 )
-W(
-	"FinalSilence",
-	"Final Silence",
-	"Rift",
-	"Origin",
-	"V",
-	"impossible",
-	"2B2D52",
-	"FFF3C4",
-	"eight",
-	"coop",
-	"The Engine's last word, which it never got to say.",
-	{
-		"Unmake",
-		48,
-		"For 12s your shots strike twice, pierce everything and chain.",
-		{ op = "shots", mod = "double", n = 6, pow = 0.6, dur = 12 },
-		{ op = "shots", mod = "pierce", n = 6, pow = 0.4, dur = 12 },
-		{ op = "shots", mod = "chain", n = 6, pow = 0.5, dur = 12 },
-	},
-	{ "chain", 0.6 },
-	"Erase|bolt:silence;Void Step|blink:none;Unmake|field:drain"
-)
+W("FinalSilence", "Darkness", "Rift", "Origin", "V", "darkness", "2E2650", "B06BFF", "eight", "coop", "When it comes, the lights go out.", {
+	"Dark Power",
+	48,
+	"For 12s your shots strike twice, pierce everything and chain.",
+	{ op = "shots", mod = "double", n = 6, pow = 0.6, dur = 12 },
+	{ op = "shots", mod = "pierce", n = 6, pow = 0.4, dur = 12 },
+	{ op = "shots", mod = "chain", n = 6, pow = 0.5, dur = 12 },
+}, { "chain", 0.6 }, "Dark Bolt|bolt:silence;Dark Step|blink:none;Dark Zone|field:drain")
 
 return { list = list, byId = byId, add = W }

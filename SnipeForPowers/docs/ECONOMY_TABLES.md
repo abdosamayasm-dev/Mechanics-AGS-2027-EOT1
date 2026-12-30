@@ -201,7 +201,7 @@ Auto collector: 3,000 Credits + 8 Shards.
 | Fully Tuned | Weapons | Bolt | 9,000 Credits + 30 Shards |
 | Reproducible Results | Fusion | Professor Luma | 1,200 Credits + 10 Shards |
 | Nobody Told You This One | Fusion | Professor Luma | 3,600 Credits + 20 Shards + 1 Dimension Tokens |
-| Borrowed Tomorrow | Fusion | The Sleeper | 5,000 Credits + 24 Shards |
+| Fast Forward | Fusion | The Sleeper | 5,000 Credits + 24 Shards |
 | Half the Book | Fusion | Professor Luma | 45,000 Credits + 90 Shards + 5 Dimension Tokens |
 | Room for More | Sanctuary | Mido | 300 Credits + 3 Shards |
 | Good Neighbours | Sanctuary | Mido | 600 Credits + 6 Shards |

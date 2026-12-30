@@ -72,7 +72,7 @@ return function(C: any): any
 			end
 			local tabs = { { "all", "All" } }
 			for _, f in Families.list do
-				table.insert(tabs, { f.id, f.id, f.id })
+				table.insert(tabs, { f.id, f.name, f.id })
 			end
 			U.tabs(body, tabs, ui.fam, function(id)
 				ui.fam, ui.page, ui.sel = id, 1, nil

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- Every power, ability and arena move has a simple name: Ice, Gravity, Magnet, Telekinesis, Lightning, Black Hole...
+- Most of the 90 powers were redrawn so the shape matches the name, and pictures in lists are larger.
+- Power families read Time, Light, Nature, Water, Ice, Sound, Paper, Portal, Machine, Dream, Mirror, Gravity.
+- Fusion hints and quest text rewritten to match. Prices, chances and damage are unchanged; four powers moved family.
+- Small phones: the power details and slot picker no longer overlap.
+
 ## 1.0.0
 
 First complete version.

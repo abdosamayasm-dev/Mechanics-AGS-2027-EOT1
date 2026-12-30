@@ -71,7 +71,7 @@ function G.tutorial(): any
 		if not done.scope then
 			return {
 				n = 1,
-				text = touch and "Drag to look around. Tap the scope to aim at the Petal Wink."
+				text = touch and "Drag to look around. Tap the scope to aim at the Flower."
 					or C.App.gamepad() and "Look with the right stick. Hold L2 to use the scope."
 					or "Move the mouse to look. Hold the right button to use the scope.",
 				icon = "scope",
@@ -122,7 +122,7 @@ local function choose()
 	local t = G.tutorial()
 	if t then
 		if t.ent then
-			pos, text = t.ent.pos, "Petal Wink"
+			pos, text = t.ent.pos, "Flower"
 		elseif t.pos then
 			pos, text = t.pos, "Workshop"
 		end

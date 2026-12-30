@@ -50,7 +50,7 @@ if part == "rules" then
 		end
 		return true
 	end)
-	-- open a portal pair with the real ability of The Reality Stitch
+	-- open a portal pair with the real ability of Portal
 	local uid = E.run(E.server, function() return (S.service("PowerService").give(h.player, "RealityStitch")) end)
 	h.call("PlacePower", uid)
 	E.step(0.3)

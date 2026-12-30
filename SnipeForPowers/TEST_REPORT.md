@@ -1,6 +1,6 @@
 # Test report
 
-Version 1.0.0. This report separates what was really checked from what was not.
+Version 1.1.0. This report separates what was really checked from what was not.
 
 ## What the words mean
 

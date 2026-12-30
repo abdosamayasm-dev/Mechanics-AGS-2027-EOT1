@@ -61,7 +61,7 @@ function P.reclaim(root: any)
 end
 function P.power(parent: any, id: string, variant: string?, o: any?): any
 	local q: any = o or {}
-	local key = not q.spin and `{id}:{variant or ""}:{q.silhouette and "s" or q.aura == false and "n" or ""}` or nil
+	local key = not q.spin and `{id}:{variant or ""}:{q.silhouette and "s" or ""}` or nil
 	local list = key and pool[key]
 	if list and #list > 0 then
 		local v = table.remove(list)
@@ -69,8 +69,10 @@ function P.power(parent: any, id: string, variant: string?, o: any?): any
 		v.Parent = parent
 		return v
 	end
-	local v = frame(parent, Vector3.new(0, 0.6, -7.4), Vector3.new(0, -0.05, 0), 38)
-	local view = PowerModels.build(id, variant, { scale = 1, light = false, aura = q.aura ~= false and not q.silhouette })
+	-- small still pictures show the power alone and large; the rarity glow belongs to the big moving one
+	local glow = q.spin and q.aura ~= false and not q.silhouette
+	local v = frame(parent, Vector3.new(0, 0.5, glow and -7.2 or -6.1), Vector3.new(0, 0.02, 0), 38)
+	local view = PowerModels.build(id, variant, { scale = 1, light = false, aura = glow })
 	PowerModels.pose(view, CFrame.Angles(0, 0.35, 0), 1.3)
 	if q.silhouette then
 		for _, n in view.nodes do

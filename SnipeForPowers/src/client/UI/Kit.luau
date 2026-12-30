@@ -348,7 +348,7 @@ function U.family(parent: any, id: string, o: any?): any
 	local f = U.box(parent, { size = O(0, q.h or 24), auto = "X", order = q.order, pos = q.pos, name = "Family" })
 	U.list(f, "x", 5)
 	U.icon(f, id, q.icon or 17, color, { cut = q.cut, order = 1 })
-	U.text(f, id, { size = q.text or 15, weight = "bold", color = color, w = O(0, 20), auto = "X", order = 2 })
+	U.text(f, fam and fam.name or id, { size = q.text or 15, weight = "bold", color = color, w = O(0, 20), auto = "X", order = 2 })
 	return f
 end
 function U.chip(parent: any, text: string, color: Color3?, o: any?): any

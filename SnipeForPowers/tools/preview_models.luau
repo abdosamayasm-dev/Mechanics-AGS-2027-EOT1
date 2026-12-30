@@ -74,11 +74,11 @@ local kinds = {
 }
 sheet("decor", #kinds, 6, 14, function(i) return D.build(kinds[i], { weapon = "PrismRifle", power = "PetalWink" }) end, { up = 30 })
 local pw = req(Sh.Data.Powers).list
-for page = 0, 2 do
-	sheet("powers" .. page + 1, 30, 7, 10, function(i)
-		local p = pw[page * 30 + i]
+for page = 0, 3 do
+	sheet("powers" .. page + 1, 24, 6, 7.4, function(i)
+		local p = pw[page * 24 + (i - 1) // 6 * 6 + 6 - (i - 1) % 6] -- the picture is seen from the front, so columns run right to left
 		if not p then return nil end
-		local v = P.build(p.id, nil, { scale = 1.9 })
+		local v = P.build(p.id, nil, { scale = 1.5, aura = process.args[3] ~= "plain" })
 		local holder = E.roblox.Instance.new("Model")
 		P.pose(v, CF(), 1.3)
 		for _, c in v.model:GetChildren() do

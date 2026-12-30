@@ -62,7 +62,7 @@ Merchant, plus gates, leaderboards, a shooting range and the Engine.
 
 A large separate ring where equipped powers fight other players. Joining is always a choice; nothing you own can be lost.
 
-- Every power has three moves: a strike, a special and an ultimate that charges as you deal and take hits. Cold Snap, for example, freezes.
+- Every power has three moves: a strike, a special and an ultimate that charges as you deal and take hits. Ice, for example, freezes.
 - 17 kinds of move and 12 statuses. Hard stops (freeze, root, lift) cannot be chained on the same rival.
 - Everyone has 500 resolve. Rarity adds at most 12% damage and mastery 5%, so choice and aim matter more than wealth.
 - Rounds last three minutes. Echo fighters fill the ring up to four and leave as people join.

@@ -436,10 +436,10 @@ Q(
 	"F3",
 	"Fusion",
 	"The Sleeper",
-	"Borrowed Tomorrow",
-	"Owe time. Lose time. Put them together.",
+	"Fast Forward",
+	"Take Speed. Take Rewind. Put them together.",
 	{ "F1" },
-	{ O("fuse", 1, "Create Borrowed Tomorrow", { id = "BorrowedTomorrow" }) },
+	{ O("fuse", 1, "Create Fast Forward", { id = "BorrowedTomorrow" }) },
 	{ credits = 5000, shards = 24 }
 )
 Q(
@@ -479,9 +479,9 @@ Q(
 	"Sanctuary",
 	"Professor Luma",
 	"Bad Neighbours",
-	"Put Frost beside Radiant. Stand back. Write it down.",
+	"Put an Ice power beside a Light power. Stand back. Write it down.",
 	{ "S2" },
-	{ O("clash", 1, "Place Frost and Radiant powers together") },
+	{ O("clash", 1, "Place Ice and Light powers together") },
 	{ credits = 900, shards = 8 }
 )
 Q(
@@ -595,9 +595,9 @@ Q(
 	"Secret",
 	"The Sleeper",
 	"Honest Mirror",
-	"Capture The Reflected One. Then look behind you.",
+	"Capture Invisible. Then look behind you.",
 	{ "X1" },
-	{ O("capture", 1, "Capture The Reflected One", { id = "ReflectedOne" }) },
+	{ O("capture", 1, "Capture Invisible", { id = "ReflectedOne" }) },
 	{ credits = 30000, shards = 80, item = "RelicMirror" }
 )
 

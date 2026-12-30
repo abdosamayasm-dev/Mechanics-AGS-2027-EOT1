@@ -74,7 +74,7 @@ return function(C: any): any
 		if clash then
 			U.text(
 				s,
-				"Frost and Radiant are arguing about the weather. It is only for show.",
+				"Ice and Light are arguing about the weather. It is only for show.",
 				{ size = 14, color = T.gold, wrap = true, order = 50, w = UDim2.new(1, 0, 0, 20) }
 			)
 		end

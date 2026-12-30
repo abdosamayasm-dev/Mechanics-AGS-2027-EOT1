@@ -20,7 +20,7 @@ local list = {
 		"⌬",
 		"7C9BFF",
 		{ "Meadows", "Forest", "Coast", "Canyon" },
-		"Openings everywhere. Rift powers are pouring out.",
+		"Openings everywhere. Portal powers are pouring out.",
 		{ kind = "capture", per = 5 },
 		{ families = { "Rift", "Fold" }, luck = 1.6, count = 5 }
 	),
@@ -73,7 +73,7 @@ local list = {
 		"⏳",
 		"FFC98A",
 		{ "Meadows", "Canyon", "City" },
-		"Seconds arrive in the wrong order. Chrono powers are loose.",
+		"Seconds arrive in the wrong order. Time powers are loose.",
 		{ kind = "capture", per = 5 },
 		{ families = { "Chrono", "Clockwork" }, luck = 1.6, count = 5, behavior = "stutter" }
 	),
