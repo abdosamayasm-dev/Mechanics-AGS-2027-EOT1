@@ -1,28 +1,6 @@
 --!nonstrict
 -- Fusion-only entities. They never spawn in the wild; dims = "" marks them.
 return function(W: any)
-	W(
-		"BorrowedTomorrow",
-		"Fast Forward",
-		"Chrono",
-		"Epic",
-		"",
-		"forward",
-		"FFB27A",
-		"7FE0FF",
-		"stutter",
-		"rhythm",
-		"Skip to the good part.",
-		{
-			"Turbo",
-			30,
-			"Triple recharge for 5s, then a small slowdown.",
-			{ op = "buff", stat = "recharge", mul = 3, dur = 5 },
-			{ op = "debt", stat = "recharge", mul = 0.75, dur = 3, after = 5 },
-		},
-		{ "recharge", 0.3 },
-		"Fast Shots|volley:slow;Fast Start|blink:haste;Time Crash|blast:slow"
-	)
 	W("SkyArchitect", "Castle", "Gravity", "Epic", "", "castle", "C9B8F2", "FF6B8A", "hover", "body", "A castle that lives in the sky.", {
 		"Sky Floor",
 		26,

@@ -1,6 +1,6 @@
 # Test report
 
-Version 1.1.0. This report separates what was really checked from what was not.
+Version 1.1.1. This report separates what was really checked from what was not.
 
 ## What the words mean
 
@@ -25,7 +25,7 @@ spacing was checked but not Roblox's own text rendering. A pass means the rules 
 | System | Implemented | Build verified | Logic tested | Studio | Multiplayer | Device |
 |---|---|---|---|---|---|---|
 | Hunting: 12 capture rules, 15 rifles | yes | yes | yes | no | no | no |
-| 90 powers: models, abilities, sockets | yes | yes | yes (every ability used) | no | no | no |
+| 88 powers: models, abilities, sockets | yes | yes | yes (every ability used) | no | no | no |
 | Sanctuary, equip, sockets, fusion, recycling | yes | yes | yes | no | no | no |
 | Resonance Arena: 270 moves, rounds, echo fighters | yes | yes | yes (every move used) | no | no | no |
 | Quests, tutorial, atlas, achievements | yes | yes | yes, main paths; not every quest played through | no | no | no |
@@ -42,11 +42,11 @@ spacing was checked but not Roblox's own text rendering. A pass means the rules 
 
 ## Automatic suite
 
-Last full run, on the delivered `SnipeForPowers.rbxl`: **40 of 40 test runs passed**, 2,879 behaviour checks and 133,596 data checks, 0 failed. Run it with `tests/run.sh`.
+Last full run, on the delivered `SnipeForPowers.rbxl`: **40 of 40 test runs passed**, 2,859 behaviour checks and 133,549 data checks, 0 failed. Run it with `tests/run.sh`.
 
 | Test | What it proves |
 |---|---|
-| data | Every id, price, reward and remote refers to something real; 90 different silhouettes; no fusion makes a profit |
+| data | Every id, price, reward and remote refers to something real; 88 different silhouettes; no fusion makes a profit |
 | loop | A new player finishes the tutorial with the real client, then places, upgrades, fuses, equips and shops |
 | exploit | Garbage in every remote, spam, duplicated requests, other people's powers, forged shots: refused |
 | save | Rejoining, outages, a failed load (never overwritten), locks, damaged saves, shutdown |

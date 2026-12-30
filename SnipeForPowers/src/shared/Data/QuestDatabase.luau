@@ -436,10 +436,10 @@ Q(
 	"F3",
 	"Fusion",
 	"The Sleeper",
-	"Fast Forward",
-	"Take Speed. Take Rewind. Put them together.",
+	"Paper Plane",
+	"Take a Kite. Take a Gear. Put them together.",
 	{ "F1" },
-	{ O("fuse", 1, "Create Fast Forward", { id = "BorrowedTomorrow" }) },
+	{ O("fuse", 1, "Create Paper Plane", { id = "KiteOfHours" }) },
 	{ credits = 5000, shards = 24 }
 )
 Q(

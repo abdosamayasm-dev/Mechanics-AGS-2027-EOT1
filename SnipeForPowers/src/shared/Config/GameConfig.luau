@@ -1,7 +1,7 @@
 --!strict
 -- Global tuning and feature flags. Nothing in here is trusted from the client.
 return {
-	Version = "1.1.0",
+	Version = "1.1.1",
 	SchemaVersion = 1,
 	MaxPlayers = 12,
 

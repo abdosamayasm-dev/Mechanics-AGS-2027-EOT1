@@ -9,9 +9,13 @@ Publishing is your decision and your account. Nothing in this project publishes,
 - **Command line:**
 
 ```
-curl -X POST "https://apis.roblox.com/universes/v1/$UNIVERSE_ID/places/$PLACE_ID/versions?versionType=Published" \
-  -H "x-api-key: $KEY" -H "Content-Type: application/octet-stream" --data-binary @SnipeForPowers.rbxl
+curl -X PATCH "https://apis.roblox.com/assets/v1/assets/$PLACE_ID" -H "x-api-key: $KEY" \
+  --form 'request={"assetType":"Place","published":true}' \
+  --form 'fileContent=@"SnipeForPowers.rbxl";type=application/octet-stream'
 ```
+
+The key needs the `universe:publish` permission and must belong to a user, not a group. Written from descriptions of the official
+guide; it has not been run against a real account.
 
 Uploading replaces the target place. Official reference: [usage guide for place publishing](https://create.roblox.com/docs/cloud/guides/usage-place-publishing).
 

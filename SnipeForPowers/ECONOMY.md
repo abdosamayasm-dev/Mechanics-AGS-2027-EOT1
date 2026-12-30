@@ -15,7 +15,7 @@ None can be bought with Robux.
 
 - **A capture always pays more in a harder place** (x1 in the Meadows to x10 in the Vault).
 - **Income rewards playing.** The collector fills for 15 minutes. While away you earn 35% for at most 4 hours.
-- **No loops.** No fusion result recycles for more than its ingredients and fee; a test checks all 28.
+- **No loops.** No fusion result recycles for more than its ingredients and fee; a test checks all 27.
 - **Rifles need discoveries as well as money**, so exploring cannot be skipped.
 - **Ascension** (45 discoveries + 400,000 Credits, rising) is the long-term sink. It resets only Credits and rifle upgrades.
 

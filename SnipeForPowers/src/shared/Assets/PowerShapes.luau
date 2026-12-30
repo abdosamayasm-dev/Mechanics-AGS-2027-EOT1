@@ -699,25 +699,6 @@ function F.camera(b, c1, c2)
 	g.box(0.75, 0.9, 0.05, CF(0, -1.05, -0.1) * ANG(0.12, 0, 0.06), WHITE)
 	g.box(0.58, 0.55, 0.06, CF(0.01, -1.02, -0.13) * ANG(0.12, 0, 0.06), c2)
 end
-function F.telescope(b, c1, c2)
-	local g = group(b)
-	local tilt = CF(0, 0.35, 0) * ANG(0, 0.55, 0) * ANG(rad(72), 0, 0)
-	g.disc(1.1, 0.95, tilt * CF(0, -0.75, 0), c1)
-	g.disc(0.86, 0.9, tilt * CF(0, 0.1, 0), K.shade(c1, 0.15))
-	g.disc(0.6, 0.8, tilt * CF(0, 0.85, 0), c1)
-	g.disc(1.24, 0.2, tilt * CF(0, -1.2, 0), GOLD, METAL)
-	g.disc(1, 0.16, tilt * CF(0, -0.3, 0), GOLD, METAL)
-	g.disc(1, 0.24, tilt * CF(0, -1.22, 0), c2, NEON)
-	for _, x in { -0.2, 0.2 } do
-		g.ball(0.24, tilt * CF(x, -1.32, -0.02), INK)
-	end
-	for i = 0, 2 do
-		local a = i / 3 * pi * 2 + 0.5
-		g.box(0.13, 1.5, 0.13, CF(cos(a) * 0.4, -0.85, sin(a) * 0.4) * ANG(sin(a) * -0.45, 0, cos(a) * 0.45), WOOD)
-	end
-	g.ball(0.34, CF(0, -0.15, 0), GOLD, METAL)
-	orbit(b, 3, 0.16, 1.5, 0.7, 1, c2, NEON, true)
-end
 function F.cards(b, c1, c2)
 	local g = group(b)
 	for i = 0, 4 do
@@ -818,7 +799,7 @@ local function arrows(dir: number)
 		end
 	end
 end
-F.rewind, F.forward = arrows(1), arrows(-1) -- the viewer sees +X on the left
+F.rewind = arrows(1) -- the viewer sees +X on the left
 function F.crystalball(b, c1, c2)
 	local g = group(b)
 	g.ball(1.8, CF(0, 0.25, 0), c1, GLASS, nil, { Transparency = 0.4 })

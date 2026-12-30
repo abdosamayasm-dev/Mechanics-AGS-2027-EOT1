@@ -22,14 +22,11 @@ return function(C: any): any
 					or `{p.name} can join your team. Your equipped powers give you hunting abilities, and three moves each in the Arena.`,
 				{ size = 17, color = T.soft, wrap = true, align = "Center", w = UDim2.new(1, 0, 0, C.App.design.Y < 480 and 22 or 44) }
 			)
-			local row = U.box(
-				body,
-				{
-					size = UDim2.new(1, 0, 0, 280),
-					pos = UDim2.new(0, 0, 0.5, C.App.design.Y < 480 and 12 or 0),
-					anchor = Vector2.new(0, 0.5),
-				}
-			)
+			local row = U.box(body, {
+				size = UDim2.new(1, 0, 0, 280),
+				pos = UDim2.new(0, 0, 0.5, C.App.design.Y < 480 and 12 or 0),
+				anchor = Vector2.new(0, 0.5),
+			})
 			U.list(row, "x", 14, "center")
 			local l = S.loadout()
 			for i = 1, S.abilitySlots() do

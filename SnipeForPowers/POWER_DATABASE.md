@@ -2,14 +2,14 @@
 
 Generated from the game data by `tools/docs.luau`; do not edit by hand.
 
-90 powers. Every power has a Sanctuary income, one hunting ability, one rifle-socket effect and three Resonance Arena moves.
+88 powers. Every power has a Sanctuary income, one hunting ability, one rifle-socket effect and three Resonance Arena moves.
 
 | Rarity | Icon | Spawn weight | Stability (energy to capture) | Income per second | Powers |
 |---|---|---|---|---|---|
 | Common | ● | 1000 | 26 | 0.13 | 12 |
-| Uncommon | ▲ | 480 | 54 | 0.33 | 11 |
+| Uncommon | ▲ | 480 | 54 | 0.33 | 10 |
 | Rare | ◆ | 190 | 105 | 0.99 | 12 |
-| Epic | ✦ | 70 | 190 | 2.86 | 17 |
+| Epic | ✦ | 70 | 190 | 2.86 | 16 |
 | Legendary | ★ | 22 | 330 | 8.80 | 15 |
 | Mythical | ✹ | 8 | 520 | 24.20 | 8 |
 | Celestial | ☾ | 3 | 800 | 61.60 | 5 |
@@ -202,16 +202,6 @@ Mirror · Mirror Coast, The Upside Forest · moves: drift · capture rule: Weak 
 - **Arena strike, Photo Flash:** Fires a fast projectile.
 - **Arena special, Step Back:** Teleports forward.
 - **Arena ultimate, Good Memory:** Restores your resolve and speeds you up.
-
-### Zoom
-
-Rift · Clockwork Canyon, Fracture City · moves: dash · capture rule: Steady
-
-- **Ability, Long Shot** (26s): +45% effective range for 10s.
-- **In a rifle:** +12% range
-- **Arena strike, Pull Shot:** Fires a fast projectile and pulls rivals.
-- **Arena special, Quick Step:** Teleports forward.
-- **Arena ultimate, Zoom Pull:** Drags rivals to one point and roots rivals.
 
 ### Cards
 
@@ -466,16 +456,6 @@ Tide · The Sleeping Ocean · moves: swim · capture rule: Weak Point
 - **Arena strike, Shark Bite:** Pierces everything in a line and slows rivals.
 - **Arena special, Shark Dash:** Rushes through rivals.
 - **Arena ultimate, Big Splash:** Sweeps the area in front and lifts rivals.
-
-### Fast Forward
-
-Chrono · Fusion only · moves: stutter · capture rule: Rhythm
-
-- **Ability, Turbo** (30s): Triple recharge for 5s, then a small slowdown.
-- **In a rifle:** +30% recharge
-- **Arena strike, Fast Shots:** Fires three quick projectiles and slows rivals.
-- **Arena special, Fast Start:** Teleports forward and speeds you up.
-- **Arena ultimate, Time Crash:** Strikes an area after a short warning and slows rivals.
 
 ### Castle
 
@@ -946,7 +926,6 @@ Echo · Fusion only · moves: eight · capture rule: Frequency
 | Snow (Uncommon) | Water + Ice | 120 Credits |
 | Cards (Uncommon) | Paper + Flower | 150 Credits |
 | Telekinesis (Uncommon) | Rock + Light Bulb | 150 Credits |
-| Fast Forward (Epic) | Speed + Rewind | 900 Credits + 10 Shards |
 | Castle (Epic) | Black Hole + Cloud | 900 Credits + 10 Shards |
 | Vampire Bat (Legendary) | Shadow + Mirror | 1,400 Credits + 16 Shards |
 | Double Portal (Legendary) | Portal + Magic Door | 3,500 Credits + 28 Shards |

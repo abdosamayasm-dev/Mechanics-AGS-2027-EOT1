@@ -344,22 +344,6 @@ W(
 	{ "crit", 0.16 },
 	"Photo Flash|bolt:none;Step Back|blink:none;Good Memory|heal:haste"
 )
-W(
-	"PocketHorizon",
-	"Zoom",
-	"Rift",
-	"Uncommon",
-	"KY",
-	"telescope",
-	"4B7BE0",
-	"FFD08A",
-	"dash",
-	"body",
-	"It makes far things feel close.",
-	{ "Long Shot", 26, "+45% effective range for 10s.", { op = "buff", stat = "range", mul = 1.45, dur = 10 } },
-	{ "range", 0.12 },
-	"Pull Shot|bolt:pull;Quick Step|blink:none;Zoom Pull|pull:root"
-)
 W("PaperUniverse", "Cards", "Fold", "Uncommon", "MY", "cards", "FF5C6E", "3D4C9C", "spiral", "body", "Pick a card. Any card.", {
 	"Flat As A Card",
 	26,

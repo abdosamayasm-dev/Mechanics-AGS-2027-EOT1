@@ -13,7 +13,6 @@ end
 R("DewSprite", "ColdSnap", "FrostFern", 120, 0, "Water that got very, very cold.") -- starter recipe
 R("PaperWren", "PetalWink", "PaperUniverse", 150, 0, "Paper with something pretty on it.") -- starter recipe
 R("Pebblehum", "LanternMoth", "OrbitMaker", 150, 0, "A bright idea strong enough to lift stones.") -- starter recipe
-R("TimeDebt", "ForgottenSeconds", "BorrowedTomorrow", 900, 10, "Go very fast, but not backwards.")
 R("GravityInk", "CloudWeaver", "SkyArchitect", 900, 10, "Strong pull below, soft white floor above.")
 R("LivingShadow", "MirrorHunger", "ReflectionBeast", 1400, 16, "A shadow that has no reflection.")
 R("RealityStitch", "WanderingDoor", "ImpossiblePassage", 3500, 28, "One way in needs one way out.")

@@ -6,7 +6,7 @@ licensed or shared for it to load.
 | What | Made how |
 |---|---|
 | World (9 areas, about 24,700 parts), islands, decorations | Built from basic parts by `build/world/*` and `src/shared/Assets/*` |
-| 90 power models, 10 variations | `PowerModels.luau`, `PowerMarks.luau` |
+| 88 power models, 10 variations | `PowerModels.luau`, `PowerShapes.luau`, `PowerMarks.luau` |
 | 15 rifles and their skins | `WeaponModels.luau` |
 | Townspeople and echo fighters | `CharacterModels.luau` |
 | Interface icons | Drawn from rounded frames in `Icons.luau` |

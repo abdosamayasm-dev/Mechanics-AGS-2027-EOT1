@@ -84,7 +84,7 @@ local pages = {
 	{ "Workshop", nil, "Path" },
 	{ "Workshop", nil, "Sockets" },
 	{ "Fusion" },
-	{ "Fusion", nil, "Recipes 1/28" },
+	{ "Fusion", nil, "Recipes 1/27" },
 	{ "Recycling" },
 	{ "Recycling", nil, "Pick duplicates" },
 	{ "Quests" },

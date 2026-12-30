@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+- Removed two powers, Zoom and Fast Forward, with the fusion recipe for Fast Forward. The game now has 88 powers and 27 recipes.
+- The quest that asked for Fast Forward now asks for Paper Plane.
+- The iPad and publishing guides use the current upload address and permission, and explain the short route through any computer.
+
 ## 1.1.0
 
 - Every power, ability and arena move has a simple name: Ice, Gravity, Magnet, Telekinesis, Lightning, Black Hole...

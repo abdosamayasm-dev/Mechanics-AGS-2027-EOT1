@@ -11,8 +11,8 @@ opt-in Resonance Arena.
 | | |
 |---|---|
 | Places | 8 areas (Nexus, Whispering Meadows, Upside Forest, Mirror Coast, Clockwork Canyon, Sleeping Ocean, Fracture City, Origin Vault) + the Resonance Arena + personal islands |
-| Powers | 90, each with its own model, movement, capture rule, ability, socket effect and 3 arena moves |
-| Rifles / fusions | 15 / 28 |
+| Powers | 88, each with its own model, movement, capture rule, ability, socket effect and 3 arena moves |
+| Rifles / fusions | 15 / 27 |
 | Quests | 57 authored + 9 daily and 6 weekly templates |
 | Events / great entities / secrets | 8 / 4 / 14 |
 | Players per server | up to 12 |
