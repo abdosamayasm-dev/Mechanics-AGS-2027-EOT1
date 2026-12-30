@@ -1,0 +1,56 @@
+{
+  "name": "SnipeForPowers",
+  "servePort": 34872,
+  "globIgnorePaths": ["**/*.md"],
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" }
+    },
+    "ServerScriptService": {
+      "Server": { "$path": "src/server" }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "CameraMaxZoomDistance": 24,
+        "EnableMouseLockOption": false,
+        "CharacterWalkSpeed": 20,
+        "LoadCharacterAppearance": true
+      },
+      "StarterPlayerScripts": {
+        "Client": { "$path": "src/client" }
+      }
+    },
+    "StarterGui": {
+      "$properties": {
+        "ScreenOrientation": "LandscapeSensor",
+        "ResetPlayerGuiOnSpawn": false
+      }
+    },
+    "Players": {
+      "$properties": { "CharacterAutoLoads": true, "RespawnTime": 3 }
+    },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": true,
+        "StreamingMinRadius": 192,
+        "StreamingTargetRadius": 768,
+        "StreamingIntegrityMode": "PauseOutsideLoadedArea",
+        "FallenPartsDestroyHeight": -900,
+        "Gravity": 150
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Ambient": [0.42, 0.42, 0.55],
+        "OutdoorAmbient": [0.5, 0.52, 0.66],
+        "Brightness": 2.4,
+        "ClockTime": 15.2,
+        "EnvironmentDiffuseScale": 0.6,
+        "EnvironmentSpecularScale": 0.6,
+        "GlobalShadows": true
+      }
+    },
+    "SoundService": { "$properties": { "RespectFilteringEnabled": true } }
+  }
+}
