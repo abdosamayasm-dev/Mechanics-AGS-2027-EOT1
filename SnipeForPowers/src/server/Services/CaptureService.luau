@@ -146,9 +146,10 @@ function C.shootNode(player: Player, node: any, dim: string, t: number)
 		return
 	end
 	if (nodeReady[node] or 0) > now then return end
-	nodeReady[node] = now + (kind == "prism" and 0.4 or 9)
+	local rest = kind == "prism" and 0.4 or kind == "seal" and 90 or 9
+	nodeReady[node] = now + rest
 	ctx.QuestService.signal(player, "node", { kind = kind, dim = dim })
-	ctx.ValidationService.pushDim(dim, "NodeFx", { kind = kind, pos = node.pos, cooldown = kind == "prism" and 0.4 or 9, part = node.part })
+	ctx.ValidationService.pushDim(dim, "NodeFx", { kind = kind, pos = node.pos, cooldown = rest, part = node.part })
 	if kind == "bell" then C.bellUntil[dim] = now + 6
 	elseif kind == "phase" then C.phaseUntil[dim] = now + 10
 	elseif kind == "seal" then
@@ -250,7 +251,11 @@ function C.fire(player: Player, origin: Vector3, dir: Vector3, t: number, charge
 		table.sort(found, function(a, b) return a.dist < b.dist end)
 		if not sc.pierce and #found > 0 then
 			local w = wall(from, way, math.min(reach, found[#found].dist + 5))
-			for i = #found, 1, -1 do if found[i].dist > w + 4 then table.remove(found, i) end end
+			-- a node is wrapped in its own scenery, so its shell must not count as a wall in front of it
+			for i = #found, 1, -1 do
+				local f = found[i]
+				if f.dist > w + (f.node and f.node.radius + 3 or 4) then table.remove(found, i) end
+			end
 		end
 		return found
 	end

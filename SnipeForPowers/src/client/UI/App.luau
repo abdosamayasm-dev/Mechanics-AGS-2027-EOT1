@@ -37,7 +37,7 @@ function A.measure()
 	if v.X < 50 then v = Vector2.new(1280, 720) end
 	local user = C.State.data and C.State.setting("UiScale", 1) or 1
 	A.view = v
-	A.scale = math.clamp(math.min(v.X / 1120, v.Y / 760), 0.78, 1.5) * math.clamp(user, 0.8, 1.2)
+	A.scale = math.clamp(math.min(v.X / 1120, v.Y / 760), 0.86, 1.5) * math.clamp(user, 0.8, 1.2)
 	A.design = Vector2.new(v.X / A.scale, v.Y / A.scale)
 	for _, x in scales do x.s.Scale = A.scale x.f.Size = S(1 / A.scale, 1 / A.scale) end
 end

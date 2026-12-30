@@ -111,8 +111,9 @@ local function poll()
 	for i = #E.watchers, 1, -1 do
 		local w = E.watchers[i]
 		if next(w.signal.h) ~= nil then
-			local v = w.get()
-			if v ~= w.last then w.last = v w.signal:Fire(table.unpack(w.args or {})) end
+			local alive, v = pcall(w.get)
+			if not alive then table.remove(E.watchers, i) -- the instance was destroyed
+			elseif v ~= w.last then w.last = v w.signal:Fire(table.unpack(w.args or {})) end
 		end
 	end
 end
@@ -510,7 +511,10 @@ function E.raycast(origin: any, dir: any, filter: ((any) -> boolean)?): any?
 	local function try(rec: any)
 		if seen[rec] then return end
 		seen[rec] = true
-		if filter and not filter(rec.part) then return end
+		if filter then
+			local alive, pass = pcall(filter, rec.part) -- a part destroyed since the last index is simply not there
+			if not alive or not pass then return end
+		end
 		local t, n = hitPart(rec, origin, d, best)
 		if t and t < best then best, bn, brec = t, n, rec end
 	end
@@ -537,8 +541,8 @@ M("WorldRoot", "Raycast", function(self, origin, dir, params)
 	end)
 	return hit
 end)
-M("WorldRoot", "BulkMoveTo", function(_, parts, cfs) assert(#parts == #cfs, "BulkMoveTo length mismatch") for i, p in parts do p.CFrame = cfs[i] end end)
-M("Workspace", "GetServerTimeNow", function() return EPOCH + now end)
+M("WorldRoot", "BulkMoveTo", function(_, parts, cfs) assert(#parts == #cfs, "BulkMoveTo length mismatch") for i, p in parts do pcall(function() p.CFrame = cfs[i] end) end end) -- Roblox accepts destroyed parts here
+M("Workspace", "GetServerTimeNow", function() return E.epoch + now end)
 prop("Workspace", "CurrentCamera", nil)
 
 ------------------------------------------------------------------ script environment
@@ -570,7 +574,7 @@ M("TweenService", "Create", function(_, inst, info, goals)
 end)
 M("TweenService", "GetValue", function(_, a) return a end)
 
-local osx = { clock = function() return now end, time = function(t: any) return t and os.time(t) or math.floor(EPOCH + now) end, date = os.date, difftime = os.difftime }
+local osx = { clock = function() return now end, time = function(t: any) return t and os.time(t) or math.floor(E.epoch + now) end, date = os.date, difftime = os.difftime }
 E.closers = {} :: { any }
 function E.makeRequire(ctx: any, game: any): (any) -> any
 	local cache = {}
@@ -589,6 +593,7 @@ function E.makeRequire(ctx: any, game: any): (any) -> any
 	local InstanceNew = { new = function(class: string, parent: any?): any
 		local i = Instance.new(class)
 		if class == "Sound" then i.IsPlaying = false end
+		if class == "ScreenGui" then i.AbsoluteSize = E.viewport or roblox.Vector2.new(1180, 762) end
 		if parent then i.Parent = parent end
 		return i
 	end }

@@ -46,7 +46,7 @@ return function(C: any): any
 		local head = U.box(f, { size = UDim2.new(1, 0, 0, 148), order = 1 })
 		local pic = U.box(head, { size = O(148, 148), color = r.color:Lerp(T.panel, 0.8), corner = 16 })
 		C.Preview.power(pic, p.id, i.v, { spin = true })
-		U.text(head, p.name, { size = 21, weight = "heavy", pos = O(162, 0), w = UDim2.new(1, -162, 0, 28) })
+		U.text(head, p.name, { size = 21, fit = ui.dw - 180, weight = "heavy", pos = O(162, 0), w = UDim2.new(1, -162, 0, 28) })
 		U.rarity(head, p.rarity, { pos = O(162, 30), cut = T.panel }) U.family(head, p.family, { pos = O(162, 54), cut = T.panel })
 		if i.v then U.text(head, spaced(i.v), { size = 15, weight = "bold", color = T.gold, pos = O(162, 78), w = O(200, 20) }) end
 		U.icon(head, STATE[i.st][1], 17, T.soft, { pos = O(162, i.v and 101 or 80), cut = T.panel })

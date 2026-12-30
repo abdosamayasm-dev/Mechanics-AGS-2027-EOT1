@@ -7,15 +7,16 @@ local E = S.E
 local a = process.args
 local W, H, touch = tonumber(a[3]) :: number, tonumber(a[4]) :: number, a[5] ~= "mouse"
 local inset = string.split(a[6] or "0,0,0,0", ",")
-local only = a[7] and string.split(a[7], ",")
+local only = a[7] and a[7] ~= "" and string.split(a[7], ",")
 E.quiet = false
 S.boot(a[1])
 S.device(E.roblox.Vector2.new(W, H), touch)
 S.serverBoot()
-local fx = require("./fixture")
+local fx = require("./lib/fixture")
 local h = S.join("Ana", { client = true })
 S.join("Mido") S.join("Lina")
 fx.rich(S, h)
+for k, v in string.gmatch(a[8] or "", "(%w+)=(%w+)") do h.call("SetSetting", k, v) E.step(0.3) h.C.App.measure() end
 E.step(1)
 local shots = {}
 local function want(n: string): boolean if not only then return true end for _, o in only do if string.find(n, o, 1, true) then return true end end return false end

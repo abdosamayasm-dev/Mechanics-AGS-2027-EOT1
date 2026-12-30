@@ -3,6 +3,7 @@
 	root * scale(base) * anim(t). Units: a body of radius 1; `scale` turns that into studs. ]]
 local Shared = script.Parent.Parent
 local K = require(script.Parent.Kit)
+local Marks = require(script.Parent.PowerMarks)
 local Powers = require(Shared.Data.Powers)
 local Rarity = require(Shared.Config.Rarity)
 local Variants = require(Shared.Config.Variants)
@@ -514,6 +515,7 @@ function P.build(powerId: string, variant: string?, opts: any?): any
 	local s = o.scale or 2.2
 	local b = builder(model, s)
 	F[p.form](b, p.c1, p.c2)
+	for _, mark in Marks.wear[powerId] or {} do Marks.marks[mark](b, p.c1, p.c2) end
 	if variant and Variants.byId[variant] then applyVariant(variant, b, model, p.c1, p.c2, s) end
 	if o.aura ~= false then aura(r.aura, b, r.color) end
 	model.PrimaryPart = b.nodes[1].part

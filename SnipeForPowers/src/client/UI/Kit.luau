@@ -61,6 +61,7 @@ end
 function U.text(parent: any, str: string, o: any?): any
 	local q: any = o or {}
 	local size = q.size or 16
+	if q.fit then size = math.clamp(math.floor(q.fit / (utf8.len(str) or #str) / 0.5), math.min(size, 11), size) end -- long names shrink instead of being cut
 	local p = common({ size = q.w or UDim2.new(1, 0, 0, math.ceil(size * 1.3)), pos = q.pos, anchor = q.anchor, order = q.order, z = q.z, name = q.name or "Text", visible = q.visible, auto = q.auto or (q.wrap and "Y" or nil) })
 	-- TextSize is a line height in Roblox, about a third taller than the letters, so sizes are lifted to read as designed
 	p.BackgroundTransparency, p.Text, p.TextSize, p.FontFace = 1, Locale.t(str), math.floor(size * 1.25 + 0.5), T[q.weight or "regular"]
@@ -251,7 +252,7 @@ function U.powerCard(parent: any, power: any, variant: string?, o: any): any
 	local pic = U.box(b, { size = O(w - 12, h - 56), pos = O(6, 6), color = r.color:Lerp(T.panel, 0.78), corner = 10, name = "Pic" })
 	C.Preview.power(pic, power.id, variant, { silhouette = o.hidden, spin = false })
 	U.icon(b, power.rarity, 20, r.color, { pos = O(10, 10), cut = T.panel, z = 3 })
-	U.text(b, o.hidden and "???" or power.name, { size = 14, weight = "bold", w = UDim2.new(1, -12, 0, 20), pos = O(6, h - 48), align = "Center" })
+	U.text(b, o.hidden and "???" or power.name, { size = 14, fit = w - 12, weight = "bold", w = UDim2.new(1, -12, 0, 20), pos = O(6, h - 48), align = "Center" })
 	U.text(b, o.tagText or (variant and Variants.byId[variant] and (string.gsub(variant, "(%l)(%u)", "%1 %2"))) or power.rarity, { size = 13, color = o.tagColor or (variant and T.gold) or r.color, w = UDim2.new(1, -12, 0, 18), pos = O(6, h - 27), align = "Center" })
 	if o.marks then
 		local row = U.box(b, { size = O(0, 22), auto = "X", pos = UDim2.new(1, -8, 0, 8), anchor = Vector2.new(1, 0), name = "Marks", z = 3 })

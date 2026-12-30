@@ -41,7 +41,8 @@ function S.settle(player: Player)
 	if s.auto then
 		ctx.EconomyService.grant(player, { credits = rate * dt })
 	else
-		s.stored = math.min(s.stored + rate * dt, rate * GameConfig.CollectorSeconds)
+		-- the cap never eats what is already banked, even after a strong power leaves its pad
+		s.stored = math.max(s.stored, math.min(s.stored + rate * dt, rate * GameConfig.CollectorSeconds))
 	end
 	Data.dirty(player, "sanctuary")
 end

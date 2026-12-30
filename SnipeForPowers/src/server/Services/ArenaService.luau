@@ -48,6 +48,7 @@ A.has = has
 function A.alive(f: any): boolean return f.dead == nil end
 
 local function publish(f: any)
+	if f.gone then return end
 	local function set(k: string, v: any)
 		if f.player then f.player:SetAttribute(k, v) elseif f.model then f.model:SetAttribute(k, v) end
 	end
@@ -125,7 +126,7 @@ local function applyStatus(from: any, to: any, move: any, origin: Vector3)
 end
 
 function A.damage(from: any, to: any, amount: number, move: any?, origin: Vector3?)
-	if from == to or not A.alive(to) or A.phase ~= "round" or (to.protected or 0) > clock() then return end
+	if from.gone or to.gone or from == to or not A.alive(to) or A.phase ~= "round" or (to.protected or 0) > clock() then return end
 	if has(from, "weaken") then amount *= 0.7 end
 	if to.player then
 		local d = Data.get(to.player)
@@ -401,6 +402,7 @@ end
 local function drop(f: any)
 	local i = table.find(fighters, f)
 	if i then table.remove(fighters, i) end
+	f.gone = true -- shots still in the air no longer count
 	if f.model then f.model:Destroy() end
 end
 function A.humans(): number

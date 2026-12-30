@@ -33,18 +33,18 @@ G("EchoBreaker", "Echo Breaker", 13000, 26, 17, "bolt", 220, 52, 0.95, 6, 1.0, 0
 	{ "third", 1, "Every third hit in a row lands twice." }, "1F3B46", "8CF0D2", "Says it again, louder.")
 G("AstralNeedle", "Astral Needle", 21000, 40, 20, "bolt", 380, 105, 1.9, 3, 0.55, 0.9, { 4, 8, 12 }, 2, 0.3,
 	{ "far", 0.5, "Up to +50% energy at long distance." }, "FFFFFF", "9FB6FF", "For the ones that think they are safe over there.")
-G("RiftCatcher", "Rift Catcher", 30000, 55, 23, "seeker", 190, 46, 0.8, 7, 1.1, 0.5, { 2, 4 }, 3, 0.8,
+G("RiftCatcher", "Rift Catcher", 34000, 40, 23, "seeker", 190, 46, 0.8, 7, 1.1, 0.5, { 2, 4 }, 3, 0.8,
 	{ "blink", 0.4, "Bolts bend toward targets. +40% against blinking powers." }, "2B2D52", "7C9BFF", "Aims a little for you. Do not let it get smug.")
-G("HorizonSplitter", "Horizon Splitter", 46000, 80, 27, "beam", 300, 58, 1.0, 6, 0.9, 0.66, { 3, 6, 9 }, 2, 0.5,
+G("HorizonSplitter", "Horizon Splitter", 60000, 55, 27, "beam", 300, 58, 1.0, 6, 0.9, 0.66, { 3, 6, 9 }, 2, 0.5,
 	{ "pierce", 1, "The beam passes through every power in line." }, "FFE2C4", "FF7A5C", "Two halves of the sky, one trigger.")
-G("PhantomLens", "Phantom Lens", 64000, 110, 31, "bolt", 270, 84, 1.15, 5, 0.9, 0.74, { 3, 6, 9 }, 3, 0.6,
+G("PhantomLens", "Phantom Lens", 110000, 75, 31, "bolt", 270, 84, 1.15, 5, 0.9, 0.74, { 3, 6, 9 }, 3, 0.6,
 	{ "sight", 1, "Hidden powers and decoys are obvious through the scope." }, "20263F", "F6B6FF", "It was always there. Now you are too.")
-G("ChronoPiercer", "Chrono Piercer", 90000, 150, 35, "bolt", 260, 80, 0.85, 7, 1.2, 0.7, { 2, 5, 8 }, 3, 0.7,
+G("ChronoPiercer", "Chrono Piercer", 200000, 100, 35, "bolt", 260, 80, 0.85, 7, 1.2, 0.7, { 2, 5, 8 }, 3, 0.7,
 	{ "slow", 0.35, "Hits slow the target's time by 35% for 3s." }, "5A3A1E", "FFC98A", "The shot lands slightly before you decide to take it.")
-G("NovaHarvester", "Nova Harvester", 130000, 210, 39, "lob", 210, 118, 1.5, 5, 0.8, 0.5, { 2, 4 }, 3, 0.55,
+G("NovaHarvester", "Nova Harvester", 360000, 135, 39, "lob", 210, 118, 1.5, 5, 0.8, 0.5, { 2, 4 }, 3, 0.55,
 	{ "splash", 0.6, "Bursts on impact: nearby powers take 60%." }, "FFF1C9", "FFB93B", "Bring a bigger sanctuary.")
-G("DimensionWeaver", "Dimension Weaver", 190000, 320, 44, "charge", 320, 210, 1.8, 4, 0.8, 0.72, { 3, 6, 10 }, 4, 0.5,
+G("DimensionWeaver", "Dimension Weaver", 650000, 190, 44, "charge", 320, 210, 1.8, 4, 0.8, 0.72, { 3, 6, 10 }, 4, 0.5,
 	{ "phase", 1, "Ignores walls, phases and frequencies when fully charged." }, "171B33", "3BE8FF", "Knits a small hole and reaches through.")
-G("OriginResonator", "Origin Resonator", 320000, 600, 52, "bolt", 340, 150, 1.0, 7, 1.1, 0.85, { 3, 6, 10, 14 }, 5, 0.65,
+G("OriginResonator", "Origin Resonator", 1200000, 300, 52, "bolt", 340, 150, 1.0, 7, 1.1, 0.85, { 3, 6, 10, 14 }, 5, 0.65,
 	{ "resonate", 0.12, "+12% energy for each different family socketed." }, "FFF9EC", "FFD166", "A piece of the Engine that would rather travel.")
 return { list = list, byId = byId }

@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Quests = require(Shared.Data.QuestDatabase)
 local Npcs = require(Shared.Data.NpcDatabase)
+local Secrets = require(Shared.Data.SecretDatabase)
 local Q = {}
 local ctx: any
 local Data: any
@@ -11,6 +12,14 @@ local Data: any
 function Q.unlocked(d: any, q: any): boolean
 	if d.quests.done[q.id] then return false end
 	for _, r in q.requires do if not d.quests.done[r] then return false end end
+	return true
+end
+-- Progress counts as soon as the previous quests are finished, even before their rewards are picked up.
+function Q.open(d: any, q: any): boolean
+	if d.quests.done[q.id] then return false end
+	for _, r in q.requires do
+		if not d.quests.done[r] and not Q.complete(Quests.byId[r].objectives, d.quests.p[r]) then return false end
+	end
 	return true
 end
 function Q.matches(filter: any, payload: any): boolean
@@ -59,12 +68,49 @@ function Q.complete(objs: { any }, progress: any?): boolean
 	return true
 end
 
+-- Things that can only happen once also count when they happened BEFORE the quest was available.
+local PAST: { [string]: (any, any) -> number } = {
+	secret = function(d, f)
+		local n = 0
+		for id in d.secrets do if (f.id == nil or f.id == id) and (f.dim == nil or Secrets.byId[id] and Secrets.byId[id].dim == f.dim) then n += 1 end end
+		return n
+	end,
+	auto = function(d) return d.sanctuary.auto and 1 or 0 end,
+	expand = function(d) return d.sanctuary.level - 1 end,
+	recipe = function(d) local n = 0 for _ in d.recipes do n += 1 end return n end,
+	buyWeapon = function(d) local n = -1 for _ in d.weapons do n += 1 end return n end,
+	upgrade = function(d, f)
+		if not f.min_level then return 0 end
+		for _, w in d.weapons do for _, l in w.up do if l >= f.min_level then return 1 end end end
+		return 0
+	end,
+	path = function(d) for _, w in d.weapons do if w.path then return 1 end end return 0 end,
+}
+function Q.catchUp(player: Player)
+	local d = Data.get(player)
+	if not d then return end
+	for _, q in Quests.list do
+		if Q.open(d, q) then
+			for i, o in q.objectives do
+				local past = PAST[o.type] and math.min(o.n, PAST[o.type](d, o.filter)) or 0
+				local p = d.quests.p[q.id]
+				if past > (p and p[tostring(i)] or 0) then
+					p = p or {}
+					p[tostring(i)] = past
+					d.quests.p[q.id] = p
+					Data.dirty(player, "quests")
+				end
+			end
+		end
+	end
+end
+
 function Q.signal(player: Player, type_: string, payload: any)
 	local d = Data.get(player)
 	if not d then return end
-	local touched = false
+	local touched, finished = false, false
 	for _, q in Quests.list do
-		if Q.unlocked(d, q) then
+		if Q.open(d, q) then
 			local p = d.quests.p[q.id]
 			local was = Q.complete(q.objectives, p)
 			if not was then
@@ -72,12 +118,13 @@ function Q.signal(player: Player, type_: string, payload: any)
 				if advance(q.objectives, p, type_, payload) then
 					d.quests.p[q.id] = p
 					touched = true
-					if Q.complete(q.objectives, p) then ctx.ValidationService.push(player, "Celebrate", { kind = "quest", title = q.name, id = q.id }) end
+					if Q.complete(q.objectives, p) then finished = true ctx.ValidationService.push(player, "Celebrate", { kind = "quest", title = q.name, id = q.id }) end
 				end
 			end
 		end
 	end
 	if touched then Data.dirty(player, "quests") end
+	if finished then Q.catchUp(player) end
 	for _, field in { "daily", "weekly" } do
 		local any_ = false
 		for _, entry in d[field].list do
@@ -110,7 +157,7 @@ function Q.rollPeriodic(player: Player)
 	if d.daily.day ~= day then d.daily = { day = day, list = pick(Quests.daily, 3, day * 31 + player.UserId % 100000) } Data.dirty(player, "daily") end
 	if d.weekly.week ~= week then d.weekly = { week = week, list = pick(Quests.weekly, 2, week * 77 + player.UserId % 100000) } Data.dirty(player, "weekly") end
 end
-function Q.playerAdded(player: Player) Q.rollPeriodic(player) end
+function Q.playerAdded(player: Player) Q.rollPeriodic(player) Q.catchUp(player) end
 
 function Q.nextTrack(d: any)
 	for _, cat in { "Beginner", "Story", "Exploration", "Discovery", "Precision", "Sanctuary", "Fusion", "Weapons", "Cooperative", "Arena", "Secret" } do
@@ -131,6 +178,7 @@ function Q.init(c: any)
 			d.quests.done[id] = true -- mark before paying: a reward can never be paid twice
 			d.quests.p[id] = nil
 			if d.quests.track == id then Q.nextTrack(d) end
+			Q.catchUp(player)
 			Data.dirty(player, "quests")
 			c.EconomyService.grant(player, q.reward)
 			Data.stat(player, "quests")

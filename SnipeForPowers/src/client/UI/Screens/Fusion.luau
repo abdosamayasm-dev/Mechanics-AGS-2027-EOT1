@@ -45,7 +45,7 @@ return function(C: any): any
 		local s = math.min(150, math.floor((dw - 70) / 2))
 		for i, uid in { ui.a or false, ui.b or false } do
 			local x = i == 1 and 16 or dw - 16 - s
-			local b = U.button(f, { size = O(s, s), pos = O(x, 16), color = T.panel, corner = 16, stroke = uid and T.purple or T.line, name = "Slot" .. i, onClick = function() if i == 1 then ui.a = nil else ui.b = nil end ui.res = nil ui.refresh() end })
+			local b = U.button(f, { size = O(s, s), pos = O(x, 16), color = T.panel, corner = 16, stroke = uid and T.purple or T.line, name = "Slot" .. i, onClick = function() if not uid then C.Toast.show("Tap one of your powers to put it here", "info") return end if i == 1 then ui.a = nil else ui.b = nil end ui.res = nil ui.refresh() end })
 			if uid then
 				local inst = d.powers[uid]
 				C.Preview.power(b, inst.id, inst.v, { spin = true })

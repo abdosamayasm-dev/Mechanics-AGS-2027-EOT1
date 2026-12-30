@@ -67,8 +67,9 @@ function S.character(player: any, cf: any)
 		p.Position = p.CFrame.Position
 		p.Parent = m
 		if b[1] == "HumanoidRootPart" then m.PrimaryPart = p end
+		p.AssemblyLinearVelocity = Vector3.zero
 	end
-	local h = Instance.new("Humanoid") h.Health, h.MaxHealth, h.Sit, h.PlatformStand, h.Jump = 100, 100, false, false, false h.Parent = m
+	local h = Instance.new("Humanoid") h.Health, h.MaxHealth, h.Sit, h.PlatformStand, h.Jump = 100, 100, false, false, false h.MoveDirection = Vector3.zero h.Parent = m
 	m.Parent = S.ws
 	player.Character = m
 	E.fire(player, "CharacterAdded", m)
@@ -107,7 +108,7 @@ function S.join(name: string, o: any?): any
 		E.clientOf[p] = nil
 		E.step(1)
 		if p.Character then p.Character:Destroy() end
-		p:Destroy()
+		p.Parent = nil -- like Roblox, scripts may still read a player who left
 	end
 	if q.client then
 		local gui = Instance.new("PlayerGui") gui.Name = "PlayerGui" gui.Parent = p

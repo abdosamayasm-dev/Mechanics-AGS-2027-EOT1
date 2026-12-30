@@ -31,7 +31,8 @@ return function(C: any): any
 		local d, n = S.data, Progress.ascension
 		local needU, needC = math.min(85, n.need.unique + d.ascension.level * 5), math.floor(n.need.credits * n.growth ^ d.ascension.level)
 		local lw = math.floor(ui.w * 0.4)
-		local f = U.box(body, { size = O(lw, ui.h - 58), pos = O(0, 58), color = T.card, corner = 18 }) U.pad(f, 18, 16) U.list(f, "y", 10)
+		local card = U.box(body, { size = O(lw, ui.h - 58), pos = O(0, 58), color = T.card, corner = 18 })
+		local f = U.scroll(card, { size = UDim2.new(1, -8, 1, -8), pos = O(4, 4) }) f.UIPadding:Destroy() U.pad(f, 14, 12) U.list(f, "y", 10)
 		U.text(f, `Ascension {d.ascension.level} of {n.max}`, { size = 22, weight = "heavy", color = T.gold, order = 1 })
 		U.text(f, "Begin again, lighter. Your Credits and rifle upgrades return to zero (power sockets stay open). Powers, Atlas, rifles, island, cosmetics and dimensions all stay.", { size = 15, color = T.soft, wrap = true, order = 2, w = UDim2.new(1, 0, 0, 20) })
 		U.text(f, `Discoveries  {S.unique()} / {needU}`, { size = 15, weight = "bold", order = 3 }) U.bar(f, S.unique() / needU, T.cyan, { order = 4 })

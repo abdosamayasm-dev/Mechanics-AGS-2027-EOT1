@@ -36,12 +36,12 @@ return function(C: any): any
 		else U.text(b, "The sky is quiet. Something will come.", { size = 16, order = 1 }) end
 		U.button(left, { label = "Event Merchant", icon = "eventTokens", size = UDim2.new(1, 0, 0, 50), order = 2, onClick = function() C.App.open("Shop", "EventMerchant") end })
 		for i, d in Events.list do if d ~= now and d ~= nxt then
-			local r = U.box(left, { size = UDim2.new(1, 0, 0, 56), color = T.card, corner = 12, order = 10 + i })
-			U.text(r, d.name, { size = 15, weight = "heavy", color = d.color, pos = O(14, 7), w = UDim2.new(1, -20, 0, 20) }) U.text(r, places(d), { size = 13, color = T.muted, pos = O(14, 29), w = UDim2.new(1, -20, 0, 18) })
+			local r = U.box(left, { size = UDim2.new(1, 0, 0, 56), auto = "Y", color = T.card, corner = 12, order = 10 + i }) U.pad(r, 0, 5)
+			U.text(r, d.name, { size = 15, weight = "heavy", color = d.color, pos = O(14, 2), w = UDim2.new(1, -20, 0, 20) }) U.text(r, places(d), { size = 13, color = T.muted, wrap = true, pos = O(14, 24), w = UDim2.new(1, -20, 0, 18) })
 		end end
 		local right = U.scroll(body, { size = O(lw, ui.h), pos = O(lw + 18, 0), name = "Great" }) U.list(right, "y", 9)
 		U.text(right, "Great entities", { size = 18, weight = "heavy", color = T.soft, order = 0 })
-		U.text(right, "Calm them together. Everyone who helps is rewarded.", { size = 15, color = T.muted, order = 1 })
+		U.text(right, "Calm them together. Everyone who helps is rewarded.", { size = 15, color = T.muted, order = 1, wrap = true })
 		for i, x in Encounters.list do
 			local open_, here = S.data.dims[x.dim], S.dim() == x.dim
 			local c = U.box(right, { size = UDim2.new(1, 0, 0, 0), auto = "Y", color = arg == x.id and T.raised or T.card, corner = 16, order = arg == x.id and 2 or 2 + i, name = x.id }) U.pad(c, 16, 12) U.list(c, "y", 5)

@@ -30,6 +30,14 @@ for _, p in Powers.list do
 		end
 	end
 end
+-- Nothing small is native to the Vault, so it calls ordinary powers from everywhere else.
+for _, p in Powers.list do
+	local order = Rarity.byId[p.rarity].order
+	if order >= 2 and order <= 4 and p.wild and not p.spawn.secret and not table.find(p.dims, "Vault") then
+		pools.Vault[p.rarity] = pools.Vault[p.rarity] or {}
+		table.insert(pools.Vault[p.rarity], p)
+	end
+end
 S.pools = pools
 
 function S.luck(dim: string): number

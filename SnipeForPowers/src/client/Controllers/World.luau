@@ -114,6 +114,7 @@ local function ambient()
 	table.clear(parts) table.clear(cfs)
 	local t = workspace:GetServerTimeNow() % 86400
 	for _, x in near do
+		if x.gone then continue end
 		if next(x.fns) then
 			local cf = x.base
 			for _, k in ORDER do local f = x.fns[k] if f then cf = f(cf, t) end end
@@ -234,7 +235,7 @@ function W.init(c: any)
 	for _, tag in TAGS do
 		for _, inst in CollectionService:GetTagged(tag) do add(inst, tag) end
 		CollectionService:GetInstanceAddedSignal(tag):Connect(function(inst) task.defer(function() if inst.Parent then add(inst, tag) end end) end)
-		CollectionService:GetInstanceRemovedSignal(tag):Connect(function(inst) items[inst] = nil end)
+		CollectionService:GetInstanceRemovedSignal(tag):Connect(function(inst) if items[inst] then items[inst].gone = true items[inst] = nil end end)
 	end
 	for _, m in CollectionService:GetTagged("Npc") do watch(m) end
 	CollectionService:GetInstanceAddedSignal("Npc"):Connect(function(m) task.delay(0.3, function() if m.Parent then watch(m) end end) end)

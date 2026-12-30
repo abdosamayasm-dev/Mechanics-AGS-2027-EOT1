@@ -31,10 +31,10 @@ return function(C: any): any
 			local b = U.box(f, { size = UDim2.new(1, 0, 0, 148), color = on and T.raised or T.card, corner = 14, order = i })
 			if on then U.stroke(b, p.color, 2) end
 			U.text(b, p.name, { size = 18, weight = "heavy", color = p.color, pos = O(16, 9), w = O(200, 24) })
-			U.text(b, p.desc, { size = 14, color = T.soft, pos = O(16, 33), w = UDim2.new(1, -230, 0, 18) })
+			U.text(b, p.desc, { size = 14, fit = math.floor(ui.w * 0.66) - 18 - 246, color = T.soft, pos = O(16, 33), w = UDim2.new(1, -230, 0, 18) })
 			for n, tr in p.tiers do
 				U.icon(b, n <= tier and "check" or "lock", 14, n <= tier and p.color or T.muted, { pos = O(18, 62 + (n - 1) * 26), cut = T.card })
-				U.text(b, tr.text, { size = 15, color = n <= tier and T.white or T.muted, pos = O(42, 58 + (n - 1) * 26), w = UDim2.new(1, -240, 0, 22) })
+				U.text(b, tr.text, { size = 15, fit = math.floor(ui.w * 0.66) - 18 - 256, color = n <= tier and T.white or T.muted, pos = O(42, 58 + (n - 1) * 26), w = UDim2.new(1, -240, 0, 22) })
 			end
 			local size, pos, anchor = O(184, 48), UDim2.new(1, -12, 0.5, 0), Vector2.new(1, 0.5)
 			if on and tier >= #p.tiers then U.text(b, "Complete", { size = 16, weight = "heavy", color = p.color, align = "Right", w = UDim2.new(1, -18, 1, 0) })

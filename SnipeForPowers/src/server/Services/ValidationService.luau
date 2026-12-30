@@ -11,14 +11,15 @@ local buckets: { [Player]: { [string]: { tokens: number, t: number } } } = {}
 local remotes: { [string]: any } = {}
 V.rejected = 0
 
-local function finite(n: any): boolean
-	return type(n) == "number" and n == n and n > -1e7 and n < 1e7
+local function finite(n: any, limit: number?): boolean -- numbers go up to 1e10 because server time is one of them
+	local top = limit or 1e10
+	return type(n) == "number" and n == n and n > -top and n < top
 end
 local CHECK: { [string]: (any) -> boolean } = {
 	s = function(x) return type(x) == "string" and #x <= 64 end,
-	n = finite,
+	n = function(x) return finite(x) end,
 	b = function(x) return type(x) == "boolean" end,
-	v = function(x) return typeof(x) == "Vector3" and finite(x.X) and finite(x.Y) and finite(x.Z) end,
+	v = function(x) return typeof(x) == "Vector3" and finite(x.X, 1e7) and finite(x.Y, 1e7) and finite(x.Z, 1e7) end,
 	a = function(x)
 		if type(x) ~= "table" or #x > 100 then return false end
 		for k, v in x do if type(k) ~= "number" or type(v) ~= "string" or #v > 64 then return false end end

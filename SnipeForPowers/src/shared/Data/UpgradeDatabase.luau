@@ -22,7 +22,7 @@ local paths = {
 }
 local function trackCost(weapon: any, level: number): (number, number)
 	local base = 60 + (weapon.price :: number) * 0.09
-	return math.floor(base * (1 + level * 0.9) / 5) * 5, level >= 2 and math.floor((level - 1) * (2 + weapon.order)) or 0
+	return math.floor(base * (1 + level * 0.9) / 5) * 5, level >= 2 and math.floor((level - 1) * (2 + weapon.order * 0.6)) or 0
 end
 local function pathCost(weapon: any, tier: number): (number, number)
 	return math.floor((300 + weapon.price * 0.22) * tier / 10) * 10, tier * (4 + weapon.order * 2)

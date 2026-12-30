@@ -42,7 +42,7 @@ local list: { any } = {
 		look = { clock = 19.4, ambient = hex("5A4F86"), outdoor = hex("7A6BB0"), brightness = 1.9, density = 0.34, haze = 2, fog = hex("FF7FA8"), decay = hex("2A1F5C"), tint = hex("FBEFFF"), sat = 0.16, bloom = 1, top = hex("171B33"), bottom = hex("FF8E72"), stars = 1200 } },
 
 	{ id = "Vault", name = "The Origin Vault", subtitle = "Where it broke", icon = "✺", order = 8, center = at(270, R, 300), landing = Vector3.new(0, 8, 138), radius = 260,
-		cost = 260000, discoveries = 52, tier = 10, gravity = 110, mechanic = "seal", mechanicText = "Three seals tune the Vault. Light all three and rare things wake.",
+		cost = 420000, discoveries = 52, tier = 10, gravity = 110, mechanic = "seal", mechanicText = "Three seals tune the Vault. Light all three and something rare wakes.",
 		zones = { zone("The Broken Ring", 0, 46, 0, 62, 50), zone("Unfinished Stair", -120, 66, -66, 54, 54), zone("The Quiet Core", 120, 72, -82, 56, 56) },
 		look = { clock = 0, ambient = hex("6E6494"), outdoor = hex("8F86BF"), brightness = 2, density = 0.2, haze = 0.6, fog = hex("FFE9B8"), decay = hex("1A1030"), tint = hex("FFF9EC"), sat = 0.1, bloom = 1.1, top = hex("06060F"), bottom = hex("4A2E7E"), stars = 4500 } },
 

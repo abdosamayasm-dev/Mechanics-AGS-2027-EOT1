@@ -29,10 +29,10 @@ return function(C: any): any
 		local nextM, claim
 		for i, m in Progress.milestones do if not d.milestones[tostring(i)] then nextM = m if uniq >= m.at then claim = i end break end end
 		local strip = U.box(body, { size = O(lw, 58), color = T.card, corner = 14 })
-		U.text(strip, `{uniq} of {#Powers.list} discovered`, { size = 17, weight = "heavy", pos = O(14, 7), w = O(240, 24) })
+		U.text(strip, `{uniq} of {#Powers.list} discovered`, { size = lw < 440 and 15 or 17, weight = "heavy", pos = O(14, 7), w = O(240, 24) })
 		if nextM then
-			U.bar(strip, uniq / nextM.at, T.gold, { size = O(lw - 330, 9), pos = O(14, 37) })
-			U.cost(strip, nextM.reward, { pos = O(lw - 304, 17), plus = true, icon = 17, text = 14 })
+			U.bar(strip, uniq / nextM.at, T.gold, { size = O(math.max(90, lw - 330), 9), pos = O(14, 37) })
+			U.cost(strip, nextM.reward, { pos = O(lw < 440 and lw - 226 or lw - 304, lw < 440 and 30 or 17), plus = true, icon = 17, text = 14 })
 			U.button(strip, { label = claim and "Claim" or `At {nextM.at}`, style = claim and "gold" or "flat", size = O(104, 44), textSize = 16, pos = O(lw - 111, 7), name = "Milestone", disabled = not claim and `Discover {nextM.at} different powers` or nil, onClick = function() if Net.act("ClaimMilestone", claim).ok then C.Audio.play("reward") end end })
 		end
 		local tabs = { { "all", "All" } }
@@ -44,7 +44,8 @@ return function(C: any): any
 		local pages = math.max(1, math.ceil(#list / PAGE))
 		ui.page = math.clamp(ui.page, 1, pages)
 		local grid = U.scroll(body, { size = O(lw, ui.h - 122 - (pages > 1 and 52 or 0)), pos = O(0, 122), name = "Grid" })
-		local cw = math.floor((lw - 18 - 40) / 5)
+		local cols = lw < 470 and 4 or 5
+		local cw = math.floor((lw - 18 - (cols - 1) * 10) / cols)
 		U.grid(grid, cw, 142, 10)
 		local sel = Powers.byId[ui.sel or ""] or list[(ui.page - 1) * PAGE + 1]
 		for n = (ui.page - 1) * PAGE + 1, math.min(#list, ui.page * PAGE) do

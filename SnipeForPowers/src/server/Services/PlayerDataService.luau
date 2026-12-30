@@ -231,7 +231,7 @@ local function join(player: Player)
 	D.loading[player] = nil
 	if player.Parent == nil then -- left while loading: free the lock without touching data
 		if status == "ok" then
-			profiles[player] = { data = data, dirty = {}, dirtyPowers = {} }
+			profiles[player] = { data = data, dirty = {}, dirtyPowers = {}, joined = os.clock(), savedAt = os.clock() }
 			D.save(player, true)
 			profiles[player] = nil
 		end

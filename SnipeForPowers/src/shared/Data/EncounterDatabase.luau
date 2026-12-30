@@ -14,7 +14,7 @@ return { list = {
 		text = "It is having a nightmare. Calm the glowing points along its body.",
 		phases = { { name = "Restless", rule = "sequence", nodes = 6, tip = "Calm the points in order: head to tail." }, { name = "Thrashing", rule = "window", nodes = 6, speed = 1.3, tip = "Points open as each fin rises." }, { name = "Lullaby", rule = "all", nodes = 6, tip = "All points open. Keep it steady." } } },
 	{ id = "UnfinishedGod", name = "The Unfinished God", dim = "Vault", icon = "✺", color = Color3.fromHex("FFF3C4"), offset = Vector3.new(0, 110, -160), scale = 1.6,
-		energy = 5200, perPlayer = 2600, time = 330, reward = { credits = 26000, shards = 160, tokens = 10 },
+		energy = 4400, perPlayer = 2300, time = 330, reward = { credits = 26000, shards = 160, tokens = 10 },
 		text = "It copies the way you hunt. Change how you hunt.",
 		phases = { { name = "Draft", rule = "window", nodes = 6, tip = "Hit the finished pieces." }, { name = "Revision", rule = "adapt", nodes = 6, tip = "It resists whatever ability family was used last. Rotate powers." }, { name = "Signature", rule = "sequence", nodes = 8, speed = 1.4, tip = "Trace its name: follow the lit order." } } },
 } }
